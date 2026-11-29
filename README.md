@@ -16,7 +16,8 @@ CI 已验证编译通过，构建产物：`build/artifact/bioforge-0.1.0.jar`。
 ## 目录结构
 
 - `src/main/java/com/bioforge/`：注册、数据组件、tooltip 逻辑
-- `src/main/resources/data/bioforge/recipe/`：灰模流程配方（合成 + 烧炼）
+- `src/main/resources/data/bioforge/recipe/`：灰模流程配方（合成 + 烧炼；1.21.1 的结果字段为 `id`）
+- `src/main/resources/data/bioforge/advancement/recipes/`：配方书解锁进度（进游戏即解锁全部灰模配方）
 - `src/main/resources/assets/bioforge/`：语言文件、灰模模型
 
 ## 构建与运行
@@ -46,3 +47,5 @@ CI 已验证编译通过，构建产物：`build/artifact/bioforge-0.1.0.jar`。
 7. 稳定菌株 + 糖 → 代谢产物
 
 物品 tooltip 显示携带的性状词条与表达强度。
+
+配方在配方书中默认全部解锁，便于灰模验证；后续接入科技树时改为按条件解锁。
