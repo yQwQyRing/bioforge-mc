@@ -1,0 +1,20 @@
+{
+  "itemGroup.bioforge": "BioForge 生物工程",
+  "block.bioforge.bioreactor": "生物反应器（占位）",
+  "item.bioforge.sampler": "采样器（预留）",
+  "item.bioforge.nutrient": "营养液（预留）",
+  "item.bioforge.sample_crop": "作物样本",
+  "item.bioforge.culture": "细胞培养物",
+  "item.bioforge.plasmid_empty": "空质粒",
+  "item.bioforge.gene_yield": "基因片段：高产",
+  "item.bioforge.gene_glow": "基因片段：生物发光",
+  "item.bioforge.gene_hardy": "基因片段：抗逆",
+  "item.bioforge.plasmid_yield": "工程质粒：高产",
+  "item.bioforge.plasmid_glow": "工程质粒：生物发光",
+  "item.bioforge.plasmid_hardy": "工程质粒：抗逆",
+  "item.bioforge.strain_engineered": "工程菌株",
+  "item.bioforge.strain_stable": "稳定菌株",
+  "item.bioforge.metabolite": "代谢产物",
+  "tooltip.bioforge.traits": "性状：%s",
+  "tooltip.bioforge.expression": "表达强度：%s"
+}
