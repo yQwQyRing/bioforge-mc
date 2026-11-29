@@ -1,6 +1,11 @@
 # BioForge
 
+[![Build BioForge](https://github.com/yQwQyRing/bioforge-mc/actions/workflows/build.yml/badge.svg)](https://github.com/yQwQyRing/bioforge-mc/actions/workflows/build.yml)
+
 以现实生物工程为灵感的 Minecraft Mod，当前为**灰模验证版**。
+
+GitHub 仓库：https://github.com/yQwQyRing/bioforge-mc
+CI 已验证编译通过，构建产物：`build/artifact/bioforge-0.1.0.jar`。
 
 - Minecraft 1.21.1 / NeoForge 21.1.x / Java 21
 - 单人向，轻度科学抽象（基因 = 性状词条，不做真实序列计算）
@@ -27,9 +32,8 @@
 ## 环境注意
 
 当前沙箱网络无法访问 `maven.neoforged.net`，因此依赖解析可能失败。若遇到
-`Plugin [id: 'net.neoforged.gradle.userdev'] was not found`，请在可访问该仓库的网络环境下重试，
-或在 `settings.gradle` 中配置可用的镜像与代理。Gradle 发行版已切换为腾讯云镜像，
-无需再从境外源下载。
+`Plugin [id: 'net.neoforged.gradle.userdev'] was not found`，但 GitHub Actions 已在境外 runner 上
+完成编译验证并上传 jar，可直接下载。Gradle 发行版已切换为腾讯云镜像，无需再从境外源下载。
 
 ## 灰模玩法流程
 
