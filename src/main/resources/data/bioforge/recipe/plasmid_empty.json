@@ -1,1 +1,1 @@
-{"type":"minecraft:crafting_shapeless","category":"misc","ingredients":[{"item":"minecraft:glass_bottle"},{"item":"minecraft:redstone"}],"result":{"item":"bioforge:plasmid_empty","count":1}}
+{"type":"minecraft:crafting_shapeless","category":"misc","ingredients":[{"item":"minecraft:glass_bottle"},{"item":"minecraft:redstone"}],"result":{"id":"bioforge:plasmid_empty","count":1}}
