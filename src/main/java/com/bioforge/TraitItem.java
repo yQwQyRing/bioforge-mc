@@ -5,7 +5,6 @@ import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipContext;
 import net.minecraft.world.item.TooltipFlag;
 
 /**
@@ -21,7 +20,7 @@ public class TraitItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         String traits = stack.getOrDefault(ModDataComponents.TRAITS.get(), defaultTraits);
         int expression = stack.getOrDefault(ModDataComponents.EXPRESSION.get(), 1);
         tooltip.add(Component.translatable("tooltip.bioforge.traits", traits));
