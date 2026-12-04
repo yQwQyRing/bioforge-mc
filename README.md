@@ -2,7 +2,7 @@
 
 [![Build BioForge](https://github.com/yQwQyRing/bioforge-mc/actions/workflows/build.yml/badge.svg)](https://github.com/yQwQyRing/bioforge-mc/actions/workflows/build.yml)
 
-以现实生物工程为灵感的 Minecraft Mod，当前完成**灰模验证 + 设计提纲阶段0/1**。
+以现实生物工程为灵感的 Minecraft Mod，当前完成**灰模验证 + 设计提纲阶段0/1 + 阶段2 基因工程**。
 
 GitHub 仓库：https://github.com/yQwQyRing/bioforge-mc
 CI 已验证编译通过：阶段0/1 run `47319070286`，v2 资产 run `47342268104`，GUI 接入 run `47349984914`，贴图修复 run `47357135420`，模型与 UI 修复 run `47361729833`，方块遮挡修复 run（CI 回推 `daefd6d`）。构建产物：`build/artifact/bioforge-0.1.0.jar`；同一 jar 也由 CI 推送到仓库的 `artifacts/bioforge-0.1.0.jar`，便于在没有 Actions 登录态时取回。
@@ -10,8 +10,9 @@ CI 已验证编译通过：阶段0/1 run `47319070286`，v2 资产 run `47342268
 - Minecraft 1.21.1 / NeoForge 21.1.x / Java 21
 - 单人向，轻度科学抽象（基因 = 性状词条，不做真实序列计算）
 - 阶段0/1 已换成自制 v2 贴图与部件化模型；灰模配方仍复用原版材质验证闭环
+- 阶段2 基因工程：多方块基因编辑器 + 性状组合系统，全部使用自制贴图与模型
 
-设计文档：[docs/GDD.md](docs/GDD.md)（灰模阶段）、[docs/设计重点大纲.md](docs/设计重点大纲.md)（后续开发权威提纲）
+设计文档：[docs/GDD.md](docs/GDD.md)（含阶段2实现方案）、[docs/设计重点大纲.md](docs/设计重点大纲.md)（后续开发权威提纲）
 
 ## 目录结构
 
@@ -68,3 +69,18 @@ CI 已验证编译通过：阶段0/1 run `47319070286`，v2 资产 run `47342268
 **验证状态**：GitHub Actions 编译通过（run `47319070286`），jar 已取回本地。期间修复了两处 1.21.1 API 变更：`ItemStack.hurtAndBreak` 需要 `ServerLevel`/`ServerPlayer`，`BlockEntity.saveAdditional/loadAdditional` 需要 `HolderLookup.Provider`。补丁备份见 `docs/stage0-1.patch`。
 
 CI 工作流会把构建日志写入 `build-output.log`、把 jar 复制到 `artifacts/`，并推送回仓库，便于本机无法登录 Actions 页面时诊断与取回产物。
+
+## 阶段2：基因工程
+
+多方块「基因编辑器」= 1 个核心方块（生物安全柜）+ 四周各 1 个冷藏模块；四面缺一即无法启动，GUI 显示已连接数（`x / 4`）。
+
+- **限制酶**：粗产物 + 玻璃瓶合成，编辑器重组模式的必需试剂。
+- **重组模式**：主槽放空质粒，另外 1~3 槽放基因片段，试剂槽放限制酶 → 重组质粒（携带组合性状）。
+- **转化模式**：主槽放重组质粒，试剂槽放细胞培养物 → 工程菌株或失败培养物。成功率 = 85% − 5%/基因数 − 污染值/10（下限 20%）。
+- **筛选模式**：主槽放工程菌株 → 稳定菌株（继承全部基因槽位，表达强度 +1 上限 3，污染清零）。
+- 性状通过 `bioforge:gene_slots` 数据组件从质粒一路传到最终菌株，tooltip 可查看。
+- 交互：右键核心打开编辑界面；空手且产物槽有物品时优先取出产物。
+- 资产预览：`docs/assets-stage2-preview.html`、`docs/assets-stage2-gui-preview.html`（GUI 背景）。
+- 原灰模合成/烧炼配方保留兼容，但只有编辑器产出的菌株带组合性状。
+
+**验证状态**：待 CI 编译验证。

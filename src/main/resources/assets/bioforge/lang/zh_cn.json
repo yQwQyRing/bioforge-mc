@@ -35,6 +35,17 @@
   "tooltip.bioforge.traits": "性状：%s",
   "tooltip.bioforge.expression": "表达强度：%s",
   "tooltip.bioforge.contamination": "污染值：%s",
+  "tooltip.bioforge.gene_slots": "基因槽位：%s",
   "gui.bioforge.progress": "进度：%s / %s",
-  "gui.bioforge.slots": "原料 · 试剂 · 产物 / 副产物"
+  "gui.bioforge.slots": "原料 · 试剂 · 产物 / 副产物",
+  "block.bioforge.gene_editor": "基因编辑器（生物安全柜）",
+  "block.bioforge.cryo_module": "冷藏模块",
+  "item.bioforge.restriction_enzyme": "限制酶",
+  "item.bioforge.recombinant_plasmid": "重组质粒",
+  "item.bioforge.failed_culture": "失败培养物",
+  "gui.bioforge.gene_editor.mode.0": "待机：放入空质粒 / 重组质粒 / 工程菌株",
+  "gui.bioforge.gene_editor.mode.1": "模式：重组（质粒 + 基因片段 + 限制酶）",
+  "gui.bioforge.gene_editor.mode.2": "模式：转化（重组质粒 + 细胞培养物）",
+  "gui.bioforge.gene_editor.mode.3": "模式：筛选（工程菌株 → 稳定菌株）",
+  "gui.bioforge.gene_editor.cryo": "冷藏模块 %s / %s"
 }

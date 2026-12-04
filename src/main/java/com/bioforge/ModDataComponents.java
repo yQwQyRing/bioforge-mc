@@ -30,4 +30,14 @@ public final class ModDataComponents {
             REGISTRAR.registerComponentType("contamination", builder -> builder
                     .persistent(Codec.INT)
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /**
+     * 阶段2：重组质粒/工程菌株携带的基因槽位。
+     * 以逗号分隔的性状 ID 存储，例如 "yield_up,stress_tolerant"。
+     * 最多 5 个槽位，当前编辑器开放 3 个基因片段槽。
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> GENE_SLOTS =
+            REGISTRAR.registerComponentType("gene_slots", builder -> builder
+                    .persistent(Codec.STRING)
+                    .networkSynchronized(ByteBufCodecs.STRING_UTF8));
 }

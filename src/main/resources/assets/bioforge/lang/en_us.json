@@ -35,6 +35,17 @@
   "tooltip.bioforge.traits": "Traits: %s",
   "tooltip.bioforge.expression": "Expression: %s",
   "tooltip.bioforge.contamination": "Contamination: %s",
+  "tooltip.bioforge.gene_slots": "Gene slots: %s",
   "gui.bioforge.progress": "Progress: %s / %s",
-  "gui.bioforge.slots": "Input · Reagent · Output / Byproduct"
+  "gui.bioforge.slots": "Input · Reagent · Output / Byproduct",
+  "block.bioforge.gene_editor": "Gene Editor (Biosafety Cabinet)",
+  "block.bioforge.cryo_module": "Cryo Module",
+  "item.bioforge.restriction_enzyme": "Restriction Enzyme",
+  "item.bioforge.recombinant_plasmid": "Recombinant Plasmid",
+  "item.bioforge.failed_culture": "Failed Culture",
+  "gui.bioforge.gene_editor.mode.0": "Idle: insert empty plasmid / recombinant plasmid / engineered strain",
+  "gui.bioforge.gene_editor.mode.1": "Mode: Recombine (plasmid + gene fragments + enzyme)",
+  "gui.bioforge.gene_editor.mode.2": "Mode: Transform (recombinant plasmid + cell culture)",
+  "gui.bioforge.gene_editor.mode.3": "Mode: Select (engineered strain to stable strain)",
+  "gui.bioforge.gene_editor.cryo": "Cryo modules %s / %s"
 }

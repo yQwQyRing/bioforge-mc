@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "bioforge:block/gene_editor"
+    }
+  }
+}

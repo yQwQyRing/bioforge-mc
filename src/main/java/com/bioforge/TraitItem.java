@@ -29,5 +29,10 @@ public class TraitItem extends Item {
         if (contamination > 0) {
             tooltip.add(Component.translatable("tooltip.bioforge.contamination", contamination));
         }
+        String geneSlots = stack.getOrDefault(ModDataComponents.GENE_SLOTS.get(), "");
+        if (!geneSlots.isEmpty()) {
+            tooltip.add(Component.translatable("tooltip.bioforge.gene_slots",
+                    geneSlots.replace(",", " + ")));
+        }
     }
 }
