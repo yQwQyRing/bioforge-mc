@@ -1,0 +1,18 @@
+package com.bioforge;
+
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+
+/** 仅客户端加载：把菜单绑定到屏幕。 */
+@EventBusSubscriber(modid = BioForgeMod.MODID, value = Dist.CLIENT)
+public final class BioForgeClient {
+    private BioForgeClient() {
+    }
+
+    @SubscribeEvent
+    public static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(BioForgeMod.PROCESSOR_MENU.get(), ProcessorScreen::new);
+    }
+}

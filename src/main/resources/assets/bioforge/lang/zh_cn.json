@@ -34,5 +34,7 @@
   "item.bioforge.metabolite": "代谢产物",
   "tooltip.bioforge.traits": "性状：%s",
   "tooltip.bioforge.expression": "表达强度：%s",
-  "tooltip.bioforge.contamination": "污染值：%s"
+  "tooltip.bioforge.contamination": "污染值：%s",
+  "gui.bioforge.progress": "进度：%s / %s",
+  "gui.bioforge.slots": "原料 · 试剂 · 产物 / 副产物"
 }

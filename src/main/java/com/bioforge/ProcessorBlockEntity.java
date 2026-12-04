@@ -4,8 +4,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Container;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -15,9 +20,16 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * 阶段0/1 通用加工方块实体：单输入 + 可选试剂槽 + 产物槽 + 副产物槽。
  * 污染值跟随物品上的 CONTAMINATION 组件，灭菌锅清零，摇床按试剂污染值判定批次报废。
+ * 同时作为 Container / MenuProvider 向 GUI 暴露四个槽位。
  */
-public class ProcessorBlockEntity extends BlockEntity {
+public class ProcessorBlockEntity extends BlockEntity implements Container, MenuProvider {
     private enum Kind { NONE, FERMENT, MICROSCOPE, AUTOCLAVE, SHAKER, CENTRIFUGE, PCR }
+
+    public static final int SLOT_INPUT = 0;
+    public static final int SLOT_REAGENT = 1;
+    public static final int SLOT_OUTPUT = 2;
+    public static final int SLOT_BYPRODUCT = 3;
+    public static final int SLOT_COUNT = 4;
 
     public ItemStack input = ItemStack.EMPTY;
     public ItemStack reagent = ItemStack.EMPTY;
@@ -56,50 +68,48 @@ public class ProcessorBlockEntity extends BlockEntity {
     /** 返回 true 表示从玩家手中拿走了一个物品。 */
     public boolean accept(ItemStack held) {
         if (held.isEmpty() || hasOutput()) return false;
+        if (canPlaceInSlot(SLOT_INPUT, held)) {
+            takeOne(held, true);
+            return true;
+        }
+        if (canPlaceInSlot(SLOT_REAGENT, held)) {
+            takeOne(held, false);
+            return true;
+        }
+        return false;
+    }
+
+    /** GUI 的原料/试剂槽使用同一套判定规则，避免快捷投料与界面投料行为不一致。 */
+    public boolean canPlaceInSlot(int slot, ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        if (slot == SLOT_INPUT) return canPlaceInput(stack);
+        if (slot == SLOT_REAGENT) return canPlaceReagent(stack);
+        return false;
+    }
+
+    private boolean canPlaceInput(ItemStack stack) {
+        if (!input.isEmpty()) return false;
         switch (kind()) {
             case FERMENT:
-                if (input.isEmpty() && (is(held, BioForgeMod.FERMENT_MIX) || is(held, BioForgeMod.SAMPLE_MICROBE))) {
-                    takeOne(held, true);
-                    return true;
-                }
-                return false;
+                return is(stack, BioForgeMod.FERMENT_MIX) || is(stack, BioForgeMod.SAMPLE_MICROBE);
             case MICROSCOPE:
-                if (input.isEmpty() && is(held, BioForgeMod.SAMPLE_MICROBE)) {
-                    takeOne(held, true);
-                    return true;
-                }
-                return false;
+                return is(stack, BioForgeMod.SAMPLE_MICROBE);
             case AUTOCLAVE:
-                if (input.isEmpty() && held.getOrDefault(ModDataComponents.CONTAMINATION.get(), 0) > 0) {
-                    takeOne(held, true);
-                    return true;
-                }
-                return false;
+                return stack.getOrDefault(ModDataComponents.CONTAMINATION.get(), 0) > 0;
             case SHAKER:
-                if (input.isEmpty() && is(held, BioForgeMod.CULTURE_MEDIUM)) {
-                    takeOne(held, true);
-                    return true;
-                }
-                if (reagent.isEmpty() && is(held, BioForgeMod.IDENTIFIED_SAMPLE)) {
-                    takeOne(held, false);
-                    return true;
-                }
-                return false;
+                return is(stack, BioForgeMod.CULTURE_MEDIUM);
             case CENTRIFUGE:
-                if (input.isEmpty() && is(held, BioForgeMod.CULTURE)) {
-                    takeOne(held, true);
-                    return true;
-                }
-                return false;
+                return is(stack, BioForgeMod.CULTURE);
             case PCR:
-                if (input.isEmpty() && id(held).startsWith("bioforge:gene_")) {
-                    takeOne(held, true);
-                    return true;
-                }
-                return false;
+                return id(stack).startsWith("bioforge:gene_");
             default:
                 return false;
         }
+    }
+
+    private boolean canPlaceReagent(ItemStack stack) {
+        if (kind() != Kind.SHAKER || !reagent.isEmpty()) return false;
+        return is(stack, BioForgeMod.IDENTIFIED_SAMPLE);
     }
 
     private void takeOne(ItemStack held, boolean toInput) {
@@ -131,6 +141,11 @@ public class ProcessorBlockEntity extends BlockEntity {
             case PCR: return 150;
             default: return 0;
         }
+    }
+
+    /** 菜单额外数据需要知道当前机器处理时长，用于绘制进度条。 */
+    public int processingTicks() {
+        return ticks();
     }
 
     public static void tick(net.minecraft.world.level.Level level, BlockPos pos, BlockState state, ProcessorBlockEntity be) {
@@ -213,6 +228,102 @@ public class ProcessorBlockEntity extends BlockEntity {
             player.drop(stack, false);
         }
     }
+
+    // ---------- Container：供 GUI 槽位读写 ----------
+
+    @Override
+    public int getContainerSize() {
+        return SLOT_COUNT;
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return input.isEmpty() && reagent.isEmpty() && output.isEmpty() && byproduct.isEmpty();
+    }
+
+    @Override
+    public ItemStack getItem(int slot) {
+        switch (slot) {
+            case SLOT_INPUT: return input;
+            case SLOT_REAGENT: return reagent;
+            case SLOT_OUTPUT: return output;
+            case SLOT_BYPRODUCT: return byproduct;
+            default: return ItemStack.EMPTY;
+        }
+    }
+
+    private void setSlot(int slot, ItemStack stack) {
+        ItemStack value = stack == null ? ItemStack.EMPTY : stack;
+        switch (slot) {
+            case SLOT_INPUT: input = value; break;
+            case SLOT_REAGENT: reagent = value; break;
+            case SLOT_OUTPUT: output = value; break;
+            case SLOT_BYPRODUCT: byproduct = value; break;
+            default: return;
+        }
+        if (slot == SLOT_INPUT || slot == SLOT_REAGENT) {
+            progress = 0;
+        }
+    }
+
+    @Override
+    public void setItem(int slot, ItemStack stack) {
+        setSlot(slot, stack);
+        setChanged();
+    }
+
+    @Override
+    public ItemStack removeItem(int slot, int amount) {
+        ItemStack current = getItem(slot);
+        if (current.isEmpty() || amount <= 0) return ItemStack.EMPTY;
+        int take = Math.min(amount, current.getCount());
+        ItemStack result = current.copy();
+        result.setCount(take);
+        current.shrink(take);
+        if (current.isEmpty()) {
+            setSlot(slot, ItemStack.EMPTY);
+        }
+        setChanged();
+        return result;
+    }
+
+    @Override
+    public ItemStack removeItemNoUpdate(int slot) {
+        ItemStack current = getItem(slot);
+        if (current.isEmpty()) return ItemStack.EMPTY;
+        ItemStack result = current.copy();
+        setSlot(slot, ItemStack.EMPTY);
+        return result;
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return Container.stillValidBlockEntity(this, player);
+    }
+
+    @Override
+    public void clearContent() {
+        input = ItemStack.EMPTY;
+        reagent = ItemStack.EMPTY;
+        output = ItemStack.EMPTY;
+        byproduct = ItemStack.EMPTY;
+        progress = 0;
+        setChanged();
+    }
+
+    // ---------- MenuProvider ----------
+
+    @Override
+    public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+        return new ProcessorMenu(containerId, playerInventory, this, getBlockPos(), processingTicks());
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable(getBlockState().getBlock().getDescriptionId());
+    }
+
+    // ---------- 持久化 ----------
 
     private static void saveStack(CompoundTag tag, String key, ItemStack stack) {
         if (stack.isEmpty()) return;

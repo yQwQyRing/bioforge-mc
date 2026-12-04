@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -18,6 +19,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import org.slf4j.Logger;
 
 @Mod(BioForgeMod.MODID)
@@ -29,6 +31,8 @@ public class BioForgeMod {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
+    public static final DeferredRegister<MenuType<?>> MENUS =
+            DeferredRegister.create(Registries.MENU, MODID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
@@ -99,6 +103,10 @@ public class BioForgeMod {
                     CENTRIFUGE.get(),
                     PCR_THERMAL_CYCLER.get()).build(null));
 
+    /** 六台加工机器共用一个菜单，通过额外数据携带方块坐标与处理时长。 */
+    public static final DeferredHolder<MenuType<?>, MenuType<ProcessorMenu>> PROCESSOR_MENU =
+            MENUS.register("processor", () -> IMenuTypeExtension.create(ProcessorMenu::new));
+
     // 阶段3 占位方块，后续替换为分级生物反应器
     public static final DeferredBlock<Block> BIOREACTOR = BLOCKS.registerSimpleBlock("bioreactor",
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(2.0f).requiresCorrectToolForDrops());
@@ -150,6 +158,7 @@ public class BioForgeMod {
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
+        MENUS.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
         ModDataComponents.REGISTRAR.register(modEventBus);
         LOGGER.info("BioForge loaded. Minecraft 1.21.1 / NeoForge, stage 0-1.");

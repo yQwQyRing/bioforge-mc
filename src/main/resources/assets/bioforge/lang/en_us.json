@@ -34,5 +34,7 @@
   "item.bioforge.metabolite": "Metabolite",
   "tooltip.bioforge.traits": "Traits: %s",
   "tooltip.bioforge.expression": "Expression: %s",
-  "tooltip.bioforge.contamination": "Contamination: %s"
+  "tooltip.bioforge.contamination": "Contamination: %s",
+  "gui.bioforge.progress": "Progress: %s / %s",
+  "gui.bioforge.slots": "Input · Reagent · Output / Byproduct"
 }
