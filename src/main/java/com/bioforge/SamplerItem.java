@@ -1,6 +1,8 @@
 package com.bioforge;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
@@ -40,7 +42,9 @@ public class SamplerItem extends Item {
             give(player, new ItemStack(BioForgeMod.WILD_YEAST.get()));
         }
 
-        context.getItemInHand().hurtAndBreak(1, player, p -> p.broadcastBreakEvent(context.getHand()));
+        if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
+            context.getItemInHand().hurtAndBreak(1, serverLevel, serverPlayer, broken -> { });
+        }
         player.getCooldowns().addCooldown(this, 20);
         return InteractionResult.SUCCESS;
     }
