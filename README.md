@@ -5,7 +5,7 @@
 以现实生物工程为灵感的 Minecraft Mod，当前完成**灰模验证 + 设计提纲阶段0/1**。
 
 GitHub 仓库：https://github.com/yQwQyRing/bioforge-mc
-CI 已验证编译通过，构建产物：`build/artifact/bioforge-0.1.0.jar`。
+CI 已验证编译通过（run `47319070286`），构建产物：`build/artifact/bioforge-0.1.0.jar`；同一 jar 也由 CI 推送到仓库的 `artifacts/bioforge-0.1.0.jar`，便于在没有 Actions 登录态时取回。
 
 - Minecraft 1.21.1 / NeoForge 21.1.x / Java 21
 - 单人向，轻度科学抽象（基因 = 性状词条，不做真实序列计算）
@@ -63,4 +63,6 @@ CI 已验证编译通过，构建产物：`build/artifact/bioforge-0.1.0.jar`。
 
 配套合成：腐肉+玻璃瓶→组织样本；糖+野生酵母→发酵混合料；糖+骨粉+玻璃瓶→培养基。
 
-**验证状态**：Java 语法与 82 个 JSON 资源已本地校验；本地提交 `dd434fb` 已生成补丁 `docs/stage0-1.patch`，但推送到 GitHub 被当前网络阻断，CI 编译尚未执行。网络恢复后执行 `git push origin main` 即可触发构建。
+**验证状态**：GitHub Actions 编译通过（run `47319070286`），jar 已取回本地。期间修复了两处 1.21.1 API 变更：`ItemStack.hurtAndBreak` 需要 `ServerLevel`/`ServerPlayer`，`BlockEntity.saveAdditional/loadAdditional` 需要 `HolderLookup.Provider`。补丁备份见 `docs/stage0-1.patch`。
+
+CI 工作流会把构建日志写入 `build-output.log`、把 jar 复制到 `artifacts/`，并推送回仓库，便于本机无法登录 Actions 页面时诊断与取回产物。
