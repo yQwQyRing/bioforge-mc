@@ -2,7 +2,7 @@
 
 [![Build BioForge](https://github.com/yQwQyRing/bioforge-mc/actions/workflows/build.yml/badge.svg)](https://github.com/yQwQyRing/bioforge-mc/actions/workflows/build.yml)
 
-以现实生物工程为灵感的 Minecraft Mod，当前为**灰模验证版**。
+以现实生物工程为灵感的 Minecraft Mod，当前完成**灰模验证 + 设计提纲阶段0/1**。
 
 GitHub 仓库：https://github.com/yQwQyRing/bioforge-mc
 CI 已验证编译通过，构建产物：`build/artifact/bioforge-0.1.0.jar`。
@@ -49,3 +49,18 @@ CI 已验证编译通过，构建产物：`build/artifact/bioforge-0.1.0.jar`。
 物品 tooltip 显示携带的性状词条与表达强度。
 
 配方在配方书中默认全部解锁，便于灰模验证；后续接入科技树时改为按条件解锁。
+
+## 阶段0/1：采集与基础实验室
+
+- **采样管／无菌棉签**：右键草方块/泥土采集微生物样本（污染值 0~30），25% 概率额外获得野生酵母；工具有耐久。
+- **简易发酵桶**：投入发酵混合料 → 乙醇 + 废培养基；投入微生物样本 → 乳酸 + 废培养基（200 tick）。
+- **显微镜工作台**：投入微生物样本 → 已鉴定样本，保留污染值（100 tick）。
+- **高压灭菌锅**：投入任意带污染值的物品 → 污染值清零（120 tick）。
+- **摇床培养箱**：先投培养基、再投已鉴定样本 → 细胞培养物；污染值 >50 时产出报废批次（300 tick）。
+- **离心机**：投入细胞培养物 → 粗产物 + 废培养基（200 tick）。
+- **PCR 扩增仪**：投入任意基因片段 → 数量翻倍（150 tick）。
+- 机器交互：手持原料右键投入，空手右键取出产物与副产物。
+
+配套合成：腐肉+玻璃瓶→组织样本；糖+野生酵母→发酵混合料；糖+骨粉+玻璃瓶→培养基。
+
+**验证状态**：Java 语法与 82 个 JSON 资源已本地校验；本地提交 `dd434fb` 已生成补丁 `docs/stage0-1.patch`，但推送到 GitHub 被当前网络阻断，CI 编译尚未执行。网络恢复后执行 `git push origin main` 即可触发构建。

@@ -1,0 +1,1371 @@
+From dd434fb2afb68662c48eb36ca2f85e5e5c86d7bf Mon Sep 17 00:00:00 2001
+From: WorkBuddy <workbuddy@local>
+Date: Fri, 4 Dec 2026 18:11:25 +0800
+Subject: [PATCH] Implement outline stage 0-1: sampling, fermentation and lab
+ machines with contamination
+
+---
+ README.md                                     |   2 +-
+ ...15\347\202\271\345\244\247\347\272\262.md" | 107 +++++++
+ src/main/java/com/bioforge/BioForgeMod.java   |  84 +++++-
+ src/main/java/com/bioforge/MachineBlock.java  |  70 +++++
+ .../java/com/bioforge/ModDataComponents.java  |   6 +
+ .../com/bioforge/ProcessorBlockEntity.java    | 262 ++++++++++++++++++
+ src/main/java/com/bioforge/SamplerItem.java   |  53 ++++
+ src/main/java/com/bioforge/TraitItem.java     |   4 +
+ .../bioforge/blockstates/autoclave.json       |   7 +
+ .../bioforge/blockstates/centrifuge.json      |   7 +
+ .../blockstates/fermentation_barrel.json      |   7 +
+ .../blockstates/microscope_workbench.json     |   7 +
+ .../blockstates/pcr_thermal_cycler.json       |   7 +
+ .../blockstates/shaker_incubator.json         |   7 +
+ .../resources/assets/bioforge/lang/en_us.json |  30 +-
+ .../resources/assets/bioforge/lang/zh_cn.json |  24 +-
+ .../bioforge/models/block/autoclave.json      |   6 +
+ .../bioforge/models/block/centrifuge.json     |   6 +
+ .../models/block/fermentation_barrel.json     |   6 +
+ .../models/block/microscope_workbench.json    |   6 +
+ .../models/block/pcr_thermal_cycler.json      |   6 +
+ .../models/block/shaker_incubator.json        |   6 +
+ .../bioforge/models/item/autoclave.json       |   3 +
+ .../bioforge/models/item/centrifuge.json      |   3 +
+ .../bioforge/models/item/crude_product.json   |   6 +
+ .../bioforge/models/item/culture_medium.json  |   6 +
+ .../assets/bioforge/models/item/ethanol.json  |   6 +
+ .../bioforge/models/item/ferment_mix.json     |   6 +
+ .../models/item/fermentation_barrel.json      |   3 +
+ .../models/item/identified_sample.json        |   6 +
+ .../bioforge/models/item/lactic_acid.json     |   6 +
+ .../models/item/microscope_workbench.json     |   3 +
+ .../models/item/pcr_thermal_cycler.json       |   3 +
+ .../bioforge/models/item/sample_microbe.json  |   6 +
+ .../models/item/shaker_incubator.json         |   3 +
+ .../bioforge/models/item/spent_broth.json     |   6 +
+ .../bioforge/models/item/spoiled_batch.json   |   6 +
+ .../bioforge/models/item/tissue_sample.json   |   6 +
+ .../bioforge/models/item/wild_yeast.json      |   6 +
+ .../advancement/recipes/culture_medium.json   |  13 +
+ .../advancement/recipes/ferment_mix.json      |  13 +
+ .../advancement/recipes/tissue_sample.json    |  13 +
+ .../data/bioforge/recipe/culture_medium.json  |  19 ++
+ .../data/bioforge/recipe/ferment_mix.json     |  16 ++
+ .../data/bioforge/recipe/tissue_sample.json   |  16 ++
+ 45 files changed, 876 insertions(+), 18 deletions(-)
+ create mode 100644 "docs/\350\256\276\350\256\241\351\207\215\347\202\271\345\244\247\347\272\262.md"
+ create mode 100644 src/main/java/com/bioforge/MachineBlock.java
+ create mode 100644 src/main/java/com/bioforge/ProcessorBlockEntity.java
+ create mode 100644 src/main/java/com/bioforge/SamplerItem.java
+ create mode 100644 src/main/resources/assets/bioforge/blockstates/autoclave.json
+ create mode 100644 src/main/resources/assets/bioforge/blockstates/centrifuge.json
+ create mode 100644 src/main/resources/assets/bioforge/blockstates/fermentation_barrel.json
+ create mode 100644 src/main/resources/assets/bioforge/blockstates/microscope_workbench.json
+ create mode 100644 src/main/resources/assets/bioforge/blockstates/pcr_thermal_cycler.json
+ create mode 100644 src/main/resources/assets/bioforge/blockstates/shaker_incubator.json
+ create mode 100644 src/main/resources/assets/bioforge/models/block/autoclave.json
+ create mode 100644 src/main/resources/assets/bioforge/models/block/centrifuge.json
+ create mode 100644 src/main/resources/assets/bioforge/models/block/fermentation_barrel.json
+ create mode 100644 src/main/resources/assets/bioforge/models/block/microscope_workbench.json
+ create mode 100644 src/main/resources/assets/bioforge/models/block/pcr_thermal_cycler.json
+ create mode 100644 src/main/resources/assets/bioforge/models/block/shaker_incubator.json
+ create mode 100644 src/main/resources/assets/bioforge/models/item/autoclave.json
+ create mode 100644 src/main/resources/assets/bioforge/models/item/centrifuge.json
+ create mode 100644 src/main/resources/assets/bioforge/models/item/crude_product.json
+ create mode 100644 src/main/resources/assets/bioforge/models/item/culture_medium.json
+ create mode 100644 src/main/resources/assets/bioforge/models/item/ethanol.json
+ create mode 100644 src/main/resources/assets/bioforge/models/item/ferment_mix.json
+ create mode 100644 src/main/resources/assets/bioforge/models/item/fermentation_barrel.json
+ create mode 100644 src/main/resources/assets/bioforge/models/item/identified_sample.json
+ create mode 100644 src/main/resources/assets/bioforge/models/item/lactic_acid.json
+ create mode 100644 src/main/resources/assets/bioforge/models/item/microscope_workbench.json
+ create mode 100644 src/main/resources/assets/bioforge/models/item/pcr_thermal_cycler.json
+ create mode 100644 src/main/resources/assets/bioforge/models/item/sample_microbe.json
+ create mode 100644 src/main/resources/assets/bioforge/models/item/shaker_incubator.json
+ create mode 100644 src/main/resources/assets/bioforge/models/item/spent_broth.json
+ create mode 100644 src/main/resources/assets/bioforge/models/item/spoiled_batch.json
+ create mode 100644 src/main/resources/assets/bioforge/models/item/tissue_sample.json
+ create mode 100644 src/main/resources/assets/bioforge/models/item/wild_yeast.json
+ create mode 100644 src/main/resources/data/bioforge/advancement/recipes/culture_medium.json
+ create mode 100644 src/main/resources/data/bioforge/advancement/recipes/ferment_mix.json
+ create mode 100644 src/main/resources/data/bioforge/advancement/recipes/tissue_sample.json
+ create mode 100644 src/main/resources/data/bioforge/recipe/culture_medium.json
+ create mode 100644 src/main/resources/data/bioforge/recipe/ferment_mix.json
+ create mode 100644 src/main/resources/data/bioforge/recipe/tissue_sample.json
+
+diff --git a/README.md b/README.md
+index 47a2911..3e1f425 100644
+--- a/README.md
++++ b/README.md
+@@ -11,7 +11,7 @@ CI 已验证编译通过，构建产物：`build/artifact/bioforge-0.1.0.jar`。
+ - 单人向，轻度科学抽象（基因 = 性状词条，不做真实序列计算）
+ - 全部物品复用原版材质，先验证玩法闭环
+ 
+-设计文档：[docs/GDD.md](docs/GDD.md)
++设计文档：[docs/GDD.md](docs/GDD.md)（灰模阶段）、[docs/设计重点大纲.md](docs/设计重点大纲.md)（后续开发权威提纲）
+ 
+ ## 目录结构
+ 
+diff --git "a/docs/\350\256\276\350\256\241\351\207\215\347\202\271\345\244\247\347\272\262.md" "b/docs/\350\256\276\350\256\241\351\207\215\347\202\271\345\244\247\347\272\262.md"
+new file mode 100644
+index 0000000..85845d2
+--- /dev/null
++++ "b/docs/\350\256\276\350\256\241\351\207\215\347\202\271\345\244\247\347\272\262.md"
+@@ -0,0 +1,107 @@
++# Minecraft 生物工程工业模组 · 设计重点大纲
++
++> 用户提供的原始文档：`C:/Users/A/Downloads/MC生物工程模组_设计重点大纲.docx`
++> 本文件为内容转录，作为后续开发的权威提纲。原文中有两处内容由作者主动删除，但编号沿用原稿未重排，已在对应位置注明，无需补齐。
++
++本大纲整合「玩法阶段导图、病毒感染系统、感染模拟性能优化、常见病原体与药物清单、畜牧动物与作物病毒」五部分内容，遵循「现实生物工程产业链 + MC 工业模组经典范式（阶段解锁、多方块结构、流体/气体系统、副产物管理）」组织，作为该模组的总体设计蓝图。
++
++## 一、整体玩法阶段导图（实验室 → 中试 → 量产）
++
++- **阶段0 原始采集期**：采样管/无菌棉签采集微生物样本；简易发酵桶（糖+水+野生酵母）产乙醇/乳酸；收集血液与组织块；种植高糖作物作碳源。有杂菌污染风险。
++- **阶段1 基础实验室**：显微镜工作台（鉴定/解锁图鉴）、高压灭菌锅（清污染值）、摇床培养箱、离心机、PCR 扩增仪。核心循环：碳源+氮源+水→培养基→摇床→发酵液→离心→粗产物。关键机制「污染值」超标即批次报废。
++- **阶段2 基因工程**：多方块「基因编辑器」（生物安全柜+环绕冷藏），输入目标基因片段+载体质粒+限制酶→重组质粒。性状组合系统：每种菌 3~5 个基因槽位。
++- **阶段3 发酵工程**：生物反应器多级放大（小型 3×3×3/100L、中型 5×5×5/1000L、大型 7×7×7/10000L）。参数控制温度/pH/溶氧(DO)/搅拌转速。
++- **阶段4 下游纯化**：微滤超滤→亲和层析→离子交换→分子筛→病毒灭活→超滤浓缩→冻干。层析柱可堆叠；纯度分级：<90% 无效、90~99% 普通药、>99.9% 高级药（增益药水/治疗道具）。
++- **阶段5 组织工程与合成生物**：脱细胞机→细胞接种槽→再生器官（永久增益/复活道具）；基因线路设计台用逻辑门编写回路，创造发光菌、产丝蛋白菌、固氮菌、降解菌与人造细胞（活体电池/智能物流载体）。
++
++### （一）横向系统（贯穿全程）
++
++生物安全等级 BSL-1→BSL-4；冷链与保存（液氮罐/超低温冰箱）；副产物经济（菌体残渣、废培养基沼气、杂质蛋白，鼓励全厂物料平衡）。
++
++## 二、病毒感染系统设计（双刃剑：灾难风险 + 核心原料）
++
++核心原则：病毒≠敌人，而是「可编辑的基因递送工具」；风险与收益挂钩（BSL 等级决定产物价值）；泄漏是玩法而非惩罚；全面复用污染值、BSL、生物反应器、下游纯化系统。
++
++### （一）病毒数据结构（六维属性，全部可编辑）
++
++基因组类型（dsDNA/ssRNA/逆转录RNA，决定突变率）、宿主范围（细菌/动物/玩家/植物）、传播途径（接触/气溶胶/血液/粪口）、致病性 0~10、突变率 0~10、衣壳蛋白（决定感染效率与免疫原性）。关键机制「突变漂移」：RNA 病毒每 10 个游戏日随机改变 1 个属性，不做序列稳定化则高产株可能突变为高致病株——本系统最大紧张感来源。
++
++### （二）感染阶段（4 期渐进）
++
++Ⅰ 潜伏期（无症状，隐藏计数，可逆）；Ⅱ 前驱期（挖掘疲劳、视野模糊，抗病毒药可逆）；Ⅲ 发病期（虚弱+缓慢+反胃、间歇掉血，需特效药）；Ⅳ 重症期（周期伤害；感染周围实体、污染物品，仅疫苗/血清可救）。推进速度 = 致病性×剂量×免疫值(营养/睡眠/体温)×是否接种同源疫苗。
++
++### （三）传播机制（4 条路径）
++
++接触传播（近战/徒手处理样本/拾取污染物）；空气传播（已感染实体半径 16 格内有连续空气通路连接未感染实体时，每 600 tick 尝试感染一次，初始概率 10%，以个人体质决定）；血液/体液传播（溅射、咬伤）；粪口/污染传播（污染水源、作物、食物）。
++
++### （四）防护体系（对应 BSL）
++
++装备层级：乳胶手套→N95→医用防护服+面屏→正压供气服（100%，BSL-4，气源耗尽即失效、破损触发撤离倒计时，进出必经气锁室）。设施层级：I/II/III 级生物安全柜、气锁室（双门互锁）、双门高压灭菌器、HEPA 排风系统、污水灭活池。
++
++### （五）泄漏事件与消杀
++
++触发：反应器参数失控、断电负压失效、未走气锁室/未灭菌、防护服破损。等级：局部泄漏（单房间）、厂区泄漏（周边动物变异、村民拒交易）、生态泄漏（区块级感染生成、水源污染）。消杀：紫外消毒塔、熏蒸室（甲醛/过氧化氢）、消毒剂喷洒、焚化炉（处理感染尸体）、隔离墙。
++
++### （六）正向利用（区别于瘟疫模组的核心产出线）
++
++① 噬菌体疗法：改造噬菌体特异性裂解污染菌，治发酵罐污染/伤口感染。
++② 病毒载体疫苗：野生→灭活/减毒→抗原筛选→佐剂（减毒活疫苗有回复突变变回毒株风险）。
++③ 基因治疗载体：复制缺陷型载体装载治疗基因，注射给永久增益——替代「附魔」的生物版成长系统。
++④ 溶瘤病毒：靶向快速分裂细胞，对亡灵/寄生体持续伤害（生物武器）。
++⑤ 疫苗与免疫记忆：接种获特异性免疫，自然存活获终身免疫，但病毒突变后失效需迭代疫苗。
++
++### （七）与现有产业链耦合
++
++基因工程→病毒载体构建→发酵扩增培养（需 BSL 等级匹配）→下游纯化灭活制剂→组织工程基因治疗。新增约束：培养致病性≥5 的毒株，反应器必须置于 BSL-3 以上设施，等级不足即强制泄漏判定，形成「想赚大钱就得建高级实验室」的正向循环。
++
++### 感染模拟性能优化
++
++> 作者主动删除了该小节的前半部分，保留了原编号顺序（下述两条仍为原文（五）（六））。现存内容为：“算（如 500），按浓度排序只渲染最高的 N 个，视锥剔除 + 限距（64 格内）+ 每 5 秒同步一次。”
++
++- （五）感染判定与状态存储：判定用查哈希表 O(1)，不遍历邻近实体（dose=浓度×感染性×防护系数，随机判定）。感染状态用 AttachmentType 数据组件只存 virusId/stage/progress + 时间戳，懒计算按时间差推算当前进度，不逐 tick 更新。
++- 实现优先级：①稀疏场+活跃集合 ②区块污染标记（性能分水岭）③降频 ④客户端视锥剔除+粒子上限 ⑤定点数微优化。可参考：原版幽匿块(Sculk)、Nebula:Parasites、ICF 感染核心框架。
++
++## 三、常见病原体与对应药物清单
++
++### （一）细菌 → 抗生素生产线
++
++革兰氏阳性：金葡→苯唑西林、MRSA→万古霉素/利奈唑胺、A组链球菌→青霉素G/阿莫西林。革兰氏阴性：大肠埃希菌→左氧氟沙星、铜绿假单胞→哌拉西林他唑巴坦/碳青霉烯、脑膜炎奈瑟→头孢曲松。特殊菌：结核分枝杆菌→异烟肼+利福平+吡嗪酰胺+乙胺丁醇四联（单药无效）、支原体/衣原体→阿奇霉素、幽门螺杆菌→含铋四联。
++
++### （二）病毒 → 抗病毒生产线
++
++命名规律「韦」结尾（-vir）。流感→奥司他韦/扎那米韦、HSV/VZV→阿昔洛韦、CMV→更昔洛韦、HBV→恩替卡韦/替诺福韦、HCV→直接抗病毒药（DAA 可治愈）、HIV→HAART 鸡尾酒疗法。关键设计点：现实中鼻病毒、腺病毒、RSV、登革热等多数病毒无特效药——这正是模组中「疫苗线」存在的理由。
++
++### （三）真菌 → 抗真菌生产线
++
++命名规律唑类带「康唑」、棘白菌素带「芬净」。白念珠菌→氟康唑、新型隐球菌→两性霉素B+氟胞嘧啶、曲霉→伏立康唑/卡泊芬净、皮肤癣菌→特比萘芬。两性霉素B 广谱强效但不良反应多，适合做「强效但有毒」的权衡机制。
++
++### （四）已删除（作者主动删除，编号沿用原稿）
++
++> 说明：（四）小节由作者主动删除，编号未重排，后续直接接（五）药物作用机制。无需补齐。
++
++### （五）药物作用机制 → 科技树分支
++
++抑制细胞壁合成（β-内酰胺/糖肽）、抑制蛋白质合成（氨基糖苷/四环素/大环内酯）、干扰 DNA 复制（喹诺酮）、干扰叶酸代谢（磺胺）、破坏细胞膜（多粘菌素/两性霉素B）、抑制真菌麦角固醇（唑类）、病毒神经氨酸酶抑制（奥司他韦）、核苷类似物（阿昔洛韦/齐多夫定）——每条机制对应一条独立化学品生产线。
++
++落地系统：组合用药（结核必须四联、HIV 多靶点）；禁忌（头孢/甲硝唑期间饮酒→双硫仑反应掉血）；疗程机制（进度条未满则复发）。
++
++## 四、畜牧动物与作物病毒
++
++### 作物病毒（抗病种子+杀虫剂线）
++
++80% 靠昆虫传播，介体决定传播类型；症状四型：花叶型/黄化型/坏死型/畸形型（顶端心叶先发病）。现有药剂仅钝化无法根治：核苷酸、宁南霉素+杀虫剂。抗病品种四级：免疫型>高抗型>耐病型>避病型；长期单一种植→催生克服抗性的新株系（天然「抗性破解/病毒进化」玩法）。
++
++### 两条分离科技线
++
++动物线：分离毒株→灭活/减毒→抗原筛选→佐剂→疫苗（无解情况=猪瘟）。作物线：抗性基因筛选→杂交→脱毒种苗→抗病种子（无解情况=已发病植株无法治愈）。
++
++### 特色机制
++
++① 虫媒实体传毒（蚜虫作独立小实体，用防虫网/黄蓝板/杀虫剂三手段）；② 农事机械传播（手上「污染度」残留，接触病株后必须洗手/消毒工具）；③ 无性繁殖纵向传播（病株块茎做种后代 100% 带毒→逼建脱毒苗实验室）；④ 免疫抑制连锁（法氏囊/圆环/禽流感 H9→其他病感染率翻倍、疫苗失效）；⑤ 病理特征做解剖诊断小游戏（虎斑心→口蹄疫、紫茄子脾→非瘟、纽扣溃疡+雀斑肾→猪瘟、腺胃出血→新城疫）。
++
++## 五、最小可玩闭环与开发优先级
++
++### （一）最小可玩闭环
++
++- **人医项**：大肠→左氧氟沙星、肺链→阿莫西林、支原体→阿奇霉素、流感→奥司他韦、白念珠菌→氟康唑（覆盖细菌/病毒/真菌三大类及不同药物产线）。
++- **畜牧作物项**：口蹄疫（跨物种多血清型）、猪瘟（无疫苗）、蓝耳病（高变异）、高致病禽流感（人畜共患）；南方水稻黑条矮缩（飞虱持久）、马铃薯Y（纵向传播）。
+diff --git a/src/main/java/com/bioforge/BioForgeMod.java b/src/main/java/com/bioforge/BioForgeMod.java
+index 6b418af..4dfea27 100644
+--- a/src/main/java/com/bioforge/BioForgeMod.java
++++ b/src/main/java/com/bioforge/BioForgeMod.java
+@@ -9,6 +9,7 @@ import net.minecraft.world.item.CreativeModeTabs;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.level.block.Block;
++import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.state.BlockBehaviour;
+ import net.minecraft.world.level.material.MapColor;
+ import net.neoforged.bus.api.IEventBus;
+@@ -26,22 +27,35 @@ public class BioForgeMod {
+ 
+     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);
+     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
++    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
++            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
+     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
+             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+ 
+-    // 原料与工具
+-    public static final DeferredItem<Item> SAMPLER = ITEMS.register("sampler", () -> new TraitItem(""));
++    // 阶段0：采集与简易发酵
++    public static final DeferredItem<Item> SAMPLER = ITEMS.register("sampler", SamplerItem::new);
+     public static final DeferredItem<Item> NUTRIENT = ITEMS.register("nutrient", () -> new TraitItem(""));
++    public static final DeferredItem<Item> WILD_YEAST = ITEMS.register("wild_yeast", () -> new TraitItem(""));
++    public static final DeferredItem<Item> SAMPLE_MICROBE = ITEMS.register("sample_microbe", () -> new TraitItem(""));
++    public static final DeferredItem<Item> TISSUE_SAMPLE = ITEMS.register("tissue_sample", () -> new TraitItem(""));
++    public static final DeferredItem<Item> FERMENT_MIX = ITEMS.register("ferment_mix", () -> new TraitItem(""));
++    public static final DeferredItem<Item> ETHANOL = ITEMS.register("ethanol", () -> new TraitItem(""));
++    public static final DeferredItem<Item> LACTIC_ACID = ITEMS.register("lactic_acid", () -> new TraitItem(""));
++
++    // 阶段1：基础实验室
++    public static final DeferredItem<Item> CULTURE_MEDIUM = ITEMS.register("culture_medium", () -> new TraitItem(""));
++    public static final DeferredItem<Item> IDENTIFIED_SAMPLE = ITEMS.register("identified_sample", () -> new TraitItem(""));
++    public static final DeferredItem<Item> CRUDE_PRODUCT = ITEMS.register("crude_product", () -> new TraitItem(""));
++    public static final DeferredItem<Item> SPENT_BROTH = ITEMS.register("spent_broth", () -> new TraitItem(""));
++    public static final DeferredItem<Item> SPOILED_BATCH = ITEMS.register("spoiled_batch", () -> new TraitItem(""));
++
++    // 灰模流程物品
+     public static final DeferredItem<Item> SAMPLE_CROP = ITEMS.register("sample_crop", () -> new TraitItem(""));
+     public static final DeferredItem<Item> CULTURE = ITEMS.register("culture", () -> new TraitItem(""));
+     public static final DeferredItem<Item> PLASMID_EMPTY = ITEMS.register("plasmid_empty", () -> new TraitItem(""));
+-
+-    // 基因片段：灰模用词条表达性状，不做真实序列
+     public static final DeferredItem<Item> GENE_YIELD = ITEMS.register("gene_yield", () -> new TraitItem("yield_up"));
+     public static final DeferredItem<Item> GENE_GLOW = ITEMS.register("gene_glow", () -> new TraitItem("bioluminescent"));
+     public static final DeferredItem<Item> GENE_HARDY = ITEMS.register("gene_hardy", () -> new TraitItem("stress_tolerant"));
+-
+-    // 工程质粒与菌株
+     public static final DeferredItem<Item> PLASMID_YIELD = ITEMS.register("plasmid_yield", () -> new TraitItem("yield_up"));
+     public static final DeferredItem<Item> PLASMID_GLOW = ITEMS.register("plasmid_glow", () -> new TraitItem("bioluminescent"));
+     public static final DeferredItem<Item> PLASMID_HARDY = ITEMS.register("plasmid_hardy", () -> new TraitItem("stress_tolerant"));
+@@ -49,7 +63,43 @@ public class BioForgeMod {
+     public static final DeferredItem<Item> STRAIN_STABLE = ITEMS.register("strain_stable", () -> new TraitItem(""));
+     public static final DeferredItem<Item> METABOLITE = ITEMS.register("metabolite", () -> new TraitItem(""));
+ 
+-    // 方块：生物反应器占位，第二阶段替换为可交互设备
++    // 阶段0/1 加工机器
++    public static final DeferredBlock<Block> FERMENTATION_BARREL =
++            BLOCKS.register("fermentation_barrel", MachineBlock::new);
++    public static final DeferredBlock<Block> MICROSCOPE_WORKBENCH =
++            BLOCKS.register("microscope_workbench", MachineBlock::new);
++    public static final DeferredBlock<Block> AUTOCLAVE =
++            BLOCKS.register("autoclave", MachineBlock::new);
++    public static final DeferredBlock<Block> SHAKER_INCUBATOR =
++            BLOCKS.register("shaker_incubator", MachineBlock::new);
++    public static final DeferredBlock<Block> CENTRIFUGE =
++            BLOCKS.register("centrifuge", MachineBlock::new);
++    public static final DeferredBlock<Block> PCR_THERMAL_CYCLER =
++            BLOCKS.register("pcr_thermal_cycler", MachineBlock::new);
++
++    public static final DeferredItem<BlockItem> FERMENTATION_BARREL_ITEM =
++            ITEMS.registerSimpleBlockItem("fermentation_barrel", FERMENTATION_BARREL);
++    public static final DeferredItem<BlockItem> MICROSCOPE_WORKBENCH_ITEM =
++            ITEMS.registerSimpleBlockItem("microscope_workbench", MICROSCOPE_WORKBENCH);
++    public static final DeferredItem<BlockItem> AUTOCLAVE_ITEM =
++            ITEMS.registerSimpleBlockItem("autoclave", AUTOCLAVE);
++    public static final DeferredItem<BlockItem> SHAKER_INCUBATOR_ITEM =
++            ITEMS.registerSimpleBlockItem("shaker_incubator", SHAKER_INCUBATOR);
++    public static final DeferredItem<BlockItem> CENTRIFUGE_ITEM =
++            ITEMS.registerSimpleBlockItem("centrifuge", CENTRIFUGE);
++    public static final DeferredItem<BlockItem> PCR_THERMAL_CYCLER_ITEM =
++            ITEMS.registerSimpleBlockItem("pcr_thermal_cycler", PCR_THERMAL_CYCLER);
++
++    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ProcessorBlockEntity>> PROCESSOR_BE =
++            BLOCK_ENTITIES.register("processor", () -> BlockEntityType.Builder.of(ProcessorBlockEntity::new,
++                    FERMENTATION_BARREL.get(),
++                    MICROSCOPE_WORKBENCH.get(),
++                    AUTOCLAVE.get(),
++                    SHAKER_INCUBATOR.get(),
++                    CENTRIFUGE.get(),
++                    PCR_THERMAL_CYCLER.get()).build(null));
++
++    // 阶段3 占位方块，后续替换为分级生物反应器
+     public static final DeferredBlock<Block> BIOREACTOR = BLOCKS.registerSimpleBlock("bioreactor",
+             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(2.0f).requiresCorrectToolForDrops());
+     public static final DeferredItem<BlockItem> BIOREACTOR_ITEM =
+@@ -62,6 +112,23 @@ public class BioForgeMod {
+                     .icon(() -> CULTURE.get().getDefaultInstance())
+                     .displayItems((parameters, output) -> {
+                         output.accept(SAMPLER.get());
++                        output.accept(WILD_YEAST.get());
++                        output.accept(SAMPLE_MICROBE.get());
++                        output.accept(TISSUE_SAMPLE.get());
++                        output.accept(FERMENT_MIX.get());
++                        output.accept(ETHANOL.get());
++                        output.accept(LACTIC_ACID.get());
++                        output.accept(CULTURE_MEDIUM.get());
++                        output.accept(IDENTIFIED_SAMPLE.get());
++                        output.accept(CRUDE_PRODUCT.get());
++                        output.accept(SPENT_BROTH.get());
++                        output.accept(SPOILED_BATCH.get());
++                        output.accept(FERMENTATION_BARREL_ITEM.get());
++                        output.accept(MICROSCOPE_WORKBENCH_ITEM.get());
++                        output.accept(AUTOCLAVE_ITEM.get());
++                        output.accept(SHAKER_INCUBATOR_ITEM.get());
++                        output.accept(CENTRIFUGE_ITEM.get());
++                        output.accept(PCR_THERMAL_CYCLER_ITEM.get());
+                         output.accept(NUTRIENT.get());
+                         output.accept(SAMPLE_CROP.get());
+                         output.accept(CULTURE.get());
+@@ -82,8 +149,9 @@ public class BioForgeMod {
+     public BioForgeMod(IEventBus modEventBus) {
+         BLOCKS.register(modEventBus);
+         ITEMS.register(modEventBus);
++        BLOCK_ENTITIES.register(modEventBus);
+         CREATIVE_MODE_TABS.register(modEventBus);
+         ModDataComponents.REGISTRAR.register(modEventBus);
+-        LOGGER.info("BioForge gray-box loaded. Minecraft 1.21.1 / NeoForge.");
++        LOGGER.info("BioForge loaded. Minecraft 1.21.1 / NeoForge, stage 0-1.");
+     }
+ }
+diff --git a/src/main/java/com/bioforge/MachineBlock.java b/src/main/java/com/bioforge/MachineBlock.java
+new file mode 100644
+index 0000000..f99e18e
+--- /dev/null
++++ b/src/main/java/com/bioforge/MachineBlock.java
+@@ -0,0 +1,70 @@
++package com.bioforge;
++
++import net.minecraft.core.BlockPos;
++import net.minecraft.world.InteractionHand;
++import net.minecraft.world.InteractionResult;
++import net.minecraft.world.ItemInteractionResult;
++import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.level.Level;
++import net.minecraft.world.level.block.Block;
++import net.minecraft.world.level.block.EntityBlock;
++import net.minecraft.world.level.block.entity.BlockEntity;
++import net.minecraft.world.level.block.entity.BlockEntityTicker;
++import net.minecraft.world.level.block.entity.BlockEntityType;
++import net.minecraft.world.level.block.state.BlockState;
++import net.minecraft.world.level.material.MapColor;
++import net.minecraft.world.phys.BlockHitResult;
++
++/** 阶段0/1 加工机器的方块外壳，右键投入原料，空手右键取出产物。 */
++public class MachineBlock extends Block implements EntityBlock {
++    public MachineBlock() {
++        super(Block.Properties.of().mapColor(MapColor.STONE).strength(2.5f).requiresCorrectToolForDrops());
++    }
++
++    @Override
++    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
++        return new ProcessorBlockEntity(pos, state);
++    }
++
++    @Override
++    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
++        if (level.isClientSide() || type != BioForgeMod.PROCESSOR_BE.get()) {
++            return null;
++        }
++        return (BlockEntityTicker<T>) (BlockEntityTicker<ProcessorBlockEntity>) ProcessorBlockEntity::tick;
++    }
++
++    @Override
++    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
++                                              Player player, InteractionHand hand, BlockHitResult hit) {
++        if (level.isClientSide() || hand != InteractionHand.MAIN_HAND) {
++            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
++        }
++        BlockEntity entity = level.getBlockEntity(pos);
++        if (!(entity instanceof ProcessorBlockEntity machine)) {
++            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
++        }
++        if (machine.accept(stack)) {
++            return ItemInteractionResult.CONSUME;
++        }
++        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
++    }
++
++    @Override
++    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
++                                               Player player, BlockHitResult hit) {
++        if (level.isClientSide()) {
++            return InteractionResult.SUCCESS;
++        }
++        BlockEntity entity = level.getBlockEntity(pos);
++        if (!(entity instanceof ProcessorBlockEntity machine)) {
++            return InteractionResult.PASS;
++        }
++        if (machine.hasOutput()) {
++            machine.collect(player);
++            return InteractionResult.SUCCESS;
++        }
++        return InteractionResult.PASS;
++    }
++}
+diff --git a/src/main/java/com/bioforge/ModDataComponents.java b/src/main/java/com/bioforge/ModDataComponents.java
+index c463730..d0174f5 100644
+--- a/src/main/java/com/bioforge/ModDataComponents.java
++++ b/src/main/java/com/bioforge/ModDataComponents.java
+@@ -24,4 +24,10 @@ public final class ModDataComponents {
+             REGISTRAR.registerComponentType("expression", builder -> builder
+                     .persistent(Codec.INT)
+                     .networkSynchronized(ByteBufCodecs.INT));
++
++    /** 批次污染值，0~100。超过 50 时摇床培养会报废。 */
++    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CONTAMINATION =
++            REGISTRAR.registerComponentType("contamination", builder -> builder
++                    .persistent(Codec.INT)
++                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+ }
+diff --git a/src/main/java/com/bioforge/ProcessorBlockEntity.java b/src/main/java/com/bioforge/ProcessorBlockEntity.java
+new file mode 100644
+index 0000000..5cd8cb4
+--- /dev/null
++++ b/src/main/java/com/bioforge/ProcessorBlockEntity.java
+@@ -0,0 +1,262 @@
++package com.bioforge;
++
++import net.minecraft.core.BlockPos;
++import net.minecraft.core.registries.BuiltInRegistries;
++import net.minecraft.nbt.CompoundTag;
++import net.minecraft.resources.ResourceLocation;
++import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.item.Item;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.level.block.Block;
++import net.minecraft.world.level.block.entity.BlockEntity;
++import net.minecraft.world.level.block.state.BlockState;
++
++/**
++ * 阶段0/1 通用加工方块实体：单输入 + 可选试剂槽 + 产物槽 + 副产物槽。
++ * 污染值跟随物品上的 CONTAMINATION 组件，灭菌锅清零，摇床按试剂污染值判定批次报废。
++ */
++public class ProcessorBlockEntity extends BlockEntity {
++    private enum Kind { NONE, FERMENT, MICROSCOPE, AUTOCLAVE, SHAKER, CENTRIFUGE, PCR }
++
++    public ItemStack input = ItemStack.EMPTY;
++    public ItemStack reagent = ItemStack.EMPTY;
++    public ItemStack output = ItemStack.EMPTY;
++    public ItemStack byproduct = ItemStack.EMPTY;
++    public int progress = 0;
++
++    public ProcessorBlockEntity(BlockPos pos, BlockState state) {
++        super(BioForgeMod.PROCESSOR_BE.get(), pos, state);
++    }
++
++    private Kind kind() {
++        Block block = getBlockState().getBlock();
++        if (block == BioForgeMod.FERMENTATION_BARREL.get()) return Kind.FERMENT;
++        if (block == BioForgeMod.MICROSCOPE_WORKBENCH.get()) return Kind.MICROSCOPE;
++        if (block == BioForgeMod.AUTOCLAVE.get()) return Kind.AUTOCLAVE;
++        if (block == BioForgeMod.SHAKER_INCUBATOR.get()) return Kind.SHAKER;
++        if (block == BioForgeMod.CENTRIFUGE.get()) return Kind.CENTRIFUGE;
++        if (block == BioForgeMod.PCR_THERMAL_CYCLER.get()) return Kind.PCR;
++        return Kind.NONE;
++    }
++
++    private static String id(ItemStack stack) {
++        ResourceLocation key = BuiltInRegistries.ITEM.getKey(stack.getItem());
++        return key.toString();
++    }
++
++    private static boolean is(ItemStack stack, net.minecraft.world.level.ItemLike item) {
++        return stack.is(item.asItem());
++    }
++
++    public boolean hasOutput() {
++        return !output.isEmpty() || !byproduct.isEmpty();
++    }
++
++    /** 返回 true 表示从玩家手中拿走了一个物品。 */
++    public boolean accept(ItemStack held) {
++        if (held.isEmpty() || hasOutput()) return false;
++        switch (kind()) {
++            case FERMENT:
++                if (input.isEmpty() && (is(held, BioForgeMod.FERMENT_MIX) || is(held, BioForgeMod.SAMPLE_MICROBE))) {
++                    takeOne(held, true);
++                    return true;
++                }
++                return false;
++            case MICROSCOPE:
++                if (input.isEmpty() && is(held, BioForgeMod.SAMPLE_MICROBE)) {
++                    takeOne(held, true);
++                    return true;
++                }
++                return false;
++            case AUTOCLAVE:
++                if (input.isEmpty() && held.getOrDefault(ModDataComponents.CONTAMINATION.get(), 0) > 0) {
++                    takeOne(held, true);
++                    return true;
++                }
++                return false;
++            case SHAKER:
++                if (input.isEmpty() && is(held, BioForgeMod.CULTURE_MEDIUM)) {
++                    takeOne(held, true);
++                    return true;
++                }
++                if (reagent.isEmpty() && is(held, BioForgeMod.IDENTIFIED_SAMPLE)) {
++                    takeOne(held, true);
++                    return true;
++                }
++                return false;
++            case CENTRIFUGE:
++                if (input.isEmpty() && is(held, BioForgeMod.CULTURE)) {
++                    takeOne(held, true);
++                    return true;
++                }
++                return false;
++            case PCR:
++                if (input.isEmpty() && id(held).startsWith("bioforge:gene_")) {
++                    takeOne(held, true);
++                    return true;
++                }
++                return false;
++            default:
++                return false;
++        }
++    }
++
++    private void takeOne(ItemStack held, boolean toInput) {
++        ItemStack one = held.copy();
++        one.setCount(1);
++        if (toInput) {
++            input = one;
++        } else {
++            reagent = one;
++        }
++        held.shrink(1);
++        progress = 0;
++        setChanged();
++    }
++
++    /** 摇床的试剂走 reagent 槽，其余机器试剂槽恒空。 */
++    public boolean acceptReagent(ItemStack held) {
++        return kind() == Kind.SHAKER && accept(held);
++    }
++
++    private boolean canProcess() {
++        if (input.isEmpty() || !output.isEmpty()) return false;
++        if (kind() == Kind.SHAKER && reagent.isEmpty()) return false;
++        return ticks() > 0;
++    }
++
++    private int ticks() {
++        switch (kind()) {
++            case FERMENT: return 200;
++            case MICROSCOPE: return 100;
++            case AUTOCLAVE: return 120;
++            case SHAKER: return 300;
++            case CENTRIFUGE: return 200;
++            case PCR: return 150;
++            default: return 0;
++        }
++    }
++
++    public static void tick(net.minecraft.world.level.Level level, BlockPos pos, BlockState state, ProcessorBlockEntity be) {
++        if (!be.canProcess()) return;
++        be.progress++;
++        if (be.progress >= be.ticks()) {
++            be.finish();
++            be.progress = 0;
++            be.setChanged();
++        }
++    }
++
++    private void finish() {
++        switch (kind()) {
++            case FERMENT:
++                if (is(input, BioForgeMod.FERMENT_MIX)) {
++                    output = new ItemStack(BioForgeMod.ETHANOL.get());
++                } else {
++                    output = new ItemStack(BioForgeMod.LACTIC_ACID.get());
++                }
++                byproduct = new ItemStack(BioForgeMod.SPENT_BROTH.get());
++                input = ItemStack.EMPTY;
++                break;
++            case MICROSCOPE: {
++                int identifiedContam = input.getOrDefault(ModDataComponents.CONTAMINATION.get(), 0);
++                ItemStack identified = new ItemStack(BioForgeMod.IDENTIFIED_SAMPLE.get());
++                identified.set(ModDataComponents.CONTAMINATION.get(), identifiedContam);
++                output = identified;
++                input = ItemStack.EMPTY;
++                break;
++            }
++            case AUTOCLAVE:
++                output = input.copy();
++                output.setCount(1);
++                output.set(ModDataComponents.CONTAMINATION.get(), 0);
++                input = ItemStack.EMPTY;
++                break;
++            case SHAKER:
++                int contamination = reagent.getOrDefault(ModDataComponents.CONTAMINATION.get(), 0)
++                        + level.getRandom().nextInt(21);
++                if (contamination > 50) {
++                    output = new ItemStack(BioForgeMod.SPOILED_BATCH.get());
++                } else {
++                    output = new ItemStack(BioForgeMod.CULTURE.get());
++                    output.set(ModDataComponents.CONTAMINATION.get(), contamination);
++                }
++                input = ItemStack.EMPTY;
++                reagent = ItemStack.EMPTY;
++                break;
++            case CENTRIFUGE:
++                output = new ItemStack(BioForgeMod.CRUDE_PRODUCT.get());
++                byproduct = new ItemStack(BioForgeMod.SPENT_BROTH.get());
++                input = ItemStack.EMPTY;
++                break;
++            case PCR:
++                output = input.copy();
++                output.setCount(2);
++                input = ItemStack.EMPTY;
++                break;
++            default:
++                break;
++        }
++        setChanged();
++    }
++
++    public void collect(Player player) {
++        if (!output.isEmpty()) {
++            give(player, output);
++            output = ItemStack.EMPTY;
++        }
++        if (!byproduct.isEmpty()) {
++            give(player, byproduct);
++            byproduct = ItemStack.EMPTY;
++        }
++        setChanged();
++    }
++
++    private static void give(Player player, ItemStack stack) {
++        if (!player.getInventory().add(stack)) {
++            player.drop(stack, false);
++        }
++    }
++
++    private static void saveStack(CompoundTag tag, String key, ItemStack stack) {
++        if (stack.isEmpty()) return;
++        CompoundTag entry = new CompoundTag();
++        entry.putString("Id", id(stack));
++        entry.putInt("Count", stack.getCount());
++        entry.putInt("Contamination", stack.getOrDefault(ModDataComponents.CONTAMINATION.get(), 0));
++        tag.put(key, entry);
++    }
++
++    private static ItemStack loadStack(CompoundTag tag, String key) {
++        if (!tag.contains(key)) return ItemStack.EMPTY;
++        CompoundTag entry = tag.getCompound(key);
++        ResourceLocation rl = ResourceLocation.tryParse(entry.getString("Id"));
++        if (rl == null) return ItemStack.EMPTY;
++        Item item = BuiltInRegistries.ITEM.get(rl);
++        ItemStack stack = new ItemStack(item, Math.max(1, entry.getInt("Count")));
++        if (entry.contains("Contamination")) {
++            stack.set(ModDataComponents.CONTAMINATION.get(), entry.getInt("Contamination"));
++        }
++        return stack;
++    }
++
++    @Override
++    protected void saveAdditional(CompoundTag tag) {
++        super.saveAdditional(tag);
++        saveStack(tag, "Input", input);
++        saveStack(tag, "Reagent", reagent);
++        saveStack(tag, "Output", output);
++        saveStack(tag, "Byproduct", byproduct);
++        tag.putInt("Progress", progress);
++    }
++
++    @Override
++    public void loadAdditional(CompoundTag tag) {
++        super.loadAdditional(tag);
++        input = loadStack(tag, "Input");
++        reagent = loadStack(tag, "Reagent");
++        output = loadStack(tag, "Output");
++        byproduct = loadStack(tag, "Byproduct");
++        progress = tag.getInt("Progress");
++    }
++}
+diff --git a/src/main/java/com/bioforge/SamplerItem.java b/src/main/java/com/bioforge/SamplerItem.java
+new file mode 100644
+index 0000000..8d71075
+--- /dev/null
++++ b/src/main/java/com/bioforge/SamplerItem.java
+@@ -0,0 +1,53 @@
++package com.bioforge;
++
++import net.minecraft.core.BlockPos;
++import net.minecraft.tags.BlockTags;
++import net.minecraft.world.InteractionResult;
++import net.minecraft.world.item.Item;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.context.UseOnContext;
++import net.minecraft.world.level.Level;
++import net.minecraft.world.level.block.state.BlockState;
++import net.minecraft.world.entity.player.Player;
++
++/** 阶段0：采样管 / 无菌棉签。右键泥土类方块采集微生物样本，偶尔获得野生酵母。 */
++public class SamplerItem extends Item {
++    public SamplerItem() {
++        super(new Item.Properties().durability(64));
++    }
++
++    @Override
++    public InteractionResult useOn(UseOnContext context) {
++        Level level = context.getLevel();
++        if (level.isClientSide()) {
++            return InteractionResult.SUCCESS;
++        }
++        Player player = context.getPlayer();
++        if (player == null) {
++            return InteractionResult.PASS;
++        }
++        BlockPos pos = context.getClickedPos();
++        BlockState state = level.getBlockState(pos);
++        if (!state.is(BlockTags.DIRT)) {
++            return InteractionResult.PASS;
++        }
++
++        ItemStack sample = new ItemStack(BioForgeMod.SAMPLE_MICROBE.get());
++        sample.set(ModDataComponents.CONTAMINATION.get(), level.getRandom().nextInt(31));
++        give(player, sample);
++
++        if (level.getRandom().nextFloat() < 0.25f) {
++            give(player, new ItemStack(BioForgeMod.WILD_YEAST.get()));
++        }
++
++        context.getItemInHand().hurtAndBreak(1, player, p -> p.broadcastBreakEvent(context.getHand()));
++        player.getCooldowns().addCooldown(this, 20);
++        return InteractionResult.SUCCESS;
++    }
++
++    private static void give(Player player, ItemStack stack) {
++        if (!player.getInventory().add(stack)) {
++            player.drop(stack, false);
++        }
++    }
++}
+diff --git a/src/main/java/com/bioforge/TraitItem.java b/src/main/java/com/bioforge/TraitItem.java
+index 93e724f..8485c66 100644
+--- a/src/main/java/com/bioforge/TraitItem.java
++++ b/src/main/java/com/bioforge/TraitItem.java
+@@ -25,5 +25,9 @@ public class TraitItem extends Item {
+         int expression = stack.getOrDefault(ModDataComponents.EXPRESSION.get(), 1);
+         tooltip.add(Component.translatable("tooltip.bioforge.traits", traits));
+         tooltip.add(Component.translatable("tooltip.bioforge.expression", expression));
++        int contamination = stack.getOrDefault(ModDataComponents.CONTAMINATION.get(), 0);
++        if (contamination > 0) {
++            tooltip.add(Component.translatable("tooltip.bioforge.contamination", contamination));
++        }
+     }
+ }
+diff --git a/src/main/resources/assets/bioforge/blockstates/autoclave.json b/src/main/resources/assets/bioforge/blockstates/autoclave.json
+new file mode 100644
+index 0000000..2f7d5ba
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/blockstates/autoclave.json
+@@ -0,0 +1,7 @@
++{
++  "variants": {
++    "": {
++      "model": "bioforge:block/autoclave"
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/blockstates/centrifuge.json b/src/main/resources/assets/bioforge/blockstates/centrifuge.json
+new file mode 100644
+index 0000000..8336e88
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/blockstates/centrifuge.json
+@@ -0,0 +1,7 @@
++{
++  "variants": {
++    "": {
++      "model": "bioforge:block/centrifuge"
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/blockstates/fermentation_barrel.json b/src/main/resources/assets/bioforge/blockstates/fermentation_barrel.json
+new file mode 100644
+index 0000000..b657b64
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/blockstates/fermentation_barrel.json
+@@ -0,0 +1,7 @@
++{
++  "variants": {
++    "": {
++      "model": "bioforge:block/fermentation_barrel"
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/blockstates/microscope_workbench.json b/src/main/resources/assets/bioforge/blockstates/microscope_workbench.json
+new file mode 100644
+index 0000000..17ed4a2
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/blockstates/microscope_workbench.json
+@@ -0,0 +1,7 @@
++{
++  "variants": {
++    "": {
++      "model": "bioforge:block/microscope_workbench"
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/blockstates/pcr_thermal_cycler.json b/src/main/resources/assets/bioforge/blockstates/pcr_thermal_cycler.json
+new file mode 100644
+index 0000000..7e2c23f
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/blockstates/pcr_thermal_cycler.json
+@@ -0,0 +1,7 @@
++{
++  "variants": {
++    "": {
++      "model": "bioforge:block/pcr_thermal_cycler"
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/blockstates/shaker_incubator.json b/src/main/resources/assets/bioforge/blockstates/shaker_incubator.json
+new file mode 100644
+index 0000000..920eebe
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/blockstates/shaker_incubator.json
+@@ -0,0 +1,7 @@
++{
++  "variants": {
++    "": {
++      "model": "bioforge:block/shaker_incubator"
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/lang/en_us.json b/src/main/resources/assets/bioforge/lang/en_us.json
+index 5a72c75..c383744 100644
+--- a/src/main/resources/assets/bioforge/lang/en_us.json
++++ b/src/main/resources/assets/bioforge/lang/en_us.json
+@@ -1,11 +1,28 @@
+ {
+   "itemGroup.bioforge": "BioForge",
+   "block.bioforge.bioreactor": "Bioreactor (placeholder)",
+-  "item.bioforge.sampler": "Sampler (reserved)",
+-  "item.bioforge.nutrient": "Nutrient solution (reserved)",
+-  "item.bioforge.sample_crop": "Crop sample",
+-  "item.bioforge.culture": "Cell culture",
+-  "item.bioforge.plasmid_empty": "Empty plasmid",
++  "block.bioforge.fermentation_barrel": "Fermentation Barrel",
++  "block.bioforge.microscope_workbench": "Microscope Workbench",
++  "block.bioforge.autoclave": "Autoclave",
++  "block.bioforge.shaker_incubator": "Shaker Incubator",
++  "block.bioforge.centrifuge": "Centrifuge",
++  "block.bioforge.pcr_thermal_cycler": "PCR Thermal Cycler",
++  "item.bioforge.sampler": "Sampling Tube / Sterile Swab",
++  "item.bioforge.nutrient": "Nutrient Solution",
++  "item.bioforge.wild_yeast": "Wild Yeast",
++  "item.bioforge.sample_microbe": "Microbial Sample",
++  "item.bioforge.tissue_sample": "Tissue Sample",
++  "item.bioforge.ferment_mix": "Fermentation Mix",
++  "item.bioforge.ethanol": "Ethanol",
++  "item.bioforge.lactic_acid": "Lactic Acid",
++  "item.bioforge.culture_medium": "Culture Medium",
++  "item.bioforge.identified_sample": "Identified Sample",
++  "item.bioforge.crude_product": "Crude Product",
++  "item.bioforge.spent_broth": "Spent Broth",
++  "item.bioforge.spoiled_batch": "Spoiled Batch",
++  "item.bioforge.sample_crop": "Crop Sample",
++  "item.bioforge.culture": "Cell Culture",
++  "item.bioforge.plasmid_empty": "Empty Plasmid",
+   "item.bioforge.gene_yield": "Gene fragment: High yield",
+   "item.bioforge.gene_glow": "Gene fragment: Bioluminescent",
+   "item.bioforge.gene_hardy": "Gene fragment: Stress tolerant",
+@@ -16,5 +33,6 @@
+   "item.bioforge.strain_stable": "Stable strain",
+   "item.bioforge.metabolite": "Metabolite",
+   "tooltip.bioforge.traits": "Traits: %s",
+-  "tooltip.bioforge.expression": "Expression: %s"
++  "tooltip.bioforge.expression": "Expression: %s",
++  "tooltip.bioforge.contamination": "Contamination: %s"
+ }
+diff --git a/src/main/resources/assets/bioforge/lang/zh_cn.json b/src/main/resources/assets/bioforge/lang/zh_cn.json
+index 95890fd..72c3b65 100644
+--- a/src/main/resources/assets/bioforge/lang/zh_cn.json
++++ b/src/main/resources/assets/bioforge/lang/zh_cn.json
+@@ -1,8 +1,25 @@
+ {
+   "itemGroup.bioforge": "BioForge 生物工程",
+   "block.bioforge.bioreactor": "生物反应器（占位）",
+-  "item.bioforge.sampler": "采样器（预留）",
+-  "item.bioforge.nutrient": "营养液（预留）",
++  "block.bioforge.fermentation_barrel": "简易发酵桶",
++  "block.bioforge.microscope_workbench": "显微镜工作台",
++  "block.bioforge.autoclave": "高压灭菌锅",
++  "block.bioforge.shaker_incubator": "摇床培养箱",
++  "block.bioforge.centrifuge": "离心机",
++  "block.bioforge.pcr_thermal_cycler": "PCR 扩增仪",
++  "item.bioforge.sampler": "采样管／无菌棉签",
++  "item.bioforge.nutrient": "营养液",
++  "item.bioforge.wild_yeast": "野生酵母",
++  "item.bioforge.sample_microbe": "微生物样本",
++  "item.bioforge.tissue_sample": "组织样本",
++  "item.bioforge.ferment_mix": "发酵混合料",
++  "item.bioforge.ethanol": "乙醇",
++  "item.bioforge.lactic_acid": "乳酸",
++  "item.bioforge.culture_medium": "培养基",
++  "item.bioforge.identified_sample": "已鉴定样本",
++  "item.bioforge.crude_product": "粗产物",
++  "item.bioforge.spent_broth": "废培养基",
++  "item.bioforge.spoiled_batch": "报废批次",
+   "item.bioforge.sample_crop": "作物样本",
+   "item.bioforge.culture": "细胞培养物",
+   "item.bioforge.plasmid_empty": "空质粒",
+@@ -16,5 +33,6 @@
+   "item.bioforge.strain_stable": "稳定菌株",
+   "item.bioforge.metabolite": "代谢产物",
+   "tooltip.bioforge.traits": "性状：%s",
+-  "tooltip.bioforge.expression": "表达强度：%s"
++  "tooltip.bioforge.expression": "表达强度：%s",
++  "tooltip.bioforge.contamination": "污染值：%s"
+ }
+diff --git a/src/main/resources/assets/bioforge/models/block/autoclave.json b/src/main/resources/assets/bioforge/models/block/autoclave.json
+new file mode 100644
+index 0000000..54595f0
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/block/autoclave.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:block/cube_all",
++  "textures": {
++    "all": "minecraft:block/smooth_stone"
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/models/block/centrifuge.json b/src/main/resources/assets/bioforge/models/block/centrifuge.json
+new file mode 100644
+index 0000000..97561c3
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/block/centrifuge.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:block/cube_all",
++  "textures": {
++    "all": "minecraft:block/lapis_block"
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/models/block/fermentation_barrel.json b/src/main/resources/assets/bioforge/models/block/fermentation_barrel.json
+new file mode 100644
+index 0000000..889cba4
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/block/fermentation_barrel.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:block/cube_all",
++  "textures": {
++    "all": "minecraft:block/barrel"
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/models/block/microscope_workbench.json b/src/main/resources/assets/bioforge/models/block/microscope_workbench.json
+new file mode 100644
+index 0000000..8b87ea9
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/block/microscope_workbench.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:block/cube_all",
++  "textures": {
++    "all": "minecraft:block/iron_block"
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/models/block/pcr_thermal_cycler.json b/src/main/resources/assets/bioforge/models/block/pcr_thermal_cycler.json
+new file mode 100644
+index 0000000..b3942b3
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/block/pcr_thermal_cycler.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:block/cube_all",
++  "textures": {
++    "all": "minecraft:block/redstone_block"
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/models/block/shaker_incubator.json b/src/main/resources/assets/bioforge/models/block/shaker_incubator.json
+new file mode 100644
+index 0000000..e4cf5ec
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/block/shaker_incubator.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:block/cube_all",
++  "textures": {
++    "all": "minecraft:block/gold_block"
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/models/item/autoclave.json b/src/main/resources/assets/bioforge/models/item/autoclave.json
+new file mode 100644
+index 0000000..afe9e05
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/item/autoclave.json
+@@ -0,0 +1,3 @@
++{
++  "parent": "bioforge:block/autoclave"
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/models/item/centrifuge.json b/src/main/resources/assets/bioforge/models/item/centrifuge.json
+new file mode 100644
+index 0000000..8da8032
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/item/centrifuge.json
+@@ -0,0 +1,3 @@
++{
++  "parent": "bioforge:block/centrifuge"
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/models/item/crude_product.json b/src/main/resources/assets/bioforge/models/item/crude_product.json
+new file mode 100644
+index 0000000..99dbb4a
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/item/crude_product.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:item/generated",
++  "textures": {
++    "layer0": "minecraft:item/clay"
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/models/item/culture_medium.json b/src/main/resources/assets/bioforge/models/item/culture_medium.json
+new file mode 100644
+index 0000000..3a0755d
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/item/culture_medium.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:item/generated",
++  "textures": {
++    "layer0": "minecraft:item/beetroot_soup"
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/models/item/ethanol.json b/src/main/resources/assets/bioforge/models/item/ethanol.json
+new file mode 100644
+index 0000000..9b4ab51
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/item/ethanol.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:item/generated",
++  "textures": {
++    "layer0": "minecraft:item/glass_bottle"
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/models/item/ferment_mix.json b/src/main/resources/assets/bioforge/models/item/ferment_mix.json
+new file mode 100644
+index 0000000..f77a8c8
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/item/ferment_mix.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:item/generated",
++  "textures": {
++    "layer0": "minecraft:item/wheat"
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/models/item/fermentation_barrel.json b/src/main/resources/assets/bioforge/models/item/fermentation_barrel.json
+new file mode 100644
+index 0000000..b72ef1c
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/item/fermentation_barrel.json
+@@ -0,0 +1,3 @@
++{
++  "parent": "bioforge:block/fermentation_barrel"
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/models/item/identified_sample.json b/src/main/resources/assets/bioforge/models/item/identified_sample.json
+new file mode 100644
+index 0000000..1ca201b
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/item/identified_sample.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:item/generated",
++  "textures": {
++    "layer0": "minecraft:item/book"
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/models/item/lactic_acid.json b/src/main/resources/assets/bioforge/models/item/lactic_acid.json
+new file mode 100644
+index 0000000..4f4a252
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/item/lactic_acid.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:item/generated",
++  "textures": {
++    "layer0": "minecraft:item/milk_bucket"
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/models/item/microscope_workbench.json b/src/main/resources/assets/bioforge/models/item/microscope_workbench.json
+new file mode 100644
+index 0000000..4c11459
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/item/microscope_workbench.json
+@@ -0,0 +1,3 @@
++{
++  "parent": "bioforge:block/microscope_workbench"
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/models/item/pcr_thermal_cycler.json b/src/main/resources/assets/bioforge/models/item/pcr_thermal_cycler.json
+new file mode 100644
+index 0000000..fa66f5b
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/item/pcr_thermal_cycler.json
+@@ -0,0 +1,3 @@
++{
++  "parent": "bioforge:block/pcr_thermal_cycler"
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/models/item/sample_microbe.json b/src/main/resources/assets/bioforge/models/item/sample_microbe.json
+new file mode 100644
+index 0000000..812f086
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/item/sample_microbe.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:item/generated",
++  "textures": {
++    "layer0": "minecraft:item/slime_ball"
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/models/item/shaker_incubator.json b/src/main/resources/assets/bioforge/models/item/shaker_incubator.json
+new file mode 100644
+index 0000000..3f1f8e5
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/item/shaker_incubator.json
+@@ -0,0 +1,3 @@
++{
++  "parent": "bioforge:block/shaker_incubator"
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/models/item/spent_broth.json b/src/main/resources/assets/bioforge/models/item/spent_broth.json
+new file mode 100644
+index 0000000..b60336b
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/item/spent_broth.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:item/generated",
++  "textures": {
++    "layer0": "minecraft:item/dirt"
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/models/item/spoiled_batch.json b/src/main/resources/assets/bioforge/models/item/spoiled_batch.json
+new file mode 100644
+index 0000000..6d78995
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/item/spoiled_batch.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:item/generated",
++  "textures": {
++    "layer0": "minecraft:item/rotten_flesh"
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/models/item/tissue_sample.json b/src/main/resources/assets/bioforge/models/item/tissue_sample.json
+new file mode 100644
+index 0000000..6d78995
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/item/tissue_sample.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:item/generated",
++  "textures": {
++    "layer0": "minecraft:item/rotten_flesh"
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/assets/bioforge/models/item/wild_yeast.json b/src/main/resources/assets/bioforge/models/item/wild_yeast.json
+new file mode 100644
+index 0000000..74e73eb
+--- /dev/null
++++ b/src/main/resources/assets/bioforge/models/item/wild_yeast.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:item/generated",
++  "textures": {
++    "layer0": "minecraft:item/sugar"
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/data/bioforge/advancement/recipes/culture_medium.json b/src/main/resources/data/bioforge/advancement/recipes/culture_medium.json
+new file mode 100644
+index 0000000..21822d6
+--- /dev/null
++++ b/src/main/resources/data/bioforge/advancement/recipes/culture_medium.json
+@@ -0,0 +1,13 @@
++{
++  "parent": "minecraft:recipes/root",
++  "criteria": {
++    "unlocked": {
++      "trigger": "minecraft:tick"
++    }
++  },
++  "rewards": {
++    "recipes": [
++      "bioforge:culture_medium"
++    ]
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/data/bioforge/advancement/recipes/ferment_mix.json b/src/main/resources/data/bioforge/advancement/recipes/ferment_mix.json
+new file mode 100644
+index 0000000..0f2a0ae
+--- /dev/null
++++ b/src/main/resources/data/bioforge/advancement/recipes/ferment_mix.json
+@@ -0,0 +1,13 @@
++{
++  "parent": "minecraft:recipes/root",
++  "criteria": {
++    "unlocked": {
++      "trigger": "minecraft:tick"
++    }
++  },
++  "rewards": {
++    "recipes": [
++      "bioforge:ferment_mix"
++    ]
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/data/bioforge/advancement/recipes/tissue_sample.json b/src/main/resources/data/bioforge/advancement/recipes/tissue_sample.json
+new file mode 100644
+index 0000000..0ea8af7
+--- /dev/null
++++ b/src/main/resources/data/bioforge/advancement/recipes/tissue_sample.json
+@@ -0,0 +1,13 @@
++{
++  "parent": "minecraft:recipes/root",
++  "criteria": {
++    "unlocked": {
++      "trigger": "minecraft:tick"
++    }
++  },
++  "rewards": {
++    "recipes": [
++      "bioforge:tissue_sample"
++    ]
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/data/bioforge/recipe/culture_medium.json b/src/main/resources/data/bioforge/recipe/culture_medium.json
+new file mode 100644
+index 0000000..66a22bd
+--- /dev/null
++++ b/src/main/resources/data/bioforge/recipe/culture_medium.json
+@@ -0,0 +1,19 @@
++{
++  "type": "minecraft:crafting_shapeless",
++  "category": "misc",
++  "ingredients": [
++    {
++      "item": "minecraft:sugar"
++    },
++    {
++      "item": "minecraft:bone_meal"
++    },
++    {
++      "item": "minecraft:glass_bottle"
++    }
++  ],
++  "result": {
++    "id": "bioforge:culture_medium",
++    "count": 1
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/data/bioforge/recipe/ferment_mix.json b/src/main/resources/data/bioforge/recipe/ferment_mix.json
+new file mode 100644
+index 0000000..b3c71c9
+--- /dev/null
++++ b/src/main/resources/data/bioforge/recipe/ferment_mix.json
+@@ -0,0 +1,16 @@
++{
++  "type": "minecraft:crafting_shapeless",
++  "category": "misc",
++  "ingredients": [
++    {
++      "item": "minecraft:sugar"
++    },
++    {
++      "item": "bioforge:wild_yeast"
++    }
++  ],
++  "result": {
++    "id": "bioforge:ferment_mix",
++    "count": 1
++  }
++}
+\ No newline at end of file
+diff --git a/src/main/resources/data/bioforge/recipe/tissue_sample.json b/src/main/resources/data/bioforge/recipe/tissue_sample.json
+new file mode 100644
+index 0000000..260bc6f
+--- /dev/null
++++ b/src/main/resources/data/bioforge/recipe/tissue_sample.json
+@@ -0,0 +1,16 @@
++{
++  "type": "minecraft:crafting_shapeless",
++  "category": "misc",
++  "ingredients": [
++    {
++      "item": "minecraft:rotten_flesh"
++    },
++    {
++      "item": "minecraft:glass_bottle"
++    }
++  ],
++  "result": {
++    "id": "bioforge:tissue_sample",
++    "count": 1
++  }
++}
+\ No newline at end of file
+-- 
+2.55.0.windows.3
+
