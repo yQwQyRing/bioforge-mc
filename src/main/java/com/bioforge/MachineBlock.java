@@ -24,7 +24,10 @@ import net.minecraft.world.phys.BlockHitResult;
  */
 public class MachineBlock extends Block implements EntityBlock {
     public MachineBlock() {
-        super(Block.Properties.of().mapColor(MapColor.STONE).strength(2.5f).requiresCorrectToolForDrops());
+        // 机器模型是带凹陷缝隙的部件组合，不是完整立方体。必须用 noOcclusion
+        // 告诉引擎不要在邻居方块上剔除朝向本方块的面，否则从缝隙会看穿到后方。
+        super(Block.Properties.of().mapColor(MapColor.STONE).strength(2.5f)
+                .requiresCorrectToolForDrops().noOcclusion());
     }
 
     @Override
