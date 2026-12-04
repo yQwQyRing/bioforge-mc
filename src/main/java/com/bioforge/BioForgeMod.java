@@ -9,6 +9,7 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
@@ -26,22 +27,35 @@ public class BioForgeMod {
 
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
-    // 原料与工具
-    public static final DeferredItem<Item> SAMPLER = ITEMS.register("sampler", () -> new TraitItem(""));
+    // 阶段0：采集与简易发酵
+    public static final DeferredItem<Item> SAMPLER = ITEMS.register("sampler", SamplerItem::new);
     public static final DeferredItem<Item> NUTRIENT = ITEMS.register("nutrient", () -> new TraitItem(""));
+    public static final DeferredItem<Item> WILD_YEAST = ITEMS.register("wild_yeast", () -> new TraitItem(""));
+    public static final DeferredItem<Item> SAMPLE_MICROBE = ITEMS.register("sample_microbe", () -> new TraitItem(""));
+    public static final DeferredItem<Item> TISSUE_SAMPLE = ITEMS.register("tissue_sample", () -> new TraitItem(""));
+    public static final DeferredItem<Item> FERMENT_MIX = ITEMS.register("ferment_mix", () -> new TraitItem(""));
+    public static final DeferredItem<Item> ETHANOL = ITEMS.register("ethanol", () -> new TraitItem(""));
+    public static final DeferredItem<Item> LACTIC_ACID = ITEMS.register("lactic_acid", () -> new TraitItem(""));
+
+    // 阶段1：基础实验室
+    public static final DeferredItem<Item> CULTURE_MEDIUM = ITEMS.register("culture_medium", () -> new TraitItem(""));
+    public static final DeferredItem<Item> IDENTIFIED_SAMPLE = ITEMS.register("identified_sample", () -> new TraitItem(""));
+    public static final DeferredItem<Item> CRUDE_PRODUCT = ITEMS.register("crude_product", () -> new TraitItem(""));
+    public static final DeferredItem<Item> SPENT_BROTH = ITEMS.register("spent_broth", () -> new TraitItem(""));
+    public static final DeferredItem<Item> SPOILED_BATCH = ITEMS.register("spoiled_batch", () -> new TraitItem(""));
+
+    // 灰模流程物品
     public static final DeferredItem<Item> SAMPLE_CROP = ITEMS.register("sample_crop", () -> new TraitItem(""));
     public static final DeferredItem<Item> CULTURE = ITEMS.register("culture", () -> new TraitItem(""));
     public static final DeferredItem<Item> PLASMID_EMPTY = ITEMS.register("plasmid_empty", () -> new TraitItem(""));
-
-    // 基因片段：灰模用词条表达性状，不做真实序列
     public static final DeferredItem<Item> GENE_YIELD = ITEMS.register("gene_yield", () -> new TraitItem("yield_up"));
     public static final DeferredItem<Item> GENE_GLOW = ITEMS.register("gene_glow", () -> new TraitItem("bioluminescent"));
     public static final DeferredItem<Item> GENE_HARDY = ITEMS.register("gene_hardy", () -> new TraitItem("stress_tolerant"));
-
-    // 工程质粒与菌株
     public static final DeferredItem<Item> PLASMID_YIELD = ITEMS.register("plasmid_yield", () -> new TraitItem("yield_up"));
     public static final DeferredItem<Item> PLASMID_GLOW = ITEMS.register("plasmid_glow", () -> new TraitItem("bioluminescent"));
     public static final DeferredItem<Item> PLASMID_HARDY = ITEMS.register("plasmid_hardy", () -> new TraitItem("stress_tolerant"));
@@ -49,7 +63,43 @@ public class BioForgeMod {
     public static final DeferredItem<Item> STRAIN_STABLE = ITEMS.register("strain_stable", () -> new TraitItem(""));
     public static final DeferredItem<Item> METABOLITE = ITEMS.register("metabolite", () -> new TraitItem(""));
 
-    // 方块：生物反应器占位，第二阶段替换为可交互设备
+    // 阶段0/1 加工机器
+    public static final DeferredBlock<Block> FERMENTATION_BARREL =
+            BLOCKS.register("fermentation_barrel", MachineBlock::new);
+    public static final DeferredBlock<Block> MICROSCOPE_WORKBENCH =
+            BLOCKS.register("microscope_workbench", MachineBlock::new);
+    public static final DeferredBlock<Block> AUTOCLAVE =
+            BLOCKS.register("autoclave", MachineBlock::new);
+    public static final DeferredBlock<Block> SHAKER_INCUBATOR =
+            BLOCKS.register("shaker_incubator", MachineBlock::new);
+    public static final DeferredBlock<Block> CENTRIFUGE =
+            BLOCKS.register("centrifuge", MachineBlock::new);
+    public static final DeferredBlock<Block> PCR_THERMAL_CYCLER =
+            BLOCKS.register("pcr_thermal_cycler", MachineBlock::new);
+
+    public static final DeferredItem<BlockItem> FERMENTATION_BARREL_ITEM =
+            ITEMS.registerSimpleBlockItem("fermentation_barrel", FERMENTATION_BARREL);
+    public static final DeferredItem<BlockItem> MICROSCOPE_WORKBENCH_ITEM =
+            ITEMS.registerSimpleBlockItem("microscope_workbench", MICROSCOPE_WORKBENCH);
+    public static final DeferredItem<BlockItem> AUTOCLAVE_ITEM =
+            ITEMS.registerSimpleBlockItem("autoclave", AUTOCLAVE);
+    public static final DeferredItem<BlockItem> SHAKER_INCUBATOR_ITEM =
+            ITEMS.registerSimpleBlockItem("shaker_incubator", SHAKER_INCUBATOR);
+    public static final DeferredItem<BlockItem> CENTRIFUGE_ITEM =
+            ITEMS.registerSimpleBlockItem("centrifuge", CENTRIFUGE);
+    public static final DeferredItem<BlockItem> PCR_THERMAL_CYCLER_ITEM =
+            ITEMS.registerSimpleBlockItem("pcr_thermal_cycler", PCR_THERMAL_CYCLER);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ProcessorBlockEntity>> PROCESSOR_BE =
+            BLOCK_ENTITIES.register("processor", () -> BlockEntityType.Builder.of(ProcessorBlockEntity::new,
+                    FERMENTATION_BARREL.get(),
+                    MICROSCOPE_WORKBENCH.get(),
+                    AUTOCLAVE.get(),
+                    SHAKER_INCUBATOR.get(),
+                    CENTRIFUGE.get(),
+                    PCR_THERMAL_CYCLER.get()).build(null));
+
+    // 阶段3 占位方块，后续替换为分级生物反应器
     public static final DeferredBlock<Block> BIOREACTOR = BLOCKS.registerSimpleBlock("bioreactor",
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(2.0f).requiresCorrectToolForDrops());
     public static final DeferredItem<BlockItem> BIOREACTOR_ITEM =
@@ -62,6 +112,23 @@ public class BioForgeMod {
                     .icon(() -> CULTURE.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
                         output.accept(SAMPLER.get());
+                        output.accept(WILD_YEAST.get());
+                        output.accept(SAMPLE_MICROBE.get());
+                        output.accept(TISSUE_SAMPLE.get());
+                        output.accept(FERMENT_MIX.get());
+                        output.accept(ETHANOL.get());
+                        output.accept(LACTIC_ACID.get());
+                        output.accept(CULTURE_MEDIUM.get());
+                        output.accept(IDENTIFIED_SAMPLE.get());
+                        output.accept(CRUDE_PRODUCT.get());
+                        output.accept(SPENT_BROTH.get());
+                        output.accept(SPOILED_BATCH.get());
+                        output.accept(FERMENTATION_BARREL_ITEM.get());
+                        output.accept(MICROSCOPE_WORKBENCH_ITEM.get());
+                        output.accept(AUTOCLAVE_ITEM.get());
+                        output.accept(SHAKER_INCUBATOR_ITEM.get());
+                        output.accept(CENTRIFUGE_ITEM.get());
+                        output.accept(PCR_THERMAL_CYCLER_ITEM.get());
                         output.accept(NUTRIENT.get());
                         output.accept(SAMPLE_CROP.get());
                         output.accept(CULTURE.get());
@@ -82,8 +149,9 @@ public class BioForgeMod {
     public BioForgeMod(IEventBus modEventBus) {
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
+        BLOCK_ENTITIES.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
         ModDataComponents.REGISTRAR.register(modEventBus);
-        LOGGER.info("BioForge gray-box loaded. Minecraft 1.21.1 / NeoForge.");
+        LOGGER.info("BioForge loaded. Minecraft 1.21.1 / NeoForge, stage 0-1.");
     }
 }

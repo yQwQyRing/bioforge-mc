@@ -24,4 +24,10 @@ public final class ModDataComponents {
             REGISTRAR.registerComponentType("expression", builder -> builder
                     .persistent(Codec.INT)
                     .networkSynchronized(ByteBufCodecs.INT));
+
+    /** 批次污染值，0~100。超过 50 时摇床培养会报废。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CONTAMINATION =
+            REGISTRAR.registerComponentType("contamination", builder -> builder
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
 }

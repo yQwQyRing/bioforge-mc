@@ -11,7 +11,7 @@ CI 已验证编译通过，构建产物：`build/artifact/bioforge-0.1.0.jar`。
 - 单人向，轻度科学抽象（基因 = 性状词条，不做真实序列计算）
 - 全部物品复用原版材质，先验证玩法闭环
 
-设计文档：[docs/GDD.md](docs/GDD.md)
+设计文档：[docs/GDD.md](docs/GDD.md)（灰模阶段）、[docs/设计重点大纲.md](docs/设计重点大纲.md)（后续开发权威提纲）
 
 ## 目录结构
 

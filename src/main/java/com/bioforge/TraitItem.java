@@ -25,5 +25,9 @@ public class TraitItem extends Item {
         int expression = stack.getOrDefault(ModDataComponents.EXPRESSION.get(), 1);
         tooltip.add(Component.translatable("tooltip.bioforge.traits", traits));
         tooltip.add(Component.translatable("tooltip.bioforge.expression", expression));
+        int contamination = stack.getOrDefault(ModDataComponents.CONTAMINATION.get(), 0);
+        if (contamination > 0) {
+            tooltip.add(Component.translatable("tooltip.bioforge.contamination", contamination));
+        }
     }
 }
