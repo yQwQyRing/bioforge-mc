@@ -83,4 +83,4 @@ CI 工作流会把构建日志写入 `build-output.log`、把 jar 复制到 `art
 - 资产预览：`docs/assets-stage2-preview.html`、`docs/assets-stage2-gui-preview.html`（GUI 背景）。
 - 原灰模合成/烧炼配方保留兼容，但只有编辑器产出的菌株带组合性状。
 
-**验证状态**：待 CI 编译验证。
+**验证状态**：CI run `47371164453` 编译通过（BUILD SUCCESSFUL in 28s），产物提交 `778d298`，jar 已取回：`build/artifact/bioforge-0.1.0.jar`（91,737 字节，26 个 class、26 张合法贴图、93 个 JSON）。
