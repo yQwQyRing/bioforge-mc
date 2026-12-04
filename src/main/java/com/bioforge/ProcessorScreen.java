@@ -19,7 +19,10 @@ public class ProcessorScreen extends AbstractContainerScreen<ProcessorMenu> {
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.blit(BACKGROUND, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight);
+        // 必须显式声明纹理尺寸：7 参数重载默认按 256x256 采样，会把 176x166 的贴图
+        // 只取左上角一部分再放大，造成 GUI 显示不全、看起来过大。
+        graphics.blit(BACKGROUND, this.leftPos, this.topPos, 0F, 0F,
+                this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
 
         int maxTicks = Math.max(1, menu.getMaxTicks());
         int ratio = Math.min(maxTicks, Math.max(0, menu.getProgress()));

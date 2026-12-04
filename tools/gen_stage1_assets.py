@@ -266,12 +266,22 @@ MACHINE_ELEMENTS = {
     ],
 }
 
+def nudge(frm, to, k):
+    """给每个部件加一个肉眼不可见的微小错层，避免共面 Z-fighting（贴图频闪）。
+    步长取非整数倍，避免不同部件的原始坐标恰好抵消偏移后再次共面。"""
+    d = round(k * 0.013, 3)
+    return ([round(v + d, 3) for v in frm], [round(v + d, 3) for v in to])
+
+
 for name, elems in MACHINE_ELEMENTS.items():
+    # 第一块是完整底板，封住 y=0 平面，避免从下往上看到机器内部（底部透视）。
+    parts = [E([0, 0, 0], [16, 0.5, 16], 'mat_dark')] + elems
     obj = {'parent': 'minecraft:block/block', 'textures': {}, 'elements': []}
-    for e in elems:
+    for i, e in enumerate(parts):
         tex = 'bioforge:block/' + e['mat']
         obj['textures'][e['mat']] = tex
-        obj['elements'].append({'from': e['from'], 'to': e['to'], 'faces': full_faces('#' + e['mat'])})
+        frm, to = nudge(e['from'], e['to'], i)
+        obj['elements'].append({'from': frm, 'to': to, 'faces': full_faces('#' + e['mat'])})
     obj['textures']['particle'] = 'bioforge:block/' + elems[0]['mat']
     p = os.path.join(ROOT, 'models', 'block', name + '.json')
     os.makedirs(os.path.dirname(p), exist_ok=True)
