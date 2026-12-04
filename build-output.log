@@ -6,12 +6,12 @@ Calculating task graph as no cached configuration is available for tasks: build
 > Task :neoFormListLibraries UP-TO-DATE
 > Task :cacheVersionExecutableClient1.21.1 FROM-CACHE
 > Task :cacheVersionMappingsClient1.21.1 FROM-CACHE
+> Task :neoFormStripClientFinals FROM-CACHE
 > Task :processResources
 > Task :neoFormMergeMappings FROM-CACHE
 > Task :neoFormJoined1.21.1-20240808.144430ExtractNatives FROM-CACHE
-> Task :cacheVersionExecutableServer1.21.1 FROM-CACHE
-> Task :neoFormStripClientFinals FROM-CACHE
 > Task :neoFormStripClient FROM-CACHE
+> Task :cacheVersionExecutableServer1.21.1 FROM-CACHE
 > Task :cacheVersionExtractedServer1.21.1 FROM-CACHE
 > Task :create1.21.1ClientExtraJar FROM-CACHE
 > Task :selectRawArtifactNg_dummy_ng.net.minecraft_client_1.21.1_client-extra
@@ -29,22 +29,18 @@ Calculating task graph as no cached configuration is available for tasks: build
 > Task :supplyRawJarForneoFormJoined1.21.1-20240808.144430
 > Task :selectRawArtifactNg_dummy_ng.net.neoforged_neoforge_21.1.235
 > Task :writeMinecraftClasspathJunit FROM-CACHE
-
-> Task :compileJava
-Note: /home/runner/work/bioforge-mc/bioforge-mc/src/main/java/com/bioforge/MachineBlock.java uses unchecked or unsafe operations.
-Note: Recompile with -Xlint:unchecked for details.
-
+> Task :compileJava FROM-CACHE
 > Task :classes
 > Task :compileTestJava NO-SOURCE
-> Task :testClasses UP-TO-DATE
 > Task :testJunit NO-SOURCE
+> Task :testClasses UP-TO-DATE
 > Task :test NO-SOURCE
 > Task :check UP-TO-DATE
 > Task :jar
 > Task :jarJar SKIPPED
 > Task :assemble
 > Task :build
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1796393072940.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1796395508193.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/bioforge-mc/bioforge-mc/build/reports/problems/problems-report.html
 
@@ -54,14 +50,14 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 30s
-29 actionable tasks: 6 executed, 20 from cache, 3 up-to-date
+BUILD SUCCESSFUL in 16s
+29 actionable tasks: 5 executed, 21 from cache, 3 up-to-date
 Configuration cache entry stored.
 --- jar listing ---
 total 76
-drwxr-xr-x  2 runner runner  4096 Dec  4 14:04 .
-drwxr-xr-x 11 runner runner  4096 Dec  4 14:04 ..
--rw-r--r--  1 runner runner 65598 Dec  4 14:04 bioforge-0.1.0.jar
+drwxr-xr-x  2 runner runner  4096 Dec  4 14:45 .
+drwxr-xr-x 11 runner runner  4096 Dec  4 14:45 ..
+-rw-r--r--  1 runner runner 65600 Dec  4 14:45 bioforge-0.1.0.jar
 build/neoForm/neoFormJoined1.21.1-20240808.144430/steps/stripServer/outputs.jar
 build/neoForm/neoFormJoined1.21.1-20240808.144430/steps/transformSource/transformed/META-INF/jarjar/net.neoforged.neoforge-coremods-21.1.235.jar
 build/neoForm/neoFormJoined1.21.1-20240808.144430/steps/transformSource/transformed/META-INF/jarjar/mixinextras-neoforge-0.5.3.jar
