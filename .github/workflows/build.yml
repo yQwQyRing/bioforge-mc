@@ -3,11 +3,13 @@ name: Build BioForge
 on:
   push:
     branches: [ "**" ]
+    paths-ignore:
+      - 'build-output.log'
   pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -34,7 +36,17 @@ jobs:
         run: sed -i 's#mirrors.cloud.tencent.com/gradle#services.gradle.org/distributions#' gradle/wrapper/gradle-wrapper.properties
 
       - name: Build
-        run: ./gradlew build --no-daemon --stacktrace
+        run: ./gradlew build --no-daemon --stacktrace 2>&1 | tee build-output.log
+
+      # 构建失败时把日志推回仓库，便于在本地无法访问 GitHub Actions 日志页时定位错误。
+      - name: Publish build log on failure
+        if: failure()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f build-output.log
+          git commit -m "ci: publish failing build log" || echo "nothing to commit"
+          git push
 
       - name: Upload mod jar
         uses: actions/upload-artifact@v4
