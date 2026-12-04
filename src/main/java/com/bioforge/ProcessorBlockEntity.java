@@ -81,7 +81,7 @@ public class ProcessorBlockEntity extends BlockEntity {
                     return true;
                 }
                 if (reagent.isEmpty() && is(held, BioForgeMod.IDENTIFIED_SAMPLE)) {
-                    takeOne(held, true);
+                    takeOne(held, false);
                     return true;
                 }
                 return false;
@@ -113,11 +113,6 @@ public class ProcessorBlockEntity extends BlockEntity {
         held.shrink(1);
         progress = 0;
         setChanged();
-    }
-
-    /** 摇床的试剂走 reagent 槽，其余机器试剂槽恒空。 */
-    public boolean acceptReagent(ItemStack held) {
-        return kind() == Kind.SHAKER && accept(held);
     }
 
     private boolean canProcess() {
