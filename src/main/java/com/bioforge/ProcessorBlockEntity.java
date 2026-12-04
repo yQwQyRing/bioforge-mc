@@ -1,6 +1,7 @@
 package com.bioforge;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -241,8 +242,8 @@ public class ProcessorBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         saveStack(tag, "Input", input);
         saveStack(tag, "Reagent", reagent);
         saveStack(tag, "Output", output);
@@ -251,8 +252,8 @@ public class ProcessorBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag) {
-        super.loadAdditional(tag);
+    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         input = loadStack(tag, "Input");
         reagent = loadStack(tag, "Reagent");
         output = loadStack(tag, "Output");
