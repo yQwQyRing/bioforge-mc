@@ -6,11 +6,15 @@ PREVIEW = r'E:\工作站\BioForge\docs\assets-preview.html'
 
 
 def png_bytes(px):
+    # 关键：IHDR 的 color type 必须与实际每像素通道数一致，否则 Minecraft 的
+    # PNG 解码器会拒绝加载（浏览器通常更宽容，所以预览页看不出问题）。
+    channels = len(px[0][0])
+    color_type = 2 if channels == 3 else 6  # 2=RGB, 6=RGBA
     raw = b''.join(b'\x00' + bytes(v for p in row for v in p) for row in px)
     def chunk(tag, data):
         return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data) & 0xffffffff)
     return (b'\x89PNG\r\n\x1a\n'
-            + chunk(b'IHDR', struct.pack('>IIBBBBB', 16, 16, 8, 6, 0, 0, 0))
+            + chunk(b'IHDR', struct.pack('>IIBBBBB', 16, 16, 8, color_type, 0, 0, 0))
             + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b''))
 
 
