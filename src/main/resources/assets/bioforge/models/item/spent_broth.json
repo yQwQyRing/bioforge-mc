@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/dirt"
+    "layer0": "bioforge:item/spent_broth"
   }
 }
