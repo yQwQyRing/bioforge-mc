@@ -5,7 +5,7 @@
 以现实生物工程为灵感的 Minecraft Mod，当前完成**灰模验证 + 设计提纲阶段0/1 + 阶段2 单方块基因工程 + 玩家面板与体质系统**。
 
 GitHub 仓库：https://github.com/yQwQyRing/bioforge-mc
-CI 历史验证：阶段0/1 run `47319070286`，v2 资产 run `47342268104`，GUI 接入 run `47349984914`，贴图修复 run `47357135420`，模型与 UI 修复 run `47361729833`，多方块整体机柜 run `47468965264`，单方块 GUI 原版风格 run `47473986788`。标签化基因片段、组织样本掉落与基因提取器 run `47482637740` 编译通过（BUILD SUCCESSFUL in 27s，commit `841dc39`）。构建产物由 CI 推送到 `artifacts/bioforge-0.1.0.jar`（124,739 字节、38 class、44 PNG、76 JSON）并同步到 `build/artifact/bioforge-0.1.0.jar`。
+CI 历史验证：阶段0/1 run `47319070286`，v2 资产 run `47342268104`，GUI 接入 run `47349984914`，贴图修复 run `47357135420`，模型与 UI 修复 run `47361729833`，多方块整体机柜 run `47468965264`，单方块 GUI 原版风格 run `47473986788`。标签化基因片段、组织样本掉落与基因提取器 run `47482637740` 编译通过（BUILD SUCCESSFUL in 27s，commit `841dc39`）。玩家面板与体质系统 run `47488847403` 编译通过（BUILD SUCCESSFUL in 26s，commit `cb3c29b`，CI 回传提交 `82b1444`）。构建产物由 CI 推送到 `artifacts/bioforge-0.1.0.jar`（152,942 字节、53 class、46 PNG、79 JSON）并同步到 `build/artifact/bioforge-0.1.0.jar`。
 
 - Minecraft 1.21.1 / NeoForge 21.1.x / Java 21
 - 单人向，轻度科学抽象（基因 = 性状词条，不做真实序列计算）
@@ -97,4 +97,4 @@ CI 历史验证：阶段0/1 run `47319070286`，v2 资产 run `47342268104`，GU
 - **解锁剂获取**：重组质粒 + 缓冲液 + 金锭无序合成，已进入配方闭环与配方书解锁。
 - 资产预览：`docs/player-bio.html`。
 
-**验证状态**：本地纯 Java 自检覆盖图纸、编辑器槽位、性状标签、配方闭环与体质规则（`CONSTITUTION SLOTS OK: 2 -> 3 -> 4 -> 5 -> 6 -> 6`、`CONSTITUTION EFFECTS OK`、`GENE TRAIT BONUSES OK: 9 traits mapped`、`PLAYER BIO GUI OK: 176x166`）。本轮玩家面板改动 CI 结果与 jar 路径见 `build-output.log` 与 `artifacts/`。
+**验证状态**：本地纯 Java 自检覆盖图纸、编辑器槽位、性状标签、配方闭环与体质规则（`CONSTITUTION SLOTS OK: 2 -> 3 -> 4 -> 5 -> 6 -> 6`、`CONSTITUTION EFFECTS OK`、`GENE TRAIT BONUSES OK: 9 traits mapped`、`PLAYER BIO GUI OK: 176x166`、`RECIPE CLOSURE OK: 15 removed, 5 kept`）。run `47488847403` 的 CI 自检与 Gradle 编译全部通过，新 jar 已核验包含面板、按键、网络载荷、附件、体质规则与解锁剂的资源。
