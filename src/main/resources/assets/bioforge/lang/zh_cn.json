@@ -47,5 +47,15 @@
   "gui.bioforge.gene_editor.mode.1": "模式：重组（质粒 + 基因片段 + 限制酶）",
   "gui.bioforge.gene_editor.mode.2": "模式：转化（重组质粒 + 细胞培养物）",
   "gui.bioforge.gene_editor.mode.3": "模式：筛选（工程菌株 → 稳定菌株）",
-  "gui.bioforge.gene_editor.cryo": "冷藏模块 %s / %s"
+  "gui.bioforge.gene_editor.cryo": "冷藏模块 %s / %s",
+  "gui.bioforge.gene_editor.assembled": "结构：已组装",
+  "gui.bioforge.gene_editor.incomplete": "结构：未组装（图纸不符 %s 格）",
+  "block.bioforge.machine_frame": "工业钢架",
+  "block.bioforge.machine_glass": "加压观察窗",
+  "block.bioforge.machine_pipe": "铜制管路",
+  "item.bioforge.engineers_hammer": "工程师锤",
+  "tooltip.bioforge.hammer": "右键多方块主控制器以组装／拆散结构",
+  "message.bioforge.multiblock_assembled": "结构已组装，机器开始运转。",
+  "message.bioforge.multiblock_disassembled": "结构已拆散。",
+  "message.bioforge.multiblock_incomplete": "结构尚未完成，还有 %s 格与图纸不符。"
 }

@@ -1,6 +1,7 @@
 package com.bioforge;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -8,25 +9,47 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * 阶段2 基因编辑器核心方块（生物安全柜）。
- * 多方块结构由四周的冷藏模块组成，结构校验在 BlockEntity 中进行。
- * 右键直接打开编辑界面；空手且产物槽有物品时优先取出产物。
+ * 阶段2 基因编辑器主控制器（沉浸工程风格多方块）。
+ * 方块带水平朝向，决定 3D 图纸相对世界的旋转；工程师锤右击可激活/拆散结构。
  */
 public class GeneEditorBlock extends Block implements EntityBlock {
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+
     public GeneEditorBlock() {
         super(Block.Properties.of().mapColor(MapColor.STONE).strength(3.0f)
                 .requiresCorrectToolForDrops().noOcclusion());
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
@@ -54,11 +77,15 @@ public class GeneEditorBlock extends Block implements EntityBlock {
         if (level.isClientSide() || hand != InteractionHand.MAIN_HAND) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        BlockEntity entity = level.getBlockEntity(pos);
-        if (!(entity instanceof GeneEditorBlockEntity)) {
+        // 手持工程师锤时交给物品的 useOn 处理组装/拆散
+        if (stack.is(BioForgeMod.ENGINEERS_HAMMER.get())) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        openGui(player, (GeneEditorBlockEntity) entity, pos);
+        BlockEntity entity = level.getBlockEntity(pos);
+        if (!(entity instanceof GeneEditorBlockEntity editor)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        openGui(player, editor, pos);
         return ItemInteractionResult.CONSUME;
     }
 

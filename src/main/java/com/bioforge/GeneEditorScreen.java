@@ -37,9 +37,15 @@ public class GeneEditorScreen extends AbstractContainerScreen<GeneEditorMenu> {
         graphics.drawString(this.font,
                 Component.translatable("gui.bioforge.gene_editor.mode." + menu.getMode()),
                 8, 23, 0x404040, false);
-        int cryo = menu.getCryoCount();
-        graphics.drawString(this.font,
-                Component.translatable("gui.bioforge.gene_editor.cryo", cryo, 4),
-                44, 75, cryo == 4 ? 0x2E7D32 : 0xB71C1C, false);
+        int invalid = menu.getStructureInvalid();
+        if (menu.isAssembled()) {
+            graphics.drawString(this.font,
+                    Component.translatable("gui.bioforge.gene_editor.assembled"),
+                    44, 75, 0x2E7D32, false);
+        } else {
+            graphics.drawString(this.font,
+                    Component.translatable("gui.bioforge.gene_editor.incomplete", invalid),
+                    44, 75, 0xB71C1C, false);
+        }
     }
 }

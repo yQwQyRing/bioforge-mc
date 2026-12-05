@@ -22,7 +22,9 @@ public class GeneEditorMenu extends AbstractContainerMenu {
     private int progress = 0;
     private int mode = GeneEditorBlockEntity.MODE_NONE;
     private int maxTicks = 1;
-    private int cryoCount = 0;
+    /** 0=已组装，>0=缺失格数，-1=尚未校验。 */
+    private int structureInvalid = -1;
+    private int assembled = 0;
 
     public GeneEditorMenu(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf extraData) {
         this(containerId, playerInventory, null, extraData.readBlockPos());
@@ -90,12 +92,23 @@ public class GeneEditorMenu extends AbstractContainerMenu {
         addDataSlot(new DataSlot() {
             @Override
             public int get() {
-                return editor == null ? cryoCount : editor.connectedCryoModules();
+                return editor == null ? structureInvalid : editor.countInvalidBlocks();
             }
 
             @Override
             public void set(int value) {
-                cryoCount = value;
+                structureInvalid = value;
+            }
+        });
+        addDataSlot(new DataSlot() {
+            @Override
+            public int get() {
+                return editor == null ? assembled : (editor.isAssembled() ? 1 : 0);
+            }
+
+            @Override
+            public void set(int value) {
+                assembled = value;
             }
         });
 
@@ -143,8 +156,12 @@ public class GeneEditorMenu extends AbstractContainerMenu {
         return mode;
     }
 
-    public int getCryoCount() {
-        return cryoCount;
+    public int getStructureInvalid() {
+        return structureInvalid;
+    }
+
+    public boolean isAssembled() {
+        return assembled == 1;
     }
 
     @Override

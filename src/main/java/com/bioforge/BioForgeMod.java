@@ -57,6 +57,7 @@ public class BioForgeMod {
     public static final DeferredItem<Item> RESTRICTION_ENZYME = ITEMS.register("restriction_enzyme", () -> new TraitItem(""));
     public static final DeferredItem<Item> RECOMBINANT_PLASMID = ITEMS.register("recombinant_plasmid", () -> new TraitItem(""));
     public static final DeferredItem<Item> FAILED_CULTURE = ITEMS.register("failed_culture", () -> new TraitItem(""));
+    public static final DeferredItem<Item> ENGINEERS_HAMMER = ITEMS.register("engineers_hammer", EngineersHammerItem::new);
 
     // 灰模流程物品
     public static final DeferredItem<Item> SAMPLE_CROP = ITEMS.register("sample_crop", () -> new TraitItem(""));
@@ -109,6 +110,23 @@ public class BioForgeMod {
     public static final DeferredItem<BlockItem> CRYO_MODULE_ITEM =
             ITEMS.registerSimpleBlockItem("cryo_module", CRYO_MODULE);
 
+    // 阶段2/3 共用：工业结构部件（钢架 / 玻璃观察窗 / 铜管）
+    public static final DeferredBlock<Block> MACHINE_FRAME =
+            BLOCKS.register("machine_frame", () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL).strength(3.0f).requiresCorrectToolForDrops().noOcclusion()));
+    public static final DeferredBlock<Block> MACHINE_GLASS =
+            BLOCKS.register("machine_glass", () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_BLUE).strength(1.5f).noOcclusion()));
+    public static final DeferredBlock<Block> MACHINE_PIPE =
+            BLOCKS.register("machine_pipe", () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE).strength(2.5f).requiresCorrectToolForDrops().noOcclusion()));
+    public static final DeferredItem<BlockItem> MACHINE_FRAME_ITEM =
+            ITEMS.registerSimpleBlockItem("machine_frame", MACHINE_FRAME);
+    public static final DeferredItem<BlockItem> MACHINE_GLASS_ITEM =
+            ITEMS.registerSimpleBlockItem("machine_glass", MACHINE_GLASS);
+    public static final DeferredItem<BlockItem> MACHINE_PIPE_ITEM =
+            ITEMS.registerSimpleBlockItem("machine_pipe", MACHINE_PIPE);
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GeneEditorBlockEntity>> GENE_EDITOR_BE =
             BLOCK_ENTITIES.register("gene_editor", () -> BlockEntityType.Builder.of(GeneEditorBlockEntity::new,
                     GENE_EDITOR.get()).build(null));
@@ -160,8 +178,12 @@ public class BioForgeMod {
                         output.accept(SHAKER_INCUBATOR_ITEM.get());
                         output.accept(CENTRIFUGE_ITEM.get());
                         output.accept(PCR_THERMAL_CYCLER_ITEM.get());
+                        output.accept(ENGINEERS_HAMMER.get());
                         output.accept(GENE_EDITOR_ITEM.get());
                         output.accept(CRYO_MODULE_ITEM.get());
+                        output.accept(MACHINE_FRAME_ITEM.get());
+                        output.accept(MACHINE_GLASS_ITEM.get());
+                        output.accept(MACHINE_PIPE_ITEM.get());
                         output.accept(RESTRICTION_ENZYME.get());
                         output.accept(RECOMBINANT_PLASMID.get());
                         output.accept(FAILED_CULTURE.get());

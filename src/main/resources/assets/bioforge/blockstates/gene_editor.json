@@ -1,7 +1,20 @@
 {
   "variants": {
-    "": {
-      "model": "bioforge:block/gene_editor"
+    "facing=north": {
+      "model": "bioforge:block/gene_editor",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "bioforge:block/gene_editor",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "bioforge:block/gene_editor",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "bioforge:block/gene_editor",
+      "y": 270
     }
   }
 }

@@ -47,5 +47,15 @@
   "gui.bioforge.gene_editor.mode.1": "Mode: Recombine (plasmid + gene fragments + enzyme)",
   "gui.bioforge.gene_editor.mode.2": "Mode: Transform (recombinant plasmid + cell culture)",
   "gui.bioforge.gene_editor.mode.3": "Mode: Select (engineered strain to stable strain)",
-  "gui.bioforge.gene_editor.cryo": "Cryo modules %s / %s"
+  "gui.bioforge.gene_editor.cryo": "Cryo modules %s / %s",
+  "gui.bioforge.gene_editor.assembled": "Structure: assembled",
+  "gui.bioforge.gene_editor.incomplete": "Structure: not assembled (%s cells off blueprint)",
+  "block.bioforge.machine_frame": "Industrial Steel Frame",
+  "block.bioforge.machine_glass": "Reinforced Observation Glass",
+  "block.bioforge.machine_pipe": "Copper Pipe",
+  "item.bioforge.engineers_hammer": "Engineer's Hammer",
+  "tooltip.bioforge.hammer": "Right-click a multiblock controller to assemble / disassemble",
+  "message.bioforge.multiblock_assembled": "Structure assembled. Machine is now running.",
+  "message.bioforge.multiblock_disassembled": "Structure disassembled.",
+  "message.bioforge.multiblock_incomplete": "Structure incomplete: %s cells do not match the blueprint."
 }

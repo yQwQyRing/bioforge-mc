@@ -20,7 +20,9 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * 阶段2 基因编辑器方块实体。
  *
- * <p>多方块结构：核心四周（东/西/南/北）必须全部为冷藏模块才能工作。
+ * <p>多方块结构（沉浸工程风格）：按 {@link MultiblockPatterns#GENE_EDITOR} 的 3D 图纸
+ * 用钢架/玻璃/冷藏/铜管搭出生物安全柜，再用工程师锤右键主控制器激活。
+ * 组装状态由 {@code assembled} 字段记录，未组装时不工作。
  * 工作模式由主输入槽物品自动判定：
  * <ul>
  *   <li>空质粒 → 重组：收集 1~3 个基因片段性状 + 限制酶，产出重组质粒</li>
@@ -43,12 +45,10 @@ public class GeneEditorBlockEntity extends BlockEntity implements Container, Men
     public static final int SLOT_OUTPUT = 5;
     public static final int SLOT_COUNT = 6;
 
-    private static final Direction[] SIDES = {
-            Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST
-    };
-
     public final ItemStack[] slots = new ItemStack[SLOT_COUNT];
     public int progress = 0;
+    /** 多方块是否已由工程师锤激活。 */
+    private boolean assembled = false;
 
     public GeneEditorBlockEntity(BlockPos pos, BlockState state) {
         super(BioForgeMod.GENE_EDITOR_BE.get(), pos, state);
@@ -59,20 +59,32 @@ public class GeneEditorBlockEntity extends BlockEntity implements Container, Men
 
     // ---------- 多方块结构 ----------
 
-    /** 返回已连接的冷藏模块数量（0~4）。 */
-    public int connectedCryoModules() {
-        if (level == null) return 0;
-        int count = 0;
-        for (Direction side : SIDES) {
-            if (level.getBlockState(getBlockPos().relative(side)).is(BioForgeMod.CRYO_MODULE.get())) {
-                count++;
-            }
-        }
-        return count;
+    /** 主控制器的水平朝向，来自放置时的方块状态。 */
+    public Direction facing() {
+        return getBlockState().getValue(GeneEditorBlock.FACING);
     }
 
+    /** 当前 3D 图纸中不匹配（缺失或错误）的格数，0 表示可以组装。 */
+    public int countInvalidBlocks() {
+        if (level == null) return -1;
+        return MultiblockPatterns.GENE_EDITOR.countInvalid(level, getBlockPos(), facing());
+    }
+
+    public boolean isAssembled() {
+        return assembled;
+    }
+
+    public void setAssembled(boolean value) {
+        this.assembled = value;
+        setChanged();
+        if (level != null && !level.isClientSide()) {
+            level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
+        }
+    }
+
+    /** 只有已组装且结构仍完整时才能工作；拆掉任一部件会自动停机。 */
     public boolean isStructureComplete() {
-        return connectedCryoModules() == SIDES.length;
+        return assembled && countInvalidBlocks() == 0;
     }
 
     // ---------- 模式与配方 ----------
@@ -328,6 +340,7 @@ public class GeneEditorBlockEntity extends BlockEntity implements Container, Men
             }
         }
         tag.putInt("Progress", progress);
+        tag.putBoolean("Assembled", assembled);
     }
 
     @Override
@@ -339,5 +352,6 @@ public class GeneEditorBlockEntity extends BlockEntity implements Container, Men
                     : ItemStack.EMPTY;
         }
         progress = tag.getInt("Progress");
+        assembled = tag.getBoolean("Assembled");
     }
 }
