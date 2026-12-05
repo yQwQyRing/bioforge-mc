@@ -35,8 +35,18 @@ public final class ConstitutionEffects {
     /** 力量：玩家作为近战伤害来源时按倍率调整伤害。 */
     @SubscribeEvent
     public static void onLivingDamage(LivingDamageEvent.Pre event) {
+        if (event.getEntity().level().isClientSide()) return;
+
+        // 基因负荷超载：受到伤害翻倍。
+        if (event.getEntity() instanceof Player target) {
+            double taken = ConstitutionRules.damageTakenMultiplier(data(target).geneLoad());
+            if (taken != 1.0D) {
+                event.setNewDamage((float) (event.getNewDamage() * taken));
+            }
+        }
+
+        // 力量：玩家作为伤害来源时按倍率调整伤害。
         if (!(event.getSource().getEntity() instanceof Player player)) return;
-        if (player.level().isClientSide()) return;
         int strength = data(player).effective("strength");
         if (strength == 0) return;
         event.setNewDamage((float) (event.getNewDamage()
@@ -47,16 +57,19 @@ public final class ConstitutionEffects {
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         applyLuck(event.getEntity());
+        if (event.getEntity() instanceof ServerPlayer player) GeneEffects.refresh(player);
     }
 
     @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         applyLuck(event.getEntity());
+        if (event.getEntity() instanceof ServerPlayer player) GeneEffects.refresh(player);
     }
 
     @SubscribeEvent
     public static void onClone(PlayerEvent.Clone event) {
         applyLuck(event.getEntity());
+        if (event.getEntity() instanceof ServerPlayer player) GeneEffects.refresh(player);
     }
 
     /** 把有效幸运值写成原版 LUCK 属性修饰（ADD_VALUE）。 */

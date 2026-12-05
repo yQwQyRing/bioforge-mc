@@ -45,15 +45,18 @@ jobs:
             src/main/java/com/bioforge/MultiblockBlueprints.java \
             src/main/java/com/bioforge/GeneEditorLayout.java \
             src/main/java/com/bioforge/GeneTraitRules.java \
+            src/main/java/com/bioforge/GeneEffectRules.java \
             src/main/java/com/bioforge/ConstitutionRules.java \
             src/main/java/com/bioforge/PlayerBioLayout.java \
             tools/BlueprintSelfCheck.java \
             tools/GeneEditorSelfCheck.java \
+            tools/GeneEffectSelfCheck.java \
             tools/RecipeSelfCheck.java \
             tools/ConstitutionSelfCheck.java
           java -cp /tmp/bf-blueprint-check BlueprintSelfCheck
           java -cp /tmp/bf-blueprint-check GeneEditorSelfCheck \
             src/main/resources/assets/bioforge/textures/gui/gene_editor.png
+          java -cp /tmp/bf-blueprint-check GeneEffectSelfCheck
           java -cp /tmp/bf-blueprint-check RecipeSelfCheck \
             src/main/resources/data/bioforge/recipe
           java -cp /tmp/bf-blueprint-check ConstitutionSelfCheck \

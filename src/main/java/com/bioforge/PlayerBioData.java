@@ -110,6 +110,21 @@ public class PlayerBioData implements Container {
         return ConstitutionRules.effective(getRaw(stat), List.of(geneBonus(stat)));
     }
 
+    /** 已插入基因槽的性状 ID，供永久效果与基因负荷计算。 */
+    public List<String> activeTraits() {
+        List<String> traits = new ArrayList<>();
+        for (int i = 0; i < unlocked; i++) {
+            String trait = geneTrait(genes[i]);
+            if (!trait.isEmpty()) traits.add(trait);
+        }
+        return traits;
+    }
+
+    /** 当前基因负荷：Boss 基因按 2 槽计。 */
+    public int geneLoad() {
+        return GeneEffectRules.load(activeTraits());
+    }
+
     /** 解锁一个基因槽，返回是否成功（已达 6 槽返回 false）。 */
     public boolean unlockSlot() {
         if (unlocked >= ConstitutionRules.MAX_SLOTS) return false;

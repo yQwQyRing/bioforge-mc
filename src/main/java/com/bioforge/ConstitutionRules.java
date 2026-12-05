@@ -20,6 +20,8 @@ public final class ConstitutionRules {
     public static final int MIN_SLOTS = 2;
     public static final int MAX_SLOTS = 6;
     public static final int MAX_CONSTITUTION = 20;
+    /** 基因负荷超过 4 触发排异反应：受到的伤害翻倍。 */
+    public static final int GENE_LOAD_LIMIT = 4;
 
     /** 基因槽数量边界：初始 2，解锁道具逐次 +1，封顶 6。 */
     public static int unlockSlots(int current) {
@@ -71,6 +73,11 @@ public final class ConstitutionRules {
      */
     public static double infectionMultiplier(int immunity) {
         return Math.max(0.0D, Math.min(2.0D, 1.0D - immunity * 0.10D));
+    }
+
+    /** 基因负荷 → 受到伤害倍率。超过阈值触发双倍受伤的排异反应。 */
+    public static double damageTakenMultiplier(int geneLoad) {
+        return geneLoad > GENE_LOAD_LIMIT ? 2.0D : 1.0D;
     }
 
     /** 体质 ID → 中文显示名键后缀，供自检固定枚举。 */

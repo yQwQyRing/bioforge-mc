@@ -18,6 +18,7 @@ public class PlayerBioMenu extends AbstractContainerMenu {
     private final Player player;
     private final int[] effective = new int[ConstitutionRules.STAT_IDS.length];
     private int unlocked;
+    private int geneLoad;
 
     /** 客户端重建用：额外数据为空，体质由 DataSlot 同步。 */
     public PlayerBioMenu(int containerId, Inventory playerInventory,
@@ -34,6 +35,7 @@ public class PlayerBioMenu extends AbstractContainerMenu {
         this.player = playerInventory.player;
         this.data = data;
         this.unlocked = data.unlockedSlots();
+        this.geneLoad = data.geneLoad();
         for (int i = 0; i < ConstitutionRules.STAT_IDS.length; i++) {
             effective[i] = data.effective(ConstitutionRules.STAT_IDS[i]);
         }
@@ -70,6 +72,17 @@ public class PlayerBioMenu extends AbstractContainerMenu {
                 unlocked = value;
             }
         });
+        addDataSlot(new DataSlot() {
+            @Override
+            public int get() {
+                return geneLoad;
+            }
+
+            @Override
+            public void set(int value) {
+                geneLoad = value;
+            }
+        });
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
@@ -97,10 +110,15 @@ public class PlayerBioMenu extends AbstractContainerMenu {
         @Override
         public boolean mayPlace(ItemStack stack) {
             if (stack.isEmpty() || geneIndex >= unlocked) return false;
-            return stack.is(BioForgeMod.GENE_FRAGMENT.get())
+            boolean knownFragment = stack.is(BioForgeMod.GENE_FRAGMENT.get())
                     || stack.is(BioForgeMod.GENE_YIELD.get())
                     || stack.is(BioForgeMod.GENE_GLOW.get())
                     || stack.is(BioForgeMod.GENE_HARDY.get());
+            if (!knownFragment) return false;
+            String trait = stack.getOrDefault(ModDataComponents.GENE_TRAIT.get(), "");
+            if (trait.isEmpty()) return true; // 旧存档片段仍可放入，只是不表达效果
+            return GeneEffectRules.isKnown(trait)
+                    && GeneEffectRules.slotCost(trait) <= unlocked - occupiedSlots();
         }
 
         @Override
@@ -114,12 +132,25 @@ public class PlayerBioMenu extends AbstractContainerMenu {
         }
     }
 
+    /** 已放入片段的槽数，用于限制 Boss 基因（占 2 槽）的移植。 */
+    private int occupiedSlots() {
+        int count = 0;
+        for (int i = 0; i < unlocked; i++) {
+            if (!data.getItem(i).isEmpty()) count++;
+        }
+        return count;
+    }
+
     public int effectiveStat(int index) {
         return index >= 0 && index < effective.length ? effective[index] : 0;
     }
 
     public int unlockedSlots() {
         return unlocked;
+    }
+
+    public int geneLoad() {
+        return geneLoad;
     }
 
     /** 供 Screen 显示槽位是否解锁。 */
@@ -132,6 +163,7 @@ public class PlayerBioMenu extends AbstractContainerMenu {
             effective[i] = data.effective(ConstitutionRules.STAT_IDS[i]);
         }
         unlocked = data.unlockedSlots();
+        geneLoad = data.geneLoad();
     }
 
     @Override
@@ -150,6 +182,7 @@ public class PlayerBioMenu extends AbstractContainerMenu {
         refreshEffective();
         if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
             ConstitutionEffects.refresh(serverPlayer);
+            GeneEffects.refresh(serverPlayer);
         }
     }
 

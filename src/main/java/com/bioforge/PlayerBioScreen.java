@@ -69,6 +69,11 @@ public class PlayerBioScreen extends AbstractContainerScreen<PlayerBioMenu> {
         graphics.drawString(this.font,
                 Component.translatable("gui.bioforge.player_bio.genes", menu.unlockedSlots()),
                 12, PlayerBioLayout.GENE_LABEL_Y, 0x404040, false);
+        int load = menu.geneLoad();
+        graphics.drawString(this.font,
+                Component.literal("基因负荷 " + load + "/" + ConstitutionRules.GENE_LOAD_LIMIT),
+                110, PlayerBioLayout.GENE_LABEL_Y,
+                load > ConstitutionRules.GENE_LOAD_LIMIT ? 0xC62828 : 0x404040, false);
 
         for (int i = 0; i < ConstitutionRules.STAT_IDS.length; i++) {
             int value = menu.effectiveStat(i);
