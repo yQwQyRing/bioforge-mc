@@ -72,5 +72,18 @@
   "gui.bioforge.gene_extractor.choose": "Choose a gene trait to extract:",
   "gui.bioforge.gene_extractor.empty": "Insert a tissue sample carrying a source tag",
   "gui.bioforge.gene_extractor.slot.input": "Tissue sample: dropped by killed mobs",
-  "gui.bioforge.gene_extractor.slot.output": "Output: take the tagged gene fragment"
+  "gui.bioforge.gene_extractor.slot.output": "Output: take the tagged gene fragment",
+  "key.bioforge.open_bio_panel": "Open Player Bio Panel",
+  "key.categories.bioforge": "BioForge",
+  "item.bioforge.gene_slot_unlocker": "Gene Slot Unlocker",
+  "tooltip.bioforge.gene_slot_unlocker": "Right click: unlock one gene fragment slot (max 6)",
+  "message.bioforge.gene_slot.unlocked": "Gene slot unlocked: %s / 6",
+  "message.bioforge.gene_slot.full": "Gene slots already at maximum (6)",
+  "gui.bioforge.player_bio.title": "Player Bio Profile",
+  "gui.bioforge.player_bio.genes": "Gene slots %s / 6",
+  "gui.bioforge.player_bio.strength": "Strength",
+  "gui.bioforge.player_bio.luck": "Luck",
+  "gui.bioforge.player_bio.focus": "Focus",
+  "gui.bioforge.player_bio.immunity": "Immunity",
+  "gui.bioforge.player_bio.slot.gene": "Gene fragment slot: grants constitution bonuses by trait"
 }

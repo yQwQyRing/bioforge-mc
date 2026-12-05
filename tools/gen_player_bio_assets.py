@@ -1,0 +1,147 @@
+"""玩家生物面板资产：176x166 原版灰阶 GUI 背景、基因槽解锁剂贴图与预览页。
+
+只使用 Python 标准库；PNG color type 与实际通道数严格一致。
+"""
+import json
+import os
+import struct
+import zlib
+
+ROOT = r'E:\工作站\BioForge\src\main\resources\assets\bioforge'
+PREVIEW = r'E:\工作站\BioForge\docs\player-bio.html'
+
+
+def write_png(path, pixels, width, height, channels=4):
+    color_type = 2 if channels == 3 else 6
+    raw = b''.join(b'\x00' + bytes(v for p in row for v in p) for row in pixels)
+    def chunk(tag, data):
+        return (struct.pack('>I', len(data)) + tag + data
+                + struct.pack('>I', zlib.crc32(tag + data) & 0xFFFFFFFF))
+    png = (b'\x89PNG\r\n\x1a\n'
+           + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, color_type, 0, 0, 0))
+           + chunk(b'IDAT', zlib.compress(raw, 9))
+           + chunk(b'IEND', b''))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'wb') as f:
+        f.write(png)
+    return path
+
+
+# ---------- GUI 背景 176x166（原版功能方块风格） ----------
+W, H = 176, 166
+BORDER = (110, 110, 110, 255)
+PANEL = (198, 198, 198, 255)
+HILITE = (255, 255, 255, 255)
+SHADOW = (139, 139, 139, 255)
+SLOT_BG = (136, 136, 136, 255)
+SEP = (160, 160, 160, 255)
+
+class Canvas:
+    def __init__(self):
+        self.px = [[BORDER for _ in range(W)] for _ in range(H)]
+    def rect(self, x0, y0, x1, y1, color):
+        for y in range(max(0, y0), min(H, y1 + 1)):
+            for x in range(max(0, x0), min(W, x1 + 1)):
+                self.px[y][x] = color
+    def slot(self, x, y):
+        self.rect(x - 1, y - 1, x + 17, y + 17, SHADOW)
+        self.rect(x, y, x + 16, y + 16, SLOT_BG)
+        self.rect(x, y, x + 16, y, (90, 90, 90, 255))
+        self.rect(x, y + 16, x + 16, y + 16, HILITE)
+
+gui = Canvas()
+gui.rect(0, 0, W - 1, H - 1, PANEL)
+gui.rect(0, 0, W - 1, 0, BORDER)
+gui.rect(0, H - 1, W - 1, H - 1, BORDER)
+gui.rect(0, 0, 0, H - 1, BORDER)
+gui.rect(W - 1, 0, W - 1, H - 1, BORDER)
+gui.rect(4, 18, W - 5, 18, SEP)
+
+# 6 个基因槽
+for i in range(6):
+    gui.slot(8 + i * 18, 32)
+
+# 玩家背包 27 + 9
+for row in range(3):
+    for col in range(9):
+        gui.slot(8 + col * 18, 84 + row * 18)
+for col in range(9):
+    gui.slot(8 + col * 18, 142)
+
+write_png(os.path.join(ROOT, 'textures', 'gui', 'player_bio.png'), gui.px, W, H)
+
+
+# ---------- 基因槽解锁剂贴图（16x16，透明底） ----------
+item = [[(0, 0, 0, 0) for _ in range(16)] for _ in range(16)]
+def px(x, y, c):
+    if 0 <= x < 16 and 0 <= y < 16:
+        item[y][x] = c
+# 试剂瓶：绿色液体 + 银色盖 + 双螺旋标记
+for y in range(2, 15):
+    for x in range(5, 12):
+        px(x, y, (232, 238, 232, 255))
+for y in range(6, 14):
+    for x in range(5, 12):
+        px(x, y, (86, 186, 118, 255))
+for x in range(5, 12):
+    px(x, 6, (170, 230, 180, 255))
+for x in range(6, 11):
+    px(x, 1, (110, 116, 122, 255))
+    px(x, 2, (160, 166, 170, 255))
+for y in range(8, 12):
+    px(7, y, (250, 250, 245, 255))
+    px(9, y, (250, 250, 245, 255))
+px(7, 8, (40, 120, 60, 255)); px(9, 10, (40, 120, 60, 255))
+px(7, 11, (40, 120, 60, 255)); px(9, 9, (40, 120, 60, 255))
+write_png(os.path.join(ROOT, 'textures', 'item', 'gene_slot_unlocker.png'), item, 16, 16)
+
+# 物品模型
+os.makedirs(os.path.join(ROOT, 'models', 'item'), exist_ok=True)
+with open(os.path.join(ROOT, 'models', 'item', 'gene_slot_unlocker.json'), 'w', encoding='utf-8') as f:
+    json.dump({'parent': 'minecraft:item/generated',
+               'textures': {'layer0': 'bioforge:item/gene_slot_unlocker'}}, f, ensure_ascii=False, indent=2)
+
+
+# ---------- 预览页 ----------
+html = """<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">
+<title>BioForge 玩家生物面板</title>
+<style>
+body{background:#1c2024;color:#e8eaed;font-family:system-ui,'Microsoft YaHei',sans-serif;margin:32px;line-height:1.6}
+h1{color:#7fd7a3} h2{color:#8fc7ff;font-size:18px;margin-top:28px}
+.card{background:#262b31;border:1px solid #3a424b;border-radius:10px;padding:18px 22px;max-width:860px}
+code{background:#11151a;padding:2px 7px;border-radius:5px;color:#ffd486}
+.stat{display:inline-block;margin:4px 18px 4px 0}
+.pos{color:#81c784}.neg{color:#e57373}.zero{color:#9e9e9e}
+table{border-collapse:collapse;width:100%;margin-top:10px}
+th,td{border:1px solid #3a424b;padding:7px 10px;text-align:left}
+th{background:#2f363e;color:#b8c4d0}
+</style></head><body>
+<h1>玩家生物面板 · 体质系统</h1>
+<div class=\"card\">
+<p>按键 <code>B</code>（默认，可在 选项 → 按键绑定 → BioForge 中修改）打开面板。</p>
+<h2>基因片段插槽</h2>
+<p>面板顶部有 <b>6 个</b>插槽，初始开放 <b>2 个</b>。使用「基因槽解锁剂」逐次解锁到 3/4/5/6。
+插槽只接受带性状标签的基因片段；每个片段按其性状给四维体质提供加成。</p>
+<h2>四维体质（相对值，初始 0，可正可负）</h2>
+<table><tr><th>体质</th><th>正值效果</th><th>负值效果</th><th>实现</th></tr>
+<tr><td>力量</td><td>近战伤害提升</td><td>近战伤害降低</td><td>每点 ±10%，伤害倍率下限 0.1</td></tr>
+<tr><td>幸运</td><td>好物概率提升</td><td>好物概率降低</td><td>映射原版 LUCK 属性</td></tr>
+<tr><td>专注度</td><td>生物工程成功率提升</td><td>成功率降低</td><td>每点 ±5 个百分点，[5,100]</td></tr>
+<tr><td>免疫力</td><td>感染概率降低</td><td>感染概率升高</td><td>每点 ∓10%，预留感染系统接口</td></tr>
+</table>
+<h2>基因性状 → 体质加成</h2>
+<table><tr><th>性状</th><th>力量</th><th>幸运</th><th>专注</th><th>免疫</th></tr>
+<tr><td>跳跃提升 jump_boost</td><td>+2</td><td></td><td></td><td></td></tr>
+<tr><td>速度 speed</td><td>+1</td><td></td><td>+1</td><td></td></tr>
+<tr><td>夜视 night_vision</td><td></td><td></td><td>+1</td><td></td></tr>
+<tr><td>水下呼吸 water_breathing</td><td></td><td></td><td></td><td>+1</td></tr>
+<tr><td>生命恢复 regeneration</td><td></td><td></td><td></td><td>+2</td></tr>
+<tr><td>幸运 luck</td><td></td><td>+2</td><td></td><td></td></tr>
+</table>
+<p style=\"color:#9aa4b0;margin-top:22px\">GUI 背景：176×166 原版灰阶内凹风格，与机器面板一致。</p>
+</div></body></html>
+"""
+with open(PREVIEW, 'w', encoding='utf-8') as f:
+    f.write(html)
+
+print('player bio assets: GUI 176x166, unlocker 16x16, preview page')

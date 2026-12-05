@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>BioForge 玩家生物面板</title>
+<style>
+body{background:#1c2024;color:#e8eaed;font-family:system-ui,'Microsoft YaHei',sans-serif;margin:32px;line-height:1.6}
+h1{color:#7fd7a3} h2{color:#8fc7ff;font-size:18px;margin-top:28px}
+.card{background:#262b31;border:1px solid #3a424b;border-radius:10px;padding:18px 22px;max-width:860px}
+code{background:#11151a;padding:2px 7px;border-radius:5px;color:#ffd486}
+.stat{display:inline-block;margin:4px 18px 4px 0}
+.pos{color:#81c784}.neg{color:#e57373}.zero{color:#9e9e9e}
+table{border-collapse:collapse;width:100%;margin-top:10px}
+th,td{border:1px solid #3a424b;padding:7px 10px;text-align:left}
+th{background:#2f363e;color:#b8c4d0}
+</style></head><body>
+<h1>玩家生物面板 · 体质系统</h1>
+<div class="card">
+<p>按键 <code>B</code>（默认，可在 选项 → 按键绑定 → BioForge 中修改）打开面板。</p>
+<h2>基因片段插槽</h2>
+<p>面板顶部有 <b>6 个</b>插槽，初始开放 <b>2 个</b>。使用「基因槽解锁剂」逐次解锁到 3/4/5/6。
+插槽只接受带性状标签的基因片段；每个片段按其性状给四维体质提供加成。</p>
+<h2>四维体质（相对值，初始 0，可正可负）</h2>
+<table><tr><th>体质</th><th>正值效果</th><th>负值效果</th><th>实现</th></tr>
+<tr><td>力量</td><td>近战伤害提升</td><td>近战伤害降低</td><td>每点 ±10%，伤害倍率下限 0.1</td></tr>
+<tr><td>幸运</td><td>好物概率提升</td><td>好物概率降低</td><td>映射原版 LUCK 属性</td></tr>
+<tr><td>专注度</td><td>生物工程成功率提升</td><td>成功率降低</td><td>每点 ±5 个百分点，[5,100]</td></tr>
+<tr><td>免疫力</td><td>感染概率降低</td><td>感染概率升高</td><td>每点 ∓10%，预留感染系统接口</td></tr>
+</table>
+<h2>基因性状 → 体质加成</h2>
+<table><tr><th>性状</th><th>力量</th><th>幸运</th><th>专注</th><th>免疫</th></tr>
+<tr><td>跳跃提升 jump_boost</td><td>+2</td><td></td><td></td><td></td></tr>
+<tr><td>速度 speed</td><td>+1</td><td></td><td>+1</td><td></td></tr>
+<tr><td>夜视 night_vision</td><td></td><td></td><td>+1</td><td></td></tr>
+<tr><td>水下呼吸 water_breathing</td><td></td><td></td><td></td><td>+1</td></tr>
+<tr><td>生命恢复 regeneration</td><td></td><td></td><td></td><td>+2</td></tr>
+<tr><td>幸运 luck</td><td></td><td>+2</td><td></td><td></td></tr>
+</table>
+<p style="color:#9aa4b0;margin-top:22px">GUI 背景：176×166 原版灰阶内凹风格，与机器面板一致。</p>
+</div></body></html>

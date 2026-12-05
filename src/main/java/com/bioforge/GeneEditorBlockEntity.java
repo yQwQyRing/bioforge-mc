@@ -49,6 +49,8 @@ public class GeneEditorBlockEntity extends BlockEntity implements Container, Men
 
     public final ItemStack[] slots = new ItemStack[SLOT_COUNT];
     public int progress = 0;
+    /** 最近操作者：用于把专注度接入转化成功率；未记录时按 0 计算。 */
+    private java.util.UUID lastOperator = null;
 
     public GeneEditorBlockEntity(BlockPos pos, BlockState state) {
         super(BioForgeMod.GENE_EDITOR_BE.get(), pos, state);
@@ -210,6 +212,12 @@ public class GeneEditorBlockEntity extends BlockEntity implements Container, Men
                 int contamination = slots[SLOT_BUFFER]
                         .getOrDefault(ModDataComponents.CONTAMINATION.get(), 0);
                 int chance = Math.max(20, 85 - geneCount(genes) * 5 - contamination / 10);
+                if (lastOperator != null && level != null) {
+                    Player operator = level.getPlayerByUUID(lastOperator);
+                    if (operator != null) {
+                        chance = ConstitutionEffects.successChance(operator, chance);
+                    }
+                }
                 if (level != null && level.getRandom().nextInt(100) < chance) {
                     result = new ItemStack(BioForgeMod.STRAIN_ENGINEERED.get());
                     result.set(ModDataComponents.GENE_SLOTS.get(), genes);
@@ -323,6 +331,7 @@ public class GeneEditorBlockEntity extends BlockEntity implements Container, Men
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+        lastOperator = player.getUUID();
         return new GeneEditorMenu(containerId, playerInventory, this);
     }
 
@@ -342,6 +351,7 @@ public class GeneEditorBlockEntity extends BlockEntity implements Container, Men
             }
         }
         tag.putInt("Progress", progress);
+        if (lastOperator != null) tag.putUUID("Operator", lastOperator);
     }
 
     @Override
@@ -353,5 +363,6 @@ public class GeneEditorBlockEntity extends BlockEntity implements Container, Men
                     : ItemStack.EMPTY;
         }
         progress = tag.getInt("Progress");
+        lastOperator = tag.hasUUID("Operator") ? tag.getUUID("Operator") : null;
     }
 }

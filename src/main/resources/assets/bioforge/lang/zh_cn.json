@@ -72,5 +72,18 @@
   "gui.bioforge.gene_extractor.choose": "选择要提取的基因性状：",
   "gui.bioforge.gene_extractor.empty": "先放入带有来源标签的组织样本",
   "gui.bioforge.gene_extractor.slot.input": "组织样本槽：来自生物击杀掉落",
-  "gui.bioforge.gene_extractor.slot.output": "产物槽：取出带标签的基因片段"
+  "gui.bioforge.gene_extractor.slot.output": "产物槽：取出带标签的基因片段",
+  "key.bioforge.open_bio_panel": "打开玩家生物面板",
+  "key.categories.bioforge": "BioForge 生物工程",
+  "item.bioforge.gene_slot_unlocker": "基因槽解锁剂",
+  "tooltip.bioforge.gene_slot_unlocker": "右键使用：解锁一个基因片段插槽（最多 6 个）",
+  "message.bioforge.gene_slot.unlocked": "基因槽已解锁：%s / 6",
+  "message.bioforge.gene_slot.full": "基因槽已达上限（6）",
+  "gui.bioforge.player_bio.title": "玩家生物档案",
+  "gui.bioforge.player_bio.genes": "基因槽 %s / 6",
+  "gui.bioforge.player_bio.strength": "力量",
+  "gui.bioforge.player_bio.luck": "幸运",
+  "gui.bioforge.player_bio.focus": "专注度",
+  "gui.bioforge.player_bio.immunity": "免疫力",
+  "gui.bioforge.player_bio.slot.gene": "基因片段槽：按性状给予体质加成"
 }

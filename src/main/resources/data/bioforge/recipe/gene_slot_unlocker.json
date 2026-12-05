@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shapeless","category":"misc","ingredients":[{"item":"bioforge:recombinant_plasmid"},{"item":"bioforge:buffer_solution"},{"item":"minecraft:gold_ingot"}],"result":{"id":"bioforge:gene_slot_unlocker","count":1}}

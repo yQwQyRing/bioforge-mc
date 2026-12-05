@@ -2,7 +2,7 @@
 
 [![Build BioForge](https://github.com/yQwQyRing/bioforge-mc/actions/workflows/build.yml/badge.svg)](https://github.com/yQwQyRing/bioforge-mc/actions/workflows/build.yml)
 
-以现实生物工程为灵感的 Minecraft Mod，当前完成**灰模验证 + 设计提纲阶段0/1 + 阶段2 单方块基因工程**。
+以现实生物工程为灵感的 Minecraft Mod，当前完成**灰模验证 + 设计提纲阶段0/1 + 阶段2 单方块基因工程 + 玩家面板与体质系统**。
 
 GitHub 仓库：https://github.com/yQwQyRing/bioforge-mc
 CI 历史验证：阶段0/1 run `47319070286`，v2 资产 run `47342268104`，GUI 接入 run `47349984914`，贴图修复 run `47357135420`，模型与 UI 修复 run `47361729833`，多方块整体机柜 run `47468965264`，单方块 GUI 原版风格 run `47473986788`。标签化基因片段、组织样本掉落与基因提取器 run `47482637740` 编译通过（BUILD SUCCESSFUL in 27s，commit `841dc39`）。构建产物由 CI 推送到 `artifacts/bioforge-0.1.0.jar`（124,739 字节、38 class、44 PNG、76 JSON）并同步到 `build/artifact/bioforge-0.1.0.jar`。
@@ -43,7 +43,7 @@ CI 历史验证：阶段0/1 run `47319070286`，v2 资产 run `47342268104`，GU
 5. 质粒构建仪：空质粒 + 1~5 个基因片段 + 缓冲液 + 限制酶 → 重组质粒 → 工程菌株 → 稳定菌株。
 6. **发酵桶：稳定菌株 → 代谢产物 ×2 + 废培养基**。
 
-仅保留 4 个原料类配方：培养基（糖+骨粉+玻璃瓶）、缓冲液（培养基+糖，×2）、限制酶（粗产物+玻璃瓶）、发酵混合料（糖+野生酵母）。
+仅保留 5 个配方：培养基（糖+骨粉+玻璃瓶）、缓冲液（培养基+糖，×2）、限制酶（粗产物+玻璃瓶）、发酵混合料（糖+野生酵母）、基因槽解锁剂（重组质粒+缓冲液+金锭）。
 
 物品 tooltip 显示性状词条、表达强度、污染值、基因槽位与来源标签。
 
@@ -83,4 +83,18 @@ CI 历史验证：阶段0/1 run `47319070286`，v2 资产 run `47342268104`，GU
 - 空质粒、营养液、作物样本、培养物、旧灰模物品全部补齐贴图；基因片段共用 `gene_fragment.png`。
 - 加工机器与质粒构建仪 GUI 均为 176×166 原版灰阶风格，带悬停提示。
 
-**验证状态**：本地纯 Java 自检通过（`BIOREACTOR OK`、`GENE EDITOR LAYOUT OK: 3 -> 4 -> 5 slots`、`GENE TRAITS OK: frog -> jump_boost`、`GUI BACKGROUND OK`、`RECIPE CLOSURE OK: 15 removed, 4 kept`）；76 个 JSON 可解析、44 张 PNG 行数据合法、全部物品贴图为 RGBA 且有模型。本轮 CI 结果与 jar 路径见 `build-output.log` 与 `artifacts/`。
+## 玩家面板与体质系统
+
+- **打开方式**：按 `B`（默认，可在 选项→按键绑定→BioForge 修改），客户端发送 `open_bio_panel` 载荷，服务端打开面板。
+- **基因片段插槽**：面板顶部 6 个槽，初始开放 2 个；使用「基因槽解锁剂」右键逐次解锁到 3/4/5/6，满槽不消耗。槽只接受带 `gene_trait` 的基因片段，每个片段按性状给四维体质提供加成。
+- **数据持久化**：`PlayerBioData` 作为玩家附件（AttachmentType，Codec 序列化 + `copyOnDeath`），体质与基因槽随存档保存；体质有效值通过 DataSlot 同步到客户端显示。
+- **四维体质**：相对值，初始 0，范围 [-20,20]，正增益 / 负反向：
+  - 力量 → 近战伤害，每点 ±10%（倍率下限 0.1），`LivingDamageEvent.Pre` 接入；
+  - 幸运 → 原版 `Attributes.LUCK`，影响战利品/钓鱼；
+  - 专注度 → 生物工程成功率，每点 ±5 个百分点（裁剪 [5,100]），接入质粒构建仪转化成功率；
+  - 免疫力 → 感染概率倍率，每点 ∓10%（裁剪 [0,2]），提供 `ConstitutionEffects.infectionChance` 接口为感染系统铺垫。
+- **基因性状加成**：跳跃提升→力量+2，速度→力量+1/专注+1，夜视→专注+1，水下呼吸→免疫+1，生命恢复→免疫+2，幸运→幸运+2；旧灰模性状也保留映射。
+- **解锁剂获取**：重组质粒 + 缓冲液 + 金锭无序合成，已进入配方闭环与配方书解锁。
+- 资产预览：`docs/player-bio.html`。
+
+**验证状态**：本地纯 Java 自检覆盖图纸、编辑器槽位、性状标签、配方闭环与体质规则（`CONSTITUTION SLOTS OK: 2 -> 3 -> 4 -> 5 -> 6 -> 6`、`CONSTITUTION EFFECTS OK`、`GENE TRAIT BONUSES OK: 9 traits mapped`、`PLAYER BIO GUI OK: 176x166`）。本轮玩家面板改动 CI 结果与 jar 路径见 `build-output.log` 与 `artifacts/`。

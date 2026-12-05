@@ -60,6 +60,9 @@ public class BioForgeMod {
     public static final DeferredItem<Item> FAILED_CULTURE = ITEMS.register("failed_culture", () -> new TraitItem(""));
     /** 所有基因片段共用一张贴图，性状由 gene_trait 组件区分。 */
     public static final DeferredItem<Item> GENE_FRAGMENT = ITEMS.register("gene_fragment", GeneFragmentItem::new);
+    /** 使用后解锁一个玩家基因片段插槽（2→6）。 */
+    public static final DeferredItem<Item> GENE_SLOT_UNLOCKER =
+            ITEMS.register("gene_slot_unlocker", GeneSlotUnlockerItem::new);
 
     // 灰模流程物品
     public static final DeferredItem<Item> SAMPLE_CROP = ITEMS.register("sample_crop", () -> new TraitItem(""));
@@ -159,6 +162,10 @@ public class BioForgeMod {
     public static final DeferredHolder<MenuType<?>, MenuType<GeneExtractorMenu>> GENE_EXTRACTOR_MENU =
             MENUS.register("gene_extractor", () -> IMenuTypeExtension.create(GeneExtractorMenu::new));
 
+    /** 玩家生物面板菜单：基因槽 + 四维体质。 */
+    public static final DeferredHolder<MenuType<?>, MenuType<PlayerBioMenu>> PLAYER_BIO_MENU =
+            MENUS.register("player_bio", () -> IMenuTypeExtension.create(PlayerBioMenu::new));
+
     // 阶段3 占位方块，后续替换为分级生物反应器
     public static final DeferredBlock<Block> BIOREACTOR = BLOCKS.registerSimpleBlock("bioreactor",
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(2.0f).requiresCorrectToolForDrops());
@@ -192,6 +199,7 @@ public class BioForgeMod {
                         output.accept(GENE_EDITOR_ITEM.get());
                         output.accept(GENE_EXTRACTOR_ITEM.get());
                         output.accept(GENE_FRAGMENT.get());
+                        output.accept(GENE_SLOT_UNLOCKER.get());
                         output.accept(RESTRICTION_ENZYME.get());
                         output.accept(BUFFER_SOLUTION.get());
                         output.accept(RECOMBINANT_PLASMID.get());
@@ -220,6 +228,7 @@ public class BioForgeMod {
         MENUS.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
         ModDataComponents.REGISTRAR.register(modEventBus);
+        ModAttachments.ATTACHMENTS.register(modEventBus);
         LOGGER.info("BioForge loaded. Minecraft 1.21.1 / NeoForge, stage 0-2.");
     }
 }

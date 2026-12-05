@@ -2,7 +2,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-/** 配方闭环自检：灰模替代配方必须删除，原料类配方必须保留。 */
+/** 配方闭环自检：灰模替代配方必须删除，保留的原料与解锁剂配方必须存在。 */
 public final class RecipeSelfCheck {
     private static final List<String> REMOVED = List.of(
             "plasmid_empty", "gene_yield", "gene_glow", "gene_hardy",
@@ -10,7 +10,8 @@ public final class RecipeSelfCheck {
             "strain_engineered_yield", "strain_engineered_glow", "strain_engineered_hardy",
             "strain_stable", "tissue_sample", "culture", "sample_crop", "metabolite");
     private static final List<String> KEPT = List.of(
-            "culture_medium", "buffer_solution", "restriction_enzyme", "ferment_mix");
+            "culture_medium", "buffer_solution", "restriction_enzyme", "ferment_mix",
+            "gene_slot_unlocker");
 
     private static void require(boolean ok, String message) {
         if (!ok) throw new IllegalStateException(message);

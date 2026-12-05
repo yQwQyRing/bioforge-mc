@@ -16,5 +16,6 @@ public final class BioForgeClient {
         event.register(BioForgeMod.PROCESSOR_MENU.get(), ProcessorScreen::new);
         event.register(BioForgeMod.GENE_EDITOR_MENU.get(), GeneEditorScreen::new);
         event.register(BioForgeMod.GENE_EXTRACTOR_MENU.get(), GeneExtractorScreen::new);
+        event.register(BioForgeMod.PLAYER_BIO_MENU.get(), PlayerBioScreen::new);
     }
 }
