@@ -7,7 +7,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -25,22 +25,22 @@ public class GeneFragmentItem extends Item {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         String trait = stack.getOrDefault(ModDataComponents.GENE_TRAIT.get(), "");
         if (level.isClientSide() || trait.isEmpty()) {
-            return InteractionResult.PASS;
+            return InteractionResultHolder.pass(stack);
         }
 
         ResourceLocation effectId = ResourceLocation.tryParse(GeneTraitRules.effectName(trait));
-        if (effectId == null) return InteractionResult.PASS;
+        if (effectId == null) return InteractionResultHolder.pass(stack);
         var registry = level.registryAccess().registryOrThrow(Registries.MOB_EFFECT);
         var holder = registry.getHolder(effectId);
-        if (holder.isEmpty()) return InteractionResult.PASS;
+        if (holder.isEmpty()) return InteractionResultHolder.pass(stack);
 
         player.addEffect(new MobEffectInstance(holder.get(), 1200, 0));
         stack.shrink(1);
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.success(stack);
     }
 
     @Override
