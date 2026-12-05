@@ -62,6 +62,10 @@
   "block.bioforge.machine_pipe": "铜制管路",
   "item.bioforge.gene_fragment": "基因片段",
   "block.bioforge.gene_extractor": "基因提取器",
+  "tooltip.bioforge.gene_fragment.name": "技能：%s",
+  "tooltip.bioforge.gene_fragment.effect": "效果：%s",
+  "tooltip.bioforge.gene_fragment.mode": "类型：%s",
+  "tooltip.bioforge.gene_fragment.cooldown": "冷却：%s 秒（按技能键释放）",
   "tooltip.bioforge.gene_fragment.slot_only": "插入玩家基因槽后永久生效（不再右键使用）",
   "tooltip.bioforge.gene_fragment.boss_slot": "Boss 基因：占用 %s 个插槽",
   "tooltip.bioforge.gene_fragment.legacy": "旧式基因片段（由旧存档保留）",
@@ -75,9 +79,10 @@
   "gui.bioforge.gene_extractor.slot.input": "组织样本槽：来自生物击杀掉落",
   "gui.bioforge.gene_extractor.slot.output": "产物槽：取出带标签的基因片段",
   "key.bioforge.open_bio_panel": "打开玩家生物面板",
+  "key.bioforge.activate_skill": "释放主动基因技能",
   "key.categories.bioforge": "BioForge 生物工程",
-  "item.bioforge.gene_slot_unlocker": "基因槽解锁剂",
-  "tooltip.bioforge.gene_slot_unlocker": "右键使用：解锁一个基因片段插槽（最多 6 个）",
+  "item.bioforge.gene_slot_unlocker": "潜力开放药",
+  "tooltip.bioforge.gene_slot_unlocker": "右键使用：开放一个基因潜力槽（最多 6 个）",
   "message.bioforge.gene_slot.unlocked": "基因槽已解锁：%s / 6",
   "message.bioforge.gene_slot.full": "基因槽已达上限（6）",
   "gui.bioforge.player_bio.title": "玩家生物档案",
@@ -87,5 +92,8 @@
   "gui.bioforge.player_bio.luck": "幸运",
   "gui.bioforge.player_bio.focus": "专注度",
   "gui.bioforge.player_bio.immunity": "免疫力",
-  "gui.bioforge.player_bio.slot.gene": "基因片段槽：插入后永久表达对应技能"
+  "gui.bioforge.player_bio.slot.gene": "基因片段槽：插入后永久表达对应技能",
+  "message.bioforge.skill.cast": "已释放技能：%s",
+  "message.bioforge.skill.cooldown": "%s 冷却中，剩余 %s 秒",
+  "message.bioforge.skill.none": "当前基因尚未提供主动技能"
 }

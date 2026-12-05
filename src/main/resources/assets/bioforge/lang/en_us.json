@@ -62,6 +62,10 @@
   "block.bioforge.machine_pipe": "Copper Pipe",
   "item.bioforge.gene_fragment": "Gene Fragment",
   "block.bioforge.gene_extractor": "Gene Extractor",
+  "tooltip.bioforge.gene_fragment.name": "Skill: %s",
+  "tooltip.bioforge.gene_fragment.effect": "Effect: %s",
+  "tooltip.bioforge.gene_fragment.mode": "Type: %s",
+  "tooltip.bioforge.gene_fragment.cooldown": "Cooldown: %ss (press skill key)",
   "tooltip.bioforge.gene_fragment.slot_only": "Permanent while inserted into a player gene slot (no right-click)",
   "tooltip.bioforge.gene_fragment.boss_slot": "Boss gene: occupies %s slots",
   "tooltip.bioforge.gene_fragment.legacy": "Legacy gene fragment (kept from old world)",
@@ -75,9 +79,10 @@
   "gui.bioforge.gene_extractor.slot.input": "Tissue sample: dropped by killed mobs",
   "gui.bioforge.gene_extractor.slot.output": "Output: take the tagged gene fragment",
   "key.bioforge.open_bio_panel": "Open Player Bio Panel",
+  "key.bioforge.activate_skill": "Activate Active Gene Skill",
   "key.categories.bioforge": "BioForge",
-  "item.bioforge.gene_slot_unlocker": "Gene Slot Unlocker",
-  "tooltip.bioforge.gene_slot_unlocker": "Right click: unlock one gene fragment slot (max 6)",
+  "item.bioforge.gene_slot_unlocker": "Potential Unlocker",
+  "tooltip.bioforge.gene_slot_unlocker": "Right click: open one gene potential slot (max 6)",
   "message.bioforge.gene_slot.unlocked": "Gene slot unlocked: %s / 6",
   "message.bioforge.gene_slot.full": "Gene slots already at maximum (6)",
   "gui.bioforge.player_bio.title": "Player Bio Profile",
@@ -87,5 +92,8 @@
   "gui.bioforge.player_bio.luck": "Luck",
   "gui.bioforge.player_bio.focus": "Focus",
   "gui.bioforge.player_bio.immunity": "Immunity",
-  "gui.bioforge.player_bio.slot.gene": "Gene fragment slot: permanently expresses the trait while inserted"
+  "gui.bioforge.player_bio.slot.gene": "Gene fragment slot: permanently expresses the trait while inserted",
+  "message.bioforge.skill.cast": "Skill activated: %s",
+  "message.bioforge.skill.cooldown": "%s cooling down, %ss remaining",
+  "message.bioforge.skill.none": "No active skill from current genes"
 }

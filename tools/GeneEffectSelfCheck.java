@@ -12,16 +12,22 @@ public final class GeneEffectSelfCheck {
 
     public static void main(String[] args) {
         List<String> traits = GeneEffectRules.allTraits();
-        require(traits.size() >= 50, "文档效果条目过少: " + traits.size());
+        require(traits.size() >= 60, "文档效果条目过少: " + traits.size());
         for (String trait : traits) {
             GeneEffectRules.Spec spec = GeneEffectRules.spec(trait);
             require(spec != null && !spec.label().isEmpty(), "性状缺少中文标签: " + trait);
             require(spec.kind() != null, "性状缺少效果类型: " + trait);
+            require(!spec.description().isEmpty(), "技能缺少效果描述: " + trait);
+            require(!GeneEffectRules.modeLabel(trait).isEmpty(), "技能缺少类型标注: " + trait);
             if (spec.kind() == GeneEffectRules.Kind.POTION) {
                 require(spec.id().startsWith("minecraft:"), "药水效果 ID 非法: " + trait);
             }
             if (spec.kind() == GeneEffectRules.Kind.ATTRIBUTE) {
                 require(spec.value() != 0D, "属性效果数值为零: " + trait);
+            }
+            if (spec.kind() == GeneEffectRules.Kind.SKILL) {
+                require(spec.cooldown() > 0, "主动技能缺少冷却: " + trait);
+                require(!spec.id().isEmpty(), "主动技能缺少技能码: " + trait);
             }
         }
 
@@ -29,10 +35,30 @@ public final class GeneEffectSelfCheck {
         require(GeneEffectRules.spec("cow_rumination").id().equals("HUNGER_SLOW"),
                 "牛的反刍代谢未接入");
         require(GeneEffectRules.spec("sheep_wool_regrowth").id().equals("GRASS_REGEN"),
-                "羊的体表再生未接入");
+                "羊的草饲再生未接入");
         require(GeneEffectRules.spec("frog_jump").id().equals("minecraft:jump_boost"),
                 "青蛙跳跃效果错误");
         require(GeneEffectRules.slotCost("warden_sonic") == 2, "Boss 基因应占 2 槽");
+
+        // 审核通过的技能改名必须生效。
+        require(GeneEffectRules.label("skeleton_bone").equals("骨粉催化"), "骷髅改名未生效");
+        require(GeneEffectRules.label("wither_skeleton_lethal").equals("凋零侵染"), "凋灵骷髅改名未生效");
+        require(GeneEffectRules.label("charged_creeper_hyper").equals("过载自爆"), "闪电苦力怕改名未生效");
+        require(GeneEffectRules.label("evoker_vex").equals("恼鬼召唤"), "唤魔者改名未生效");
+        require(GeneEffectRules.label("rabbit_lethal").equals("兔遁保命"), "兔子改名未生效");
+        require(GeneEffectRules.label("shulker_cold").equals("悬浮封存"), "潜影贝改名未生效");
+
+        // 主动技能必须真实接入（Kind.SKILL），不再用不相干药水近似。
+        require(GeneEffectRules.spec("creeper_explosion").kind() == GeneEffectRules.Kind.SKILL,
+                "自爆仍是药水近似");
+        require(GeneEffectRules.spec("guardian_laser").kind() == GeneEffectRules.Kind.SKILL,
+                "聚焦激光仍是药水近似");
+        require(GeneEffectRules.spec("ghast_fireball").kind() == GeneEffectRules.Kind.SKILL,
+                "火球仍是药水近似");
+        require(GeneEffectRules.spec("enderman_endermorph").id().equals("BLINK"),
+                "末影瞬移技能码错误");
+        require(GeneEffectRules.activeSkills().size() >= 14, "主动技能数量不足: "
+                + GeneEffectRules.activeSkills().size());
 
         // 提取器给出的每个选项都必须有对应效果，否则玩家会得到无效片段。
         String[] sources = {"minecraft:cow", "minecraft:frog", "minecraft:rabbit",
@@ -47,6 +73,29 @@ public final class GeneEffectSelfCheck {
                 "提取器未列出青蛙跳跃");
         require(GeneTraitRules.options("minecraft:warden").size() == 1,
                 "Boss 只应提供一个提取选项");
+
+        // 问题3回归：每种生物只提供文档技能，不得再硬塞通用增益。
+        require(GeneTraitRules.options("minecraft:chicken").equals(List.of("chicken_slow_fall")),
+                "鸡仍提供非特性技能（速度等）: " + GeneTraitRules.options("minecraft:chicken"));
+        require(!GeneTraitRules.options("minecraft:chicken").contains("speed"), "鸡不该提供速度");
+        require(GeneTraitRules.options("minecraft:wolf").equals(List.of("wolf_pack")),
+                "狼仍提供非特性技能");
+        require(GeneTraitRules.options("minecraft:bee").equals(List.of("bee_resonance")),
+                "蜜蜂仍提供非特性技能");
+        String[] genericTraits = {"speed", "strength", "luck", "resistance", "night_vision",
+                "water_breathing", "regeneration", "fire_resistance", "jump_boost", "slow_falling"};
+        String[] documented = {"minecraft:cow", "minecraft:sheep", "minecraft:pig", "minecraft:goat",
+                "minecraft:rabbit", "minecraft:cat", "minecraft:fox", "minecraft:panda",
+                "minecraft:parrot", "minecraft:turtle", "minecraft:wolf", "minecraft:bee",
+                "minecraft:zombie", "minecraft:skeleton", "minecraft:blaze", "minecraft:creeper"};
+        for (String source : documented) {
+            for (String trait : GeneTraitRules.options(source)) {
+                for (String generic : genericTraits) {
+                    require(!trait.equals(generic),
+                            "通用性状被硬塞进文档生物: " + source + " -> " + trait);
+                }
+            }
+        }
 
         // 基因负荷：普通片段 1 点，Boss 2 点，超过 4 触发双倍受伤。
         require(GeneEffectRules.load(List.of("frog_jump", "speed")) == 2, "普通基因负荷错误");

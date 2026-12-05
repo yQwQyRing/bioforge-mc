@@ -16,6 +16,10 @@ public final class BioForgeKeys {
     public static final KeyMapping OPEN_BIO_PANEL = new KeyMapping(
             "key.bioforge.open_bio_panel", InputConstants.KEY_B, "key.categories.bioforge");
 
+    /** 主动技能释放键（默认 G，可在 选项→按键绑定 中修改）。 */
+    public static final KeyMapping ACTIVATE_SKILL = new KeyMapping(
+            "key.bioforge.activate_skill", InputConstants.KEY_G, "key.categories.bioforge");
+
     /** mod 总线：注册按键，使其出现在原版按键设置界面。 */
     @EventBusSubscriber(modid = BioForgeMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = net.neoforged.api.distmarker.Dist.CLIENT)
     public static final class ModRegistry {
@@ -25,6 +29,7 @@ public final class BioForgeKeys {
         @SubscribeEvent
         public static void register(RegisterKeyMappingsEvent event) {
             event.register(OPEN_BIO_PANEL);
+            event.register(ACTIVATE_SKILL);
         }
     }
 
@@ -38,6 +43,9 @@ public final class BioForgeKeys {
         public static void onClientTick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
             if (OPEN_BIO_PANEL.consumeClick()) {
                 PacketDistributor.sendToServer(new OpenBioPanelPayload());
+            }
+            if (ACTIVATE_SKILL.consumeClick()) {
+                PacketDistributor.sendToServer(new ActivateSkillPayload());
             }
         }
     }

@@ -17,5 +17,8 @@ public final class BioForgeNetwork {
         registrar.playToServer(OpenBioPanelPayload.TYPE,
                 OpenBioPanelPayload.STREAM_CODEC,
                 OpenBioPanelPayload::handle);
+        registrar.playToServer(ActivateSkillPayload.TYPE,
+                ActivateSkillPayload.STREAM_CODEC,
+                ActivateSkillPayload::handle);
     }
 }
