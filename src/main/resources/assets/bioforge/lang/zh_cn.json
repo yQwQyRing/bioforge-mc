@@ -101,5 +101,6 @@
   "message.bioforge.skill.cast": "已释放技能：%s",
   "message.bioforge.skill.cooldown": "%s 冷却中，剩余 %s 秒",
   "message.bioforge.skill.none": "该槽位没有可释放的主动技能",
-  "message.bioforge.skill.blink.blocked": "前方 16 格内没有安全落点"
+  "message.bioforge.skill.blink.blocked": "前方 16 格内没有安全落点",
+  "message.bioforge.skill.bone_grow": "骨粉催化：作物生长已推进"
 }

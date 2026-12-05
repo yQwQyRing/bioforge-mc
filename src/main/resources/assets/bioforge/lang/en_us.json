@@ -101,5 +101,6 @@
   "message.bioforge.skill.cast": "Skill activated: %s",
   "message.bioforge.skill.cooldown": "%s cooling down, %ss remaining",
   "message.bioforge.skill.none": "No active skill in this slot",
-  "message.bioforge.skill.blink.blocked": "No safe landing within 16 blocks ahead"
+  "message.bioforge.skill.blink.blocked": "No safe landing within 16 blocks ahead",
+  "message.bioforge.skill.bone_grow": "Bone catalysis: growth advanced"
 }

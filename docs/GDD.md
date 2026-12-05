@@ -265,10 +265,11 @@
 - `ABSORPTION_SHIELD`：持续获得 4 颗金心的伤害吸收（角质厚皮）。
 - `NIGHT_SPEED` / `WATER_SPEED` / `SAND_SPEED`：夜间、水中或沙上获得速度（狐狸、海豚、尸壳）。
 - `REPELLENT`：苦力怕/幻翼/蠹虫在 8 格内被推离（驱避信息素）。
-- `ANCIENT_SNIFF` / `WALL_CLIMB`：夜视与跳跃提升（古源嗅探、攀壁足）。
+- `ANCIENT_SNIFF`：夜视（古源嗅探）。
+- `WALL_CLIMB`（攀壁足）：真实贴墙攀爬，不再用药水近似。`GeneEffects.tickWallClimb` 每 tick 检测玩家水平四向是否有实心方块，贴墙时按住跳跃键按 `ClimbRules.CLIMB_UP_SPEED`（0.14 格/刻，慢于普通跳跃）向上爬；松手后在 `CLIMB_HANG_SPEED`（-0.02）缓降并清零 `fallDistance`，可挂墙不下滑且不受摔伤。`ClimbRules` 为纯函数并由 `GeneEffectSelfCheck` 覆盖（上爬/缓降/地面静止/落距清零）。
 - `INSOMNIA`：每未睡眠游戏日叠加攻击与速度，睡眠后清空（失眠亢奋）。
 - 攻击附加：中毒（毒腺注射）、凋零（凋零侵染）、迟缓（迟缓箭矢）、挖掘疲劳（致残打击）、燃烧（高温适应）、唾沫范围伤害（唾沫反击）。
-- `BONE_GROW`：空手 Shift 右键作物推进生长（骨粉催化）。
+- `BONE_GROW`（骨粉催化）：空手 Shift 右键任意可生长方块，`GeneEffects.onRightClickCrop` 调用原版 `BoneMealItem.growCrop` 推进一个生长阶段，自带骨粉粒子与音效并显示动作栏提示。覆盖全部 `Fertilizable` 方块（作物、树苗、竹子、甘蔗、甜菜等），不再仅限 `CropBlock.AGE+1`；技能本身不消耗玩家骨粉。
 - `GOLD_FORTUNE`：挖金矿额外掉落粗金（寻金者）。
 - `THORNS`：近战攻击者受到反弹伤害（河豚 80%）。
 - `SUNBURN`：白天见光且无头盔时持续受伤（日光灼伤）。

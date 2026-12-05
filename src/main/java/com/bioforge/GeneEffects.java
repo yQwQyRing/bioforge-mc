@@ -8,9 +8,13 @@ import java.util.Set;
 import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -21,11 +25,12 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.BoneMealItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -73,6 +78,7 @@ public final class GeneEffects {
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             if (refresh) apply(player);
             if (tick % 5 == 0) tickTriggers(player);
+            tickWallClimb(player);
             ActiveSkillEffects.tickLaser(player, tick);
         }
     }
@@ -120,8 +126,7 @@ public final class GeneEffects {
                 switch (spec.id()) {
                     case "ANCIENT_SNIFF" -> effects.add(addEffect(player,
                             "minecraft:night_vision", 120, 0));
-                    case "WALL_CLIMB" -> effects.add(addEffect(player,
-                            "minecraft:jump_boost", 120, 0));
+                    // WALL_CLIMB 不再是药水近似：由 tickWallClimb 做真实贴墙攀爬。
                     default -> { }
                 }
             } else if (spec.kind() == GeneEffectRules.Kind.ATTRIBUTE) {
@@ -171,6 +176,34 @@ public final class GeneEffects {
             }
         }
         return null;
+    }
+
+    /**
+     * 攀壁足：玩家水平贴着实心方块（任意垂直墙面）时，按住跳跃键即可像爬梯子一样
+     * 缓慢向上攀爬；松手后附着在墙上缓慢下滑并清零下落距离，不会摔伤。
+     *
+     * <p>本方法每 tick 运行，用 {@link ClimbRules} 的纯函数计算垂直速度，
+     * 不再使用跳跃提升药水近似。
+     */
+    private static void tickWallClimb(ServerPlayer player) {
+        if (specOf(player, "WALL_CLIMB") == null) return;
+        if (player.isSpectator() || player.isDeadOrDying()) return;
+        Level level = player.level();
+        BlockPos pos = player.blockPosition();
+        boolean againstWall = false;
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            BlockState state = level.getBlockState(pos.relative(dir));
+            if (state.isSolid()) {
+                againstWall = true;
+                break;
+            }
+        }
+        if (!againstWall) return;
+        Vec3 motion = player.getDeltaMovement();
+        boolean jumping = player.isJumping();
+        double target = ClimbRules.verticalSpeed(jumping, motion.y);
+        if (target != motion.y) player.setDeltaMovement(motion.x, target, motion.z);
+        if (ClimbRules.resetFallDistance(jumping, motion.y)) player.fallDistance = 0.0F;
     }
 
     private static void tickTriggers(ServerPlayer player) {
@@ -339,7 +372,13 @@ public final class GeneEffects {
                 target.addEffect(new MobEffectInstance(value, duration, amplifier, true, false)));
     }
 
-    /** 骨粉催化：空手 Shift 右键作物，推进一个生长阶段。 */
+    /**
+     * 骨粉催化：空手 Shift 右键任意可生长方块，调用原版骨粉生长机制推进一个阶段。
+     *
+     * <p>改用 {@link BoneMealItem#growCrop} 覆盖作物、树苗、竹子、甘蔗、甜菜等全部
+     * 实现了 {@code Fertilizable} 的方块，并自带骨粉粒子与音效；不再仅限 CropBlock.AGE+1，
+     * 同时给出动作栏提示，解决「技能没做出来」无反馈的问题。
+     */
     @SubscribeEvent
     public static void onRightClickCrop(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
@@ -347,12 +386,16 @@ public final class GeneEffects {
         if (!player.isShiftKeyDown() || !player.getItemInHand(event.getHand()).isEmpty()) return;
         if (specOf(player, "BONE_GROW") == null) return;
         BlockPos pos = event.getPos();
-        BlockState state = event.getLevel().getBlockState(pos);
-        if (state.getBlock() instanceof CropBlock crop) {
-            int age = state.getValue(CropBlock.AGE);
-            if (age < crop.getMaxAge()) {
-                event.getLevel().setBlock(pos, state.setValue(CropBlock.AGE, age + 1), 2);
-            }
+        Level level = event.getLevel();
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        // 用一份临时骨粉调用原版催熟：growCrop 会自行消耗该副本并播放粒子/音效，
+        // 玩家手中仍是空的（技能本身不消耗骨粉）。
+        ItemStack catalyst = new ItemStack(Items.BONE_MEAL);
+        boolean grown = BoneMealItem.growCrop(catalyst, serverLevel, pos);
+        if (grown) {
+            player.displayClientMessage(
+                    Component.translatable("message.bioforge.skill.bone_grow"), true);
+            event.setCanceled(true);
         }
     }
 

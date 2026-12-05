@@ -1,5 +1,6 @@
 import java.util.List;
 
+import com.bioforge.ClimbRules;
 import com.bioforge.ConstitutionRules;
 import com.bioforge.GeneEffectRules;
 import com.bioforge.GeneTraitRules;
@@ -60,6 +61,30 @@ public final class GeneEffectSelfCheck {
                 "末影瞬移技能码错误");
         require(GeneEffectRules.activeSkills().size() >= 14, "主动技能数量不足: "
                 + GeneEffectRules.activeSkills().size());
+
+        // 攀壁足必须是真实贴墙攀爬（TRIGGER/WALL_CLIMB），不得退化成跳跃提升药水。
+        GeneEffectRules.Spec wall = GeneEffectRules.spec("spider_wall");
+        require(wall.kind() == GeneEffectRules.Kind.TRIGGER && wall.id().equals("WALL_CLIMB"),
+                "攀壁足仍是药水近似");
+        require(!wall.id().startsWith("minecraft:"), "攀壁足不应使用原版药水 ID");
+        require(GeneEffectRules.description("spider_wall").contains("垂直墙面"),
+                "攀壁足描述未说明真实攀爬");
+        require(ClimbRules.verticalSpeed(true, 0D) == ClimbRules.CLIMB_UP_SPEED,
+                "按住跳跃未向上攀爬");
+        require(ClimbRules.verticalSpeed(false, -0.4D) == ClimbRules.CLIMB_HANG_SPEED,
+                "松手未缓降挂墙");
+        require(ClimbRules.verticalSpeed(false, 0D) == 0D, "地面静止不应改变垂直速度");
+        require(ClimbRules.resetFallDistance(true, 0D)
+                        && ClimbRules.resetFallDistance(false, -0.3D)
+                        && !ClimbRules.resetFallDistance(false, 0.2D),
+                "攀爬时下落距离清零规则错误");
+
+        // 骨粉催化必须保留可催熟触发码，由事件用原版骨粉机制实现。
+        GeneEffectRules.Spec bone = GeneEffectRules.spec("skeleton_bone");
+        require(bone.kind() == GeneEffectRules.Kind.TRIGGER && bone.id().equals("BONE_GROW"),
+                "骨粉催化触发码缺失");
+        require(GeneEffectRules.description("skeleton_bone").contains("Shift"),
+                "骨粉催化描述未说明 Shift 右键");
 
         // 关键：每个槽位一个独立按键（默认数字键 1~6），解决「按键太少 / 后面的技能轮不到」。
         require(SkillSlotRules.SLOT_COUNT == 6, "槽位按键数不是 6");

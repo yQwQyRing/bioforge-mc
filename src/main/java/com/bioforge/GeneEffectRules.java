@@ -116,7 +116,7 @@ public final class GeneEffectRules {
 
         // ---- 中立生物系 ----
         skill("enderman_endermorph", "末影瞬移", "按技能键短距瞬移 16 格；被投掷物攻击时 15% 概率自动躲避", "BLINK", 20);
-        passive("spider_wall", "攀壁足", "获得跳跃提升，模拟攀爬垂直墙面", "WALL_CLIMB", 1D);
+        passive("spider_wall", "攀壁足", "贴住任意垂直墙面，按住跳跃键像爬梯子一样缓慢向上攀爬，松手悬挂不下滑", "WALL_CLIMB", 1D);
         triggered("cave_spider_venom", "毒腺注射", "近战攻击附加 3 秒中毒效果", "POISON_ATTACK", 3D);
         skill("wolf_pack", "狼群号令", "召唤 3 只狼与你一同战斗 60 秒（冷却 3 分钟）", "SUMMON_WOLF", 180);
         skill("bee_resonance", "蜂群共鸣", "按技能键获得生命恢复；附近蜜蜂不再主动攻击你", "SUMMON_BEES", 30);
@@ -125,7 +125,7 @@ public final class GeneEffectRules {
 
         // ---- 敌对生物系 ----
         passive("zombie_photophobia", "日光灼伤", "阳光下每秒受到 1 点伤害（佩戴头盔可抵消）", "SUNBURN", 1D);
-        triggered("skeleton_bone", "骨粉催化", "空手 Shift 右键作物可催熟", "BONE_GROW", 1D);
+        triggered("skeleton_bone", "骨粉催化", "空手 Shift 右键作物、树苗等可生长方块，立即推进一个生长阶段（带骨粉粒子）", "BONE_GROW", 1D);
         skill("creeper_explosion", "孢子自爆", "按技能键在周围触发爆炸（不破坏方块，冷却 10 秒）", "EXPLOSION", 10);
 
         // ---- 变种体系 ----
