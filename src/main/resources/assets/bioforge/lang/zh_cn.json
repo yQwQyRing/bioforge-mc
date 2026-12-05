@@ -52,6 +52,11 @@
   "gui.bioforge.gene_editor.reagent.recombine": "缓冲液 + 限制酶",
   "gui.bioforge.gene_editor.reagent.culture": "试剂槽：细胞培养物",
   "gui.bioforge.gene_editor.reagent.none": "本模式无需试剂",
+  "gui.bioforge.gene_editor.slot.primary": "主槽：空质粒 / 重组质粒 / 工程菌株",
+  "gui.bioforge.gene_editor.slot.gene": "基因片段槽：放入质粒后解锁",
+  "gui.bioforge.gene_editor.slot.buffer": "缓冲液（重组）或细胞培养物（转化）",
+  "gui.bioforge.gene_editor.slot.enzyme": "限制酶（重组必需）",
+  "gui.bioforge.gene_editor.slot.output": "产物槽：取出成品",
   "block.bioforge.machine_frame": "工业钢架",
   "block.bioforge.machine_glass": "加压观察窗",
   "block.bioforge.machine_pipe": "铜制管路"

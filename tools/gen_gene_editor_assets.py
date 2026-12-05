@@ -61,25 +61,24 @@ with open(os.path.join(ROOT, 'models', 'item', 'buffer_solution.json'), 'w', enc
                'textures': {'layer0': 'bioforge:item/buffer_solution'}}, f, indent=2)
 
 
-# ---------- GUI 背景 176x166 ----------
+# ---------- GUI 背景 176x166：仿 Minecraft 原版功能方块 ----------
+# 经典原版配色：外框上/左高光、下/右阴影，面板 #c6c6c6，槽位内凹。
 W, H = 176, 166
-BORDER = (34, 38, 43, 255)
-PANEL = (238, 239, 235, 255)
-HEADER = (45, 110, 95, 255)
-SLOT_BG = (205, 208, 210, 255)
-SLOT_BORDER = (120, 126, 132, 255)
-GENE_BORDER = (80, 130, 190, 255)
-BUFFER_BORDER = (70, 165, 205, 255)
-ENZYME_BORDER = (150, 90, 190, 255)
-OUTPUT_BORDER = (170, 130, 55, 255)
-TRACK = (88, 94, 100, 255)
-TRACK_INNER = (218, 221, 218, 255)
-SEPARATOR = (160, 165, 168, 255)
+PANEL = (198, 198, 198, 255)
+FRAME_LIGHT = (255, 255, 255, 255)
+FRAME_DARK = (90, 90, 90, 255)
+SLOT_BG = (198, 198, 198, 255)
+SLOT_BORDER = (139, 139, 139, 255)
+SLOT_SHADE = (122, 122, 122, 255)
+SLOT_LIGHT = (255, 255, 255, 255)
+TRACK = (139, 139, 139, 255)
+TRACK_INNER = (198, 198, 198, 255)
+SEPARATOR = (139, 139, 139, 255)
 
 
 class GuiCanvas:
     def __init__(self):
-        self.px = [[BORDER for _ in range(W)] for _ in range(H)]
+        self.px = [[PANEL for _ in range(W)] for _ in range(H)]
 
     def rect(self, x0, y0, x1, y1, color):
         for y in range(max(0, y0), min(H, y1 + 1)):
@@ -90,31 +89,32 @@ class GuiCanvas:
         self.rect(x0, y, x1, y, color)
 
     def slot(self, x, y, border=SLOT_BORDER):
+        """与原版物品栏一致的内凹 18x18 槽位。"""
         self.rect(x - 1, y - 1, x + 18, y + 18, border)
         self.rect(x, y, x + 17, y + 17, SLOT_BG)
-        self.rect(x, y, x + 17, y, (235, 236, 234, 255))
-        self.rect(x, y + 17, x + 17, y + 17, (180, 184, 186, 255))
+        self.rect(x, y, x + 17, y, SLOT_SHADE)
+        self.rect(x, y, x, y + 17, SLOT_SHADE)
+        self.rect(x, y + 17, x + 17, y + 17, SLOT_LIGHT)
+        self.rect(x + 17, y, x + 17, y + 17, SLOT_LIGHT)
 
 
 gui = GuiCanvas()
-gui.rect(2, 2, 173, 163, PANEL)
-gui.rect(3, 3, 172, 19, HEADER)
-gui.hline(20, 3, 172, BORDER)
-gui.hline(21, 3, 172, (95, 165, 140, 255))
+gui.rect(0, 0, W - 1, 1, FRAME_LIGHT)
+gui.rect(0, 0, 1, H - 1, FRAME_LIGHT)
+gui.rect(0, H - 2, W - 1, H - 1, FRAME_DARK)
+gui.rect(W - 2, 0, W - 1, H - 1, FRAME_DARK)
 
 # 质粒 → 5 个基因槽（编码里按填入数量开放前 3~5 个）→ 缓冲液 + 限制酶 → 产物
 gui.slot(8, 32)
 for x in (44, 68, 92, 116, 140):
-    gui.slot(x, 32, GENE_BORDER)
-gui.slot(8, 54, BUFFER_BORDER)
-gui.slot(32, 54, ENZYME_BORDER)
-gui.slot(140, 54, OUTPUT_BORDER)
+    gui.slot(x, 32)
+gui.slot(8, 54)
+gui.slot(32, 54)
+gui.slot(140, 54)
 
-# 进度条轨道：运行时用绿色填充覆盖内部
+# 进度轨道：运行时用原版熔炉式橙黄填充覆盖内部
 gui.rect(56, 58, 132, 66, TRACK)
-gui.rect(57, 59, 131, 64, TRACK_INNER)
-for x in range(57, 132, 9):
-    gui.rect(x, 65, x, 66, TRACK)
+gui.rect(57, 59, 131, 65, TRACK_INNER)
 
 gui.hline(80, 4, 171, SEPARATOR)
 
@@ -124,7 +124,6 @@ for row in range(3):
 for col in range(9):
     gui.slot(8 + col * 18, 142)
 
-gui.rect(4, 164, 171, 164, BORDER)
 gui_png = write_png(os.path.join(ROOT, 'textures', 'gui', 'gene_editor.png'),
                     gui.px, W, H)
 
@@ -259,7 +258,8 @@ html = [
     '</ol>',
     '<h2>GUI 背景（176×166，放大 3 倍）</h2>',
     '<div class="card"><img class="pixel" src="data:image/png;base64,', gui_b64, '"></div>',
-    '<p>蓝色边框为基因槽，青色为缓冲液，紫色为限制酶，金色为产物；灰色槽位为尚未解锁的基因槽。</p>',
+    '<p>背景采用 Minecraft 原版功能方块配色：#c6c6c6 灰底、白色高光／深灰阴影边框、18×18 内凹槽位。',
+    '鼠标悬停在物品上会显示名称与性状提示，悬停空槽会显示该槽用途；深灰遮罩为尚未解锁的基因槽。</p>',
     '</body></html>']
 with open(PREVIEW, 'w', encoding='utf-8') as f:
     f.write(''.join(html))

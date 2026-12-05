@@ -5,8 +5,15 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 
-/** 单方块基因编辑器 GUI：质粒槽 → 3~5 基因槽 → 缓冲液 + 限制酶 → 重组质粒。 */
+/**
+ * 单方块质粒构建仪 GUI：质粒槽 → 3~5 基因槽 → 缓冲液 + 限制酶 → 重组质粒。
+ *
+ * <p>提示框不再依赖父类默认绘制路径：本屏幕自己找出鼠标下的槽位，
+ * 分别显示手持物品、槽内物品与空槽用途，确保悬停一定有反馈。
+ */
 public class GeneEditorScreen extends AbstractContainerScreen<GeneEditorMenu> {
     private static final ResourceLocation BACKGROUND =
             ResourceLocation.fromNamespaceAndPath(BioForgeMod.MODID, "textures/gui/gene_editor.png");
@@ -24,12 +31,13 @@ public class GeneEditorScreen extends AbstractContainerScreen<GeneEditorMenu> {
         graphics.blit(BACKGROUND, this.leftPos, this.topPos, 0F, 0F,
                 this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
 
-        int maxTicks = menu.getMaxTicks();
+        int maxTicks = Math.max(1, menu.getMaxTicks());
         int ratio = Math.min(maxTicks, Math.max(0, menu.getProgress()));
         int width = ratio * 76 / maxTicks;
         if (width > 0) {
-            graphics.fill(this.leftPos + 56, this.topPos + 58,
-                    this.leftPos + 56 + width, this.topPos + 66, 0xFF57A05A);
+            // 原版熔炉式的橙黄进度填充，画在凹槽轨道内。
+            graphics.fill(this.leftPos + 57, this.topPos + 59,
+                    this.leftPos + 57 + width, this.topPos + 65, 0xFFD48633);
         }
 
         // 未解锁的基因槽盖一层暗板：看得见「还有槽位」，但不能放东西。
@@ -37,9 +45,11 @@ public class GeneEditorScreen extends AbstractContainerScreen<GeneEditorMenu> {
         for (int i = visible; i < GENE_X.length; i++) {
             int x = GENE_X[i];
             graphics.fill(this.leftPos + x - 1, this.topPos + GENE_Y - 1,
-                    this.leftPos + x + 18, this.topPos + GENE_Y + 18, 0xD0262A2E);
+                    this.leftPos + x + 18, this.topPos + GENE_Y + 18, 0xB08B8B8B);
+            graphics.fill(this.leftPos + x, this.topPos + GENE_Y,
+                    this.leftPos + x + 17, this.topPos + GENE_Y + 17, 0x90606060);
             graphics.drawString(this.font, Component.literal("?"),
-                    this.leftPos + x + 6, this.topPos + GENE_Y + 5, 0x909090, false);
+                    this.leftPos + x + 6, this.topPos + GENE_Y + 5, 0xD0D0D0, false);
         }
     }
 
@@ -54,12 +64,12 @@ public class GeneEditorScreen extends AbstractContainerScreen<GeneEditorMenu> {
         if (visible == 0) {
             graphics.drawString(this.font,
                     Component.translatable("gui.bioforge.gene_editor.locked"),
-                    8, 74, 0x6B6B6B, false);
+                    8, 74, 0x606060, false);
             return;
         }
         graphics.drawString(this.font,
                 Component.translatable("gui.bioforge.gene_editor.genes", visible),
-                8, 74, 0x2E7D32, false);
+                8, 74, 0x404040, false);
         String reagentKey = menu.getMode() == GeneEditorBlockEntity.MODE_TRANSFORM
                 ? "gui.bioforge.gene_editor.reagent.culture"
                 : menu.getMode() == GeneEditorBlockEntity.MODE_SELECT
@@ -67,5 +77,74 @@ public class GeneEditorScreen extends AbstractContainerScreen<GeneEditorMenu> {
                         : "gui.bioforge.gene_editor.reagent.recombine";
         graphics.drawString(this.font, Component.translatable(reagentKey),
                 92, 74, 0x404040, false);
+    }
+
+    /** 兜底：父类默认提示由本类统一接管，避免同一帧画出两层提示框。 */
+    @Override
+    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        // 提示统一在 render() 末尾的 renderMachineTooltip() 中绘制。
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        renderMachineTooltip(graphics, mouseX, mouseY);
+    }
+
+    private void renderMachineTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        ItemStack carried = this.menu.getCarried();
+        if (!carried.isEmpty()) {
+            showStackTooltip(graphics, carried, mouseX, mouseY);
+            return;
+        }
+
+        Slot slot = slotAt(mouseX, mouseY);
+        if (slot == null) return;
+
+        ItemStack stack = slot.getItem();
+        if (!stack.isEmpty()) {
+            showStackTooltip(graphics, stack, mouseX, mouseY);
+            return;
+        }
+
+        if (slot.index < GeneEditorBlockEntity.SLOT_COUNT) {
+            graphics.renderTooltip(this.font, slotHint(slot.index), mouseX, mouseY);
+        }
+    }
+
+    /** 传入 stack 变量的重载会保留物品上下文，自定义 tooltip 行也会一并显示。 */
+    private void showStackTooltip(GuiGraphics graphics, ItemStack stack, int mouseX, int mouseY) {
+        graphics.renderTooltip(this.font, getTooltipFromContainerItem(stack),
+                stack.getTooltipImage(), stack, mouseX, mouseY);
+    }
+
+    private Slot slotAt(int mouseX, int mouseY) {
+        int localX = mouseX - this.leftPos;
+        int localY = mouseY - this.topPos;
+        for (Slot slot : this.menu.slots) {
+            if (slot.isMouseOver(localX, localY)) return slot;
+        }
+        return null;
+    }
+
+    private static Component slotHint(int index) {
+        switch (index) {
+            case GeneEditorBlockEntity.SLOT_PRIMARY:
+                return Component.translatable("gui.bioforge.gene_editor.slot.primary");
+            case GeneEditorBlockEntity.SLOT_GENE1:
+            case GeneEditorBlockEntity.SLOT_GENE2:
+            case GeneEditorBlockEntity.SLOT_GENE3:
+            case GeneEditorBlockEntity.SLOT_GENE4:
+            case GeneEditorBlockEntity.SLOT_GENE5:
+                return Component.translatable("gui.bioforge.gene_editor.slot.gene");
+            case GeneEditorBlockEntity.SLOT_BUFFER:
+                return Component.translatable("gui.bioforge.gene_editor.slot.buffer");
+            case GeneEditorBlockEntity.SLOT_ENZYME:
+                return Component.translatable("gui.bioforge.gene_editor.slot.enzyme");
+            case GeneEditorBlockEntity.SLOT_OUTPUT:
+                return Component.translatable("gui.bioforge.gene_editor.slot.output");
+            default:
+                return Component.empty();
+        }
     }
 }

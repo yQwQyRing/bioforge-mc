@@ -1,5 +1,9 @@
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.zip.InflaterInputStream;
 
 import com.bioforge.GeneEditorLayout;
 
@@ -36,7 +40,41 @@ public final class GeneEditorSelfCheck {
                     | ((png[22] & 0xFF) << 8) | (png[23] & 0xFF);
             require(width == 176 && height == 166,
                     "GUI 背景尺寸错误: " + width + "x" + height + "，期望 176x166");
-            System.out.println("GUI BACKGROUND OK: " + width + "x" + height);
+            int colorType = png[25] & 0xFF;
+            require(colorType == 6, "GUI 背景必须是 RGBA PNG，colorType=" + colorType);
+            int[] panel = pixelAt(png, width, 10, 10);
+            require(panel[0] == 198 && panel[1] == 198 && panel[2] == 198 && panel[3] == 255,
+                    "GUI 背景配色不是原版灰阶 #c6c6c6: "
+                            + panel[0] + "," + panel[1] + "," + panel[2] + "," + panel[3]);
+            System.out.println("GUI BACKGROUND OK: " + width + "x" + height
+                    + " vanilla-style #c6c6c6");
         }
+    }
+
+    /** 解压 IDAT 并读取面板内部像素，确认生成器没有回退到旧的彩色现代风背景。 */
+    private static int[] pixelAt(byte[] png, int width, int x, int y) throws Exception {
+        ByteArrayOutputStream idat = new ByteArrayOutputStream();
+        int offset = 8;
+        while (offset + 12 <= png.length) {
+            int length = ((png[offset] & 0xFF) << 24) | ((png[offset + 1] & 0xFF) << 16)
+                    | ((png[offset + 2] & 0xFF) << 8) | (png[offset + 3] & 0xFF);
+            String tag = new String(png, offset + 4, 4, StandardCharsets.US_ASCII);
+            if (tag.equals("IDAT")) {
+                idat.write(png, offset + 8, length);
+            }
+            offset += 12 + length;
+            if (tag.equals("IEND")) break;
+        }
+        byte[] raw;
+        try (InflaterInputStream in = new InflaterInputStream(
+                new ByteArrayInputStream(idat.toByteArray()))) {
+            raw = in.readAllBytes();
+        }
+        int stride = 1 + width * 4;
+        int index = y * stride + 1 + x * 4;
+        require(raw.length > index + 3, "GUI 背景像素数据过短");
+        require(raw[y * stride] == 0, "GUI 背景第 " + y + " 行 filter 应为 0");
+        return new int[]{raw[index] & 0xFF, raw[index + 1] & 0xFF,
+                raw[index + 2] & 0xFF, raw[index + 3] & 0xFF};
     }
 }

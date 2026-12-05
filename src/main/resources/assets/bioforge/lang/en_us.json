@@ -52,6 +52,11 @@
   "gui.bioforge.gene_editor.reagent.recombine": "Buffer + restriction enzyme",
   "gui.bioforge.gene_editor.reagent.culture": "Reagent slot: cell culture",
   "gui.bioforge.gene_editor.reagent.none": "No reagent needed",
+  "gui.bioforge.gene_editor.slot.primary": "Main: empty plasmid / recombinant plasmid / engineered strain",
+  "gui.bioforge.gene_editor.slot.gene": "Gene fragment slot (unlocked after inserting a plasmid)",
+  "gui.bioforge.gene_editor.slot.buffer": "Buffer (recombine) or cell culture (transform)",
+  "gui.bioforge.gene_editor.slot.enzyme": "Restriction enzyme (required to recombine)",
+  "gui.bioforge.gene_editor.slot.output": "Output: take the finished product",
   "block.bioforge.machine_frame": "Industrial Steel Frame",
   "block.bioforge.machine_glass": "Reinforced Observation Glass",
   "block.bioforge.machine_pipe": "Copper Pipe"
