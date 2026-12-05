@@ -5,7 +5,7 @@
 以现实生物工程为灵感的 Minecraft Mod，当前完成**灰模验证 + 设计提纲阶段0/1 + 阶段2 单方块基因工程**。
 
 GitHub 仓库：https://github.com/yQwQyRing/bioforge-mc
-CI 历史验证：阶段0/1 run `47319070286`，v2 资产 run `47342268104`，GUI 接入 run `47349984914`，贴图修复 run `47357135420`，模型与 UI 修复 run `47361729833`，多方块整体机柜 run `47468965264`，单方块 GUI 原版风格 run `47473986788`。构建产物：`build/artifact/bioforge-0.1.0.jar`；同一 jar 也由 CI 推送到仓库的 `artifacts/bioforge-0.1.0.jar`。
+CI 历史验证：阶段0/1 run `47319070286`，v2 资产 run `47342268104`，GUI 接入 run `47349984914`，贴图修复 run `47357135420`，模型与 UI 修复 run `47361729833`，多方块整体机柜 run `47468965264`，单方块 GUI 原版风格 run `47473986788`。标签化基因片段、组织样本掉落与基因提取器为本轮新增，构建产物由 CI 推送到 `artifacts/bioforge-0.1.0.jar` 并同步到 `build/artifact/bioforge-0.1.0.jar`。
 
 - Minecraft 1.21.1 / NeoForge 21.1.x / Java 21
 - 单人向，轻度科学抽象（基因 = 性状词条，不做真实序列计算）
