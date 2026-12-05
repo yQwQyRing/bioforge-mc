@@ -88,4 +88,6 @@ CI 工作流会把构建日志写入 `build-output.log`、把 jar 复制到 `art
 - 资产预览：`docs/assets-stage2-preview.html`、`docs/assets-stage2-gui-preview.html`（GUI 背景）。
 - 原灰模合成/烧炼配方保留兼容，但只有编辑器产出的菌株带组合性状。
 
-**验证状态**：多方块改造 CI run `47457800704` 编译通过（BUILD SUCCESSFUL in 23s），产物提交 `44e0280`，jar 已取回：`build/artifact/bioforge-0.1.0.jar`（104,805 字节，30 个 class、29 张合法贴图、103 个 JSON）。此前基因工程初版 run `47371164453`。
+**验证状态**：崩溃修复 CI run `47460710505` 编译通过（BUILD SUCCESSFUL in 28s），产物提交 `b8a2f62`，jar 已取回：`build/artifact/bioforge-0.1.0.jar`（105,350 字节，31 个 class、29 张合法贴图、103 个 JSON）。此前多方块改造 run `47457800704`、基因工程初版 run `47371164453`。
+
+**崩溃修复**：首版多方块阶段3预留图纸用 `new String[5*5*5]` 只填了 25 行，导致 `MultiblockPatterns` 静态初始化抛 `IllegalArgumentException`，拿工程师锤右键即崩溃。现把图纸数据抽到不依赖 MC 的 `MultiblockBlueprints`，用动态列表生成；CI 在编译前先跑 `tools/BlueprintSelfCheck.java` 校验两份图纸的行列数与控制器位置。
