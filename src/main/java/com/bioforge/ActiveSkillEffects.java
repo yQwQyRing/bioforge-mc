@@ -113,7 +113,7 @@ public final class ActiveSkillEffects {
                 player.addEffect(new MobEffectInstance(value, duration, amplifier, true, false)));
     }
 
-    private static java.util.Optional<net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>> effectHolder(
+    private static java.util.Optional<? extends net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>> effectHolder(
             ServerPlayer player, String id) {
         ResourceLocation key = ResourceLocation.tryParse(id);
         if (key == null) return java.util.Optional.empty();
@@ -147,7 +147,7 @@ public final class ActiveSkillEffects {
         Vec3 dir = player.getLookAngle().normalize();
         for (int distance = 4; distance <= 16; distance++) {
             BlockPos pos = player.blockPosition().offset(
-                    Math.round(dir.x * distance), 0, Math.round(dir.z * distance));
+                    (int) Math.round(dir.x * distance), 0, (int) Math.round(dir.z * distance));
             if (safeLanding(level, pos)) {
                 double x = pos.getX() + 0.5D;
                 double y = pos.getY() + 0.1D;
