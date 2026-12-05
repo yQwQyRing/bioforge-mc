@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
@@ -30,16 +31,20 @@ import net.minecraft.world.phys.BlockHitResult;
  */
 public class GeneEditorBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    /** 工程师锤激活后切换为 3×3×3 整体大模型（IE 焦炉式视觉）。 */
+    public static final BooleanProperty ASSEMBLED = BooleanProperty.create("assembled");
 
     public GeneEditorBlock() {
         super(Block.Properties.of().mapColor(MapColor.STONE).strength(3.0f)
                 .requiresCorrectToolForDrops().noOcclusion());
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any()
+                .setValue(FACING, Direction.NORTH)
+                .setValue(ASSEMBLED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, ASSEMBLED);
     }
 
     @Override

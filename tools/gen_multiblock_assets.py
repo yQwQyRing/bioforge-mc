@@ -186,12 +186,89 @@ for name, elems in PART_BLOCKS.items():
 
 # 主控制器模型（朝北），blockstates 用 y 旋转生成四朝向
 build_model('gene_editor', GENE_EDITOR_PARTS, 'mat_dark')
+
+
+# ---------- 组装后的整体大模型（IE 焦炉式） ----------
+# 控制器在图纸局部 (1,1,0)，3x3x3 结构相对控制器方块原点占：
+#   x: -16..32, y: -16..32, z: -32..16（像素，1 格 = 16）
+# 外壳整体外扩 0.4 像素包住内部零散部件，避免共面 Z-fighting。
+# 方块模型 elements 允许超出 [0,16]，渲染时按 blockstate 的 facing 旋转。
+def build_formed_model():
+    mats = set()
+    elements = []
+
+    def solid(frm, to, mat, faces=None):
+        mats.add(mat)
+        fs = faces or ('north', 'south', 'east', 'west', 'up', 'down')
+        elements.append({
+            'from': frm, 'to': to,
+            'faces': {f: {'texture': '#' + mat, 'uv': [0, 0, 16, 16]} for f in fs}
+        })
+
+    # 机柜外壳：结构占 x[-16,32] y[-16,32] z[-32,16]；外壳外扩 0.4 包住内部部件
+    # 左右侧板、背板(+Z)、底板、顶板（前脸 -Z 留空做面板）
+    solid([-16.4, -16.4, -32.4], [-14.4, 32.4, 16.4], 'mat_steel')
+    solid([30.4, -16.4, -32.4], [32.4, 32.4, 16.4], 'mat_steel')
+    solid([-14.4, -16.4, 14.4], [30.4, 32.4, 16.4], 'mat_dark')
+    solid([-14.4, -16.4, -32.4], [30.4, -14.4, 14.4], 'mat_dark')
+    solid([-14.4, 30.4, -32.4], [30.4, 32.4, 14.4], 'mat_steel')
+
+    # 前面板（朝 -Z，即 facing 面）整体钢板 + 分格细节
+    solid([-14.4, -14.4, -32.4], [30.4, 30.4, -30.6], 'mat_dark',
+          faces=('north',))
+    # 上沿控制条形屏
+    solid([-12, 22, -32.6], [28, 28, -32.5], 'mat_green', faces=('north',))
+    solid([-12, 24, -32.7], [4, 26, -32.6], 'mat_blue', faces=('north',))
+    # 中央观察窗
+    solid([-12, 0, -32.6], [12, 20, -32.5], 'mat_lens', faces=('north',))
+    solid([-11, 1, -32.7], [11, 19, -32.6], 'mat_glass', faces=('north',))
+    # 右侧仪表盘：指示灯 + 旋钮
+    solid([14, 20, -32.6], [28, 28, -32.5], 'mat_white', faces=('north',))
+    for y in (22, 25):
+        solid([16, y, -32.8], [19, y + 2, -32.7], 'mat_red', faces=('north',))
+        solid([21, y, -32.8], [24, y + 2, -32.7], 'mat_blue', faces=('north',))
+    solid([26, 22, -32.8], [28, 25, -32.7], 'mat_brass', faces=('north',))
+    # 下部通风格栅
+    for x in range(-10, 28, 6):
+        solid([x, 0, -32.7], [x + 3, 6, -32.6], 'mat_frame', faces=('north',))
+
+    # 框架立柱（四角，包住边角缝）
+    for x in (-16.4, 30.4):
+        for z in (-32.4, 14.4):
+            solid([x, -16.4, z], [x + 2, 32.4, z + 2], 'mat_frame')
+
+    # 顶部排风铜管 + 法兰
+    solid([8, 32.4, -20], [14, 40, -14], 'mat_pipe')
+    solid([6, 38, -22], [16, 40, -12], 'mat_brass')
+
+    # 侧面加强筋
+    for y in (-8, 12):
+        solid([32.4, y, -30.4], [32.6, y + 2, 14.4], 'mat_frame',
+              faces=('east',))
+
+    obj = {
+        'parent': 'minecraft:block/block',
+        'textures': {m: 'bioforge:block/' + m for m in sorted(mats)},
+        'elements': elements,
+    }
+    obj['textures']['particle'] = 'bioforge:block/mat_steel'
+    path = os.path.join(ROOT, 'models', 'block', 'gene_editor_formed.json')
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False, indent=2)
+    return path, len(elements)
+
+
+formed_path, formed_count = build_formed_model()
 facings = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 variants = {}
 for facing, yaw in facings.items():
-    variants['facing=' + facing] = {'model': 'bioforge:block/gene_editor', 'y': yaw}
+    variants['facing=' + facing + ',assembled=false'] = {
+        'model': 'bioforge:block/gene_editor', 'y': yaw}
+    variants['facing=' + facing + ',assembled=true'] = {
+        'model': 'bioforge:block/gene_editor_formed', 'y': yaw}
 with open(os.path.join(ROOT, 'blockstates', 'gene_editor.json'), 'w', encoding='utf-8') as f:
     json.dump({'variants': variants}, f, indent=2)
+print('formed model:', formed_path, 'elements:', formed_count)
 
 # 工程师锤物品模型
 with open(os.path.join(ROOT, 'models', 'item', 'engineers_hammer.json'), 'w', encoding='utf-8') as f:
@@ -252,7 +329,8 @@ html = [
     '</style></head><body>',
     '<h1>BioForge 多方块结构图（沉浸工程风格）</h1>',
     '<p>按图逐层摆放结构部件方块，搭好后在<strong>主控制器</strong>（图中 M）前用<strong>工程师锤</strong>右键激活。',
-    '再次右键可拆散。拆掉任意部件后机器自动停机。图纸方向：从上往下读，每层是一张俯视图（行=z，列=x），',
+    '激活后零散部件会被一台完整的 3×3×3 机柜外壳包住（沉浸工程焦炉式视觉），再次右键拆散后恢复零散部件；',
+    '拆掉任意部件后机器自动停机并收起外壳。图纸方向：从上往下读，每层是一张俯视图（行=z，列=x），',
     '主控制器朝向决定图纸相对世界的旋转。</p>',
     f'<div class="card">{legend}</div>',
     '<h2>阶段2 · 基因编辑器（3×3×3 生物安全柜）</h2>',

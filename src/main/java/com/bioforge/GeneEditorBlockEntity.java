@@ -78,7 +78,15 @@ public class GeneEditorBlockEntity extends BlockEntity implements Container, Men
         this.assembled = value;
         setChanged();
         if (level != null && !level.isClientSide()) {
-            level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
+            BlockState state = level.getBlockState(getBlockPos());
+            // 方块状态驱动客户端模型切换：false=单格控制器，true=3×3×3 整体外壳
+            if (state.getBlock() instanceof GeneEditorBlock
+                    && state.getValue(GeneEditorBlock.ASSEMBLED) != value) {
+                level.setBlock(getBlockPos(),
+                        state.setValue(GeneEditorBlock.ASSEMBLED, value), 3);
+            } else {
+                level.sendBlockUpdated(getBlockPos(), state, state, 3);
+            }
         }
     }
 
@@ -150,6 +158,11 @@ public class GeneEditorBlockEntity extends BlockEntity implements Container, Men
 
     public static void tick(net.minecraft.world.level.Level level, BlockPos pos, BlockState state,
                             GeneEditorBlockEntity be) {
+        // 结构被拆散时同步收起整体模型，避免留下孤立外壳
+        if (be.assembled && MultiblockPatterns.GENE_EDITOR.countInvalid(level, pos, be.facing()) != 0) {
+            be.setAssembled(false);
+            return;
+        }
         if (!be.canProcess()) return;
         be.progress++;
         if (be.progress >= be.processingTicks()) {

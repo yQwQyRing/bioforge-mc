@@ -43,8 +43,10 @@ jobs:
           mkdir -p /tmp/bf-blueprint-check
           javac -d /tmp/bf-blueprint-check \
             src/main/java/com/bioforge/MultiblockBlueprints.java \
-            tools/BlueprintSelfCheck.java
+            tools/BlueprintSelfCheck.java \
+            tools/FormedModelSelfCheck.java
           java -cp /tmp/bf-blueprint-check BlueprintSelfCheck
+          java -cp /tmp/bf-blueprint-check FormedModelSelfCheck src/main/resources/assets/bioforge
 
       - name: Build
         run: ./gradlew build --no-daemon --stacktrace 2>&1 | tee build-output.log
