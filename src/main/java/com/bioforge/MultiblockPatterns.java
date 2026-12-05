@@ -47,7 +47,7 @@ public final class MultiblockPatterns {
      * 主控制器位于前面板中心 (2,2,0)。
      */
     public static final MultiblockPattern BIOREACTOR = new MultiblockPattern(bioreactorRows(),
-            5, 5, 5, new BlockPos(2, 2, 0), parts(() -> BioForgeMod.BIORACTOR.get()));
+            5, 5, 5, new BlockPos(2, 2, 0), parts(() -> BioForgeMod.BIOREACTOR.get()));
 
     /** 生成 5×5×5 发酵罐图纸：玻璃罐壁 + 钢架立柱 + 铜管 + 罐内反应腔。 */
     private static String[] bioreactorRows() {

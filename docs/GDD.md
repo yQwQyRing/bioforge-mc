@@ -142,7 +142,7 @@
 - 校验逻辑：`MultiblockPattern.countInvalid()` 按朝向把图纸局部坐标旋转到世界坐标逐格比对，
   返回不匹配格数；拆掉任一部件后 `isStructureComplete()` 为假，机器自动停机。
 - GUI 显示「结构：已组装」或「结构：未组装（图纸不符 N 格）」。
-- **阶段3 复用**：`MultiblockPatterns.BIORACTR`（5×5×5 工业发酵罐）使用同一套 F/G/C/P 部件
+- **阶段3 复用**：`MultiblockPatterns.BIOREACTOR`（5×5×5 工业发酵罐）使用同一套 F/G/C/P 部件
   与校验框架，阶段3 接入生物反应器控制器方块时直接启用。结构图手册见 `docs/multiblock-blueprints.html`。
 
 ### 9.2 物品链与数据组件

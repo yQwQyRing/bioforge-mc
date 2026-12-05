@@ -264,7 +264,7 @@ html.append('</div></div>')
 html.append(
     '<h2>阶段3 · 工业发酵罐（5×5×5，框架预留）</h2>'
     '<p>阶段3 生物反应器将复用同一套结构部件与校验框架，仅替换为 5×5×5 图纸。此处展示图纸草案。</p>'
-    '<div class="card">5×5×5 图纸在 <code>MultiblockPatterns.BIORACTOR</code> 中程序化生成，'
+    '<div class="card">5×5×5 图纸在 <code>MultiblockPatterns.BIOREACTOR</code> 中程序化生成，'
     '阶段3 接入控制器方块时直接启用。</div>'
     '</body></html>')
 with open(MANUAL, 'w', encoding='utf-8') as f:
