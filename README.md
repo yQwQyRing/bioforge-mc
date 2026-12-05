@@ -5,7 +5,7 @@
 以现实生物工程为灵感的 Minecraft Mod，当前完成**灰模验证 + 设计提纲阶段0/1 + 阶段2 单方块基因工程 + 玩家面板与体质系统**。
 
 GitHub 仓库：https://github.com/yQwQyRing/bioforge-mc
-CI 历史验证：阶段0/1 run `47319070286`，v2 资产 run `47342268104`，GUI 接入 run `47349984914`，贴图修复 run `47357135420`，模型与 UI 修复 run `47361729833`，多方块整体机柜 run `47468965264`，单方块 GUI 原版风格 run `47473986788`。标签化基因片段、组织样本掉落与基因提取器 run `47482637740` 编译通过（BUILD SUCCESSFUL in 27s，commit `841dc39`）。玩家面板与体质系统 run `47488847403` 编译通过（BUILD SUCCESSFUL in 26s，commit `cb3c29b`，CI 回传提交 `82b1444`）。构建产物由 CI 推送到 `artifacts/bioforge-0.1.0.jar`（152,942 字节、53 class、46 PNG、79 JSON）并同步到 `build/artifact/bioforge-0.1.0.jar`。
+CI 历史验证：阶段0/1 run `47319070286`，v2 资产 run `47342268104`，GUI 接入 run `47349984914`，贴图修复 run `47357135420`，模型与 UI 修复 run `47361729833`，多方块整体机柜 run `47468965264`，单方块 GUI 原版风格 run `47473986788`。标签化基因片段、组织样本掉落与基因提取器 run `47482637740` 编译通过（BUILD SUCCESSFUL in 27s，commit `841dc39`）。玩家面板与体质系统 run `47488847403` 编译通过（BUILD SUCCESSFUL in 26s，commit `cb3c29b`，CI 回传提交 `82b1444`）；大面板与体质进度条 run `47489897195` 编译通过（BUILD SUCCESSFUL in 21s，commit `7352585`，CI 回传提交 `0a7e9c6`）。构建产物由 CI 推送到 `artifacts/bioforge-0.1.0.jar`（154,541 字节、54 class、46 PNG、79 JSON）并同步到 `build/artifact/bioforge-0.1.0.jar`。
 
 - Minecraft 1.21.1 / NeoForge 21.1.x / Java 21
 - 单人向，轻度科学抽象（基因 = 性状词条，不做真实序列计算）
@@ -98,4 +98,4 @@ CI 历史验证：阶段0/1 run `47319070286`，v2 资产 run `47342268104`，GU
 - **面板布局**：198×232 原版灰阶 GUI（旧版 176×166 字体行距仅 11 像素会重叠），体质行距扩大到 18 像素；四维体质改为以 0 为中心的双向进度条，正值向右绿色、负值向左红色，每点 2 像素。
 - 资产预览：`docs/player-bio.html`。
 
-**验证状态**：本地纯 Java 自检覆盖图纸、编辑器槽位、性状标签、配方闭环与体质规则（`CONSTITUTION SLOTS OK: 2 -> 3 -> 4 -> 5 -> 6 -> 6`、`CONSTITUTION EFFECTS OK`、`GENE TRAIT BONUSES OK: 9 traits mapped`、`PLAYER BIO GUI OK: 176x166`、`RECIPE CLOSURE OK: 15 removed, 5 kept`）。run `47488847403` 的 CI 自检与 Gradle 编译全部通过，新 jar 已核验包含面板、按键、网络载荷、附件、体质规则与解锁剂的资源。
+**验证状态**：本地纯 Java 自检覆盖图纸、编辑器槽位、性状标签、配方闭环、体质规则与面板布局（`CONSTITUTION SLOTS OK: 2 -> 3 -> 4 -> 5 -> 6 -> 6`、`CONSTITUTION EFFECTS OK`、`GENE TRAIT BONUSES OK: 9 traits mapped`、`PLAYER BIO LAYOUT OK: 198x232, 4 bars, 18px rows`、`PLAYER BIO GUI OK: 198x232`、`RECIPE CLOSURE OK: 15 removed, 5 kept`）。run `47489897195` 的 CI 自检与 Gradle 编译全部通过，新 jar 已核验包含 `PlayerBioLayout`、面板、按键、网络载荷、附件、体质规则与解锁剂资源，内嵌 `player_bio.png` 为 198×232 RGBA。
