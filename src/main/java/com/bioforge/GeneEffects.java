@@ -23,7 +23,7 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import net.neoforged.neoforge.event.server.ServerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * 已插入基因槽的基因永久表达：持续药水、属性与触发式能力。
@@ -138,7 +138,7 @@ public final class GeneEffects {
             if (spec == null || spec.kind() != GeneEffectRules.Kind.TRIGGER) continue;
             switch (spec.id()) {
                 case "HUNGER_SLOW" -> player.getFoodData().setExhaustion(
-                        player.getFoodData().getExhaustion() * (float) spec.value());
+                        player.getFoodData().getExhaustionLevel() * (float) spec.value());
                 case "GRASS_REGEN" -> {
                     if (player.level().getBlockState(player.blockPosition().below())
                             .is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) {
@@ -222,7 +222,7 @@ public final class GeneEffects {
             if (spec == null || spec.kind() != GeneEffectRules.Kind.TRIGGER
                     || !"THORNS".equals(spec.id())) continue;
             DamageSource source = attacker.damageSources().thorns(player);
-            living.hurt(source, (float) (event.getAmount() * spec.value()));
+            living.hurt(source, (float) (event.getNewDamage() * spec.value()));
         }
     }
 }
