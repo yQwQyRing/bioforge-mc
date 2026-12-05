@@ -133,8 +133,9 @@ public class GeneEditorMenu extends AbstractContainerMenu {
                 return editor.canPlaceInSlot(slotIndex, stack);
             }
 
+            // 1.21.1 的 Slot 用 mayPickup(Player) 控制是否允许取出。
             @Override
-            public boolean mayTake(ItemStack stack) {
+            public boolean mayPickup(Player player) {
                 return editor == null || editor.canTakeFromSlot(slotIndex);
             }
 
