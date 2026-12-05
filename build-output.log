@@ -3,48 +3,43 @@ Daemon will be stopped at the end of the build
 Calculating task graph as no cached configuration is available for tasks: build
 > Task :processTestResources NO-SOURCE
 > Task :cacheVersionManifest1.21.1 FROM-CACHE
-> Task :neoFormListLibraries UP-TO-DATE
 > Task :cacheVersionExecutableClient1.21.1 FROM-CACHE
+> Task :neoFormListLibraries UP-TO-DATE
 > Task :cacheVersionMappingsClient1.21.1 FROM-CACHE
 > Task :processResources
+> Task :neoFormStripClientFinals FROM-CACHE
 > Task :neoFormMergeMappings FROM-CACHE
 > Task :neoFormJoined1.21.1-20240808.144430ExtractNatives FROM-CACHE
-> Task :neoFormStripClientFinals FROM-CACHE
-> Task :cacheVersionExecutableServer1.21.1 FROM-CACHE
 > Task :neoFormStripClient FROM-CACHE
+> Task :cacheVersionExecutableServer1.21.1 FROM-CACHE
 > Task :cacheVersionExtractedServer1.21.1 FROM-CACHE
 > Task :create1.21.1ClientExtraJar FROM-CACHE
 > Task :selectRawArtifactNg_dummy_ng.net.minecraft_client_1.21.1_client-extra
 > Task :neoFormStripServer FROM-CACHE
 > Task :neoFormMerge FROM-CACHE
-> Task :neoFormListTransformLibraries UP-TO-DATE
 > Task :neoFormRename FROM-CACHE
+> Task :neoFormListTransformLibraries UP-TO-DATE
 > Task :neoFormDecompile FROM-CACHE
 > Task :neoFormInject FROM-CACHE
 > Task :neoFormPatch FROM-CACHE
 > Task :neoFormPatchUserDev FROM-CACHE
-> Task :neoFormTransformSource FROM-CACHE
 > Task :neoFormJoined1.21.1-20240808.144430DownloadAssets UP-TO-DATE
+> Task :neoFormTransformSource FROM-CACHE
 > Task :neoFormRecompile FROM-CACHE
 > Task :supplyRawJarForneoFormJoined1.21.1-20240808.144430
 > Task :selectRawArtifactNg_dummy_ng.net.neoforged_neoforge_21.1.235
 > Task :writeMinecraftClasspathJunit FROM-CACHE
 
 > Task :compileJava
-/home/runner/work/bioforge-mc/bioforge-mc/src/main/java/com/bioforge/GeneEditorScreen.java:125: error: cannot find symbol
-            if (slot.isMouseOver(localX, localY)) return slot;
-                    ^
-  symbol:   method isMouseOver(int,int)
-  location: variable slot of type Slot
 /home/runner/work/bioforge-mc/bioforge-mc/src/main/java/com/bioforge/GeneEditorMenu.java:136: error: method does not override or implement a method from a supertype
             @Override
             ^
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-2 errors
+1 error
 
 > Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1796441391219.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1796441559606.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/bioforge-mc/bioforge-mc/build/reports/problems/problems-report.html
 
@@ -58,12 +53,7 @@ Execution failed for task ':compileJava'.
               @Override
               ^
   Note: Some input files use unchecked or unsafe operations.
-  /home/runner/work/bioforge-mc/bioforge-mc/src/main/java/com/bioforge/GeneEditorScreen.java:125: error: cannot find symbol
-              if (slot.isMouseOver(localX, localY)) return slot;
-                      ^
-    symbol:   method isMouseOver(int,int)
-    location: variable slot of type Slot
-  2 errors
+  1 error
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
@@ -102,37 +92,6 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
-	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:111)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.executeWithServices(DefaultTaskExecutionGraph.java:146)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.execute(DefaultTaskExecutionGraph.java:131)
-	at org.gradle.execution.SelectedTaskExecutionAction.execute(SelectedTaskExecutionAction.java:35)
-	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:54)
-	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:43)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
-	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor.execute(BuildOperationFiringBuildWorkerExecutor.java:40)
-	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$10(DefaultBuildLifecycleController.java:313)
-	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:266)
-	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$8(StateTransitionController.java:177)
-	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:45)
-	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:177)
-	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:304)
-	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:220)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$withLocksAcquired$0(DefaultWorkerLeaseService.java:269)
-	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:42)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:267)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:259)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
-	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:181)
-	at org.gradle.composite.internal.DefaultBuildController.access$000(DefaultBuildController.java:50)
-	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:198)
-	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
-	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:198)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
@@ -141,12 +100,7 @@ Note: Recompile with -Xlint:unchecked for details.
             @Override
             ^
 Note: Some input files use unchecked or unsafe operations.
-/home/runner/work/bioforge-mc/bioforge-mc/src/main/java/com/bioforge/GeneEditorScreen.java:125: error: cannot find symbol
-            if (slot.isMouseOver(localX, localY)) return slot;
-                    ^
-  symbol:   method isMouseOver(int,int)
-  location: variable slot of type Slot
-2 errors
+1 error
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
@@ -272,7 +226,7 @@ Note: Some input files use unchecked or unsafe operations.
 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:31)
 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:64)
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
-	... 61 more
+	... 30 more
 
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
@@ -281,7 +235,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 29s
+BUILD FAILED in 30s
 28 actionable tasks: 5 executed, 20 from cache, 3 up-to-date
 Configuration cache entry stored.
 --- jar listing ---
