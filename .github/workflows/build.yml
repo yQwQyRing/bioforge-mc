@@ -50,6 +50,7 @@ jobs:
             src/main/java/com/bioforge/ClimbRules.java \
             src/main/java/com/bioforge/PlayerBioLayout.java \
             src/main/java/com/bioforge/SkillSlotRules.java \
+            src/main/java/com/bioforge/SummonTargetRules.java \
             tools/BlueprintSelfCheck.java \
             tools/GeneEditorSelfCheck.java \
             tools/GeneEffectSelfCheck.java \

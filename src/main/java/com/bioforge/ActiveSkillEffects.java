@@ -21,7 +21,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Bee;
 import net.minecraft.world.entity.animal.Wolf;
-import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -168,45 +167,60 @@ public final class ActiveSkillEffects {
                 && level.getBlockState(pos.above()).isAir();
     }
 
-    /** 召唤 3 只狼，与玩家一同作战。 */
+    /** 召唤 3 只已驯服的狼，优先锁定附近敌对生物。 */
     private static void summonWolves(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         Vec3 dir = player.getLookAngle().normalize();
+        LivingEntity target = SummonedMobs.nearestHostile(level, player);
         for (int i = 0; i < 3; i++) {
             Wolf wolf = EntityType.WOLF.create(level);
             if (wolf == null) continue;
             wolf.setPos(player.getX() + dir.x * 2 + i - 1, player.getY(), player.getZ() + dir.z * 2);
+            wolf.tame(player);
+            if (target != null) wolf.setTarget(target);
+            SummonedMobs.track(wolf);
             level.addFreshEntity(wolf);
         }
     }
 
-    /** 蜂群共鸣：召唤真实蜜蜂，锁定视线方向的目标。 */
+    /** 蜂群共鸣：召唤真实蜜蜂，对附近敌对生物进入愤怒状态并锁定目标。 */
     private static void summonBees(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         Vec3 dir = player.getLookAngle().normalize();
-        LivingEntity target = firstTarget(player, 16.0D);
+        LivingEntity target = SummonedMobs.nearestHostile(level, player);
         for (int i = 0; i < 3; i++) {
             Bee bee = EntityType.BEE.create(level);
             if (bee == null) continue;
             bee.setPos(player.getX() + dir.x * 2 + i - 1, player.getY() + 1, player.getZ() + dir.z * 2);
-            if (target != null) bee.setTarget(target);
+            angerAt(bee, target);
+            SummonedMobs.track(bee);
             level.addFreshEntity(bee);
         }
         effect(player, "minecraft:regeneration", 100, 1);
     }
 
-    /** 召唤 2 只恼鬼。 */
+    /** 召唤 2 只友方恼鬼：不会攻击玩家，会自动攻击附近敌对生物。 */
     private static void summonVex(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         Vec3 dir = player.getLookAngle().normalize();
-        LivingEntity target = firstTarget(player, 16.0D);
+        LivingEntity target = SummonedMobs.nearestHostile(level, player);
         for (int i = 0; i < 2; i++) {
-            Vex vex = EntityType.VEX.create(level);
+            SummonedVex vex = BioForgeMod.SUMMONED_VEX.get().create(level);
             if (vex == null) continue;
             vex.setPos(player.getX() + dir.x * 2 + i, player.getY() + 1, player.getZ() + dir.z * 2);
+            vex.setSummoner(player.getUUID());
             if (target != null) vex.setTarget(target);
+            SummonedMobs.track(vex);
             level.addFreshEntity(vex);
         }
+    }
+
+    /** 让蜜蜂真的进入攻击状态，而不是只设置一个会被 AI 覆盖的 target。 */
+    private static void angerAt(Bee bee, LivingEntity target) {
+        if (target == null) return;
+        bee.setTarget(target);
+        bee.setPersistentAngerTarget(target.getUUID());
+        bee.setRemainingPersistentAngerTime(400);
     }
 
     /** 恶魂火球：发射真实火球实体，撞到目标会爆炸。 */
@@ -330,12 +344,6 @@ public final class ActiveSkillEffects {
                 target.setDeltaMovement(away.x * 1.5D, 0.8D, away.z * 1.5D);
             }
         }
-    }
-
-    /** 视线方向第一个目标。 */
-    private static LivingEntity firstTarget(ServerPlayer player, double range) {
-        List<LivingEntity> found = targets(player, range);
-        return found.isEmpty() ? null : found.get(0);
     }
 
     /** 视线方向 1.5 格半径内的实体。 */

@@ -81,6 +81,7 @@ public final class GeneEffects {
             tickWallClimb(player);
             ActiveSkillEffects.tickLaser(player, tick);
         }
+        SummonedMobs.tick(event.getServer(), tick);
     }
 
     /** 槽位变化或重连后立即清理旧效果并重新表达当前基因。 */

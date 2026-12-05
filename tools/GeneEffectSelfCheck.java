@@ -5,6 +5,7 @@ import com.bioforge.ConstitutionRules;
 import com.bioforge.GeneEffectRules;
 import com.bioforge.GeneTraitRules;
 import com.bioforge.SkillSlotRules;
+import com.bioforge.SummonTargetRules;
 
 /** 基因效果规则自检：文档性状必须可提取、可表达，且负荷约束生效。 */
 public final class GeneEffectSelfCheck {
@@ -98,6 +99,30 @@ public final class GeneEffectSelfCheck {
         }
         require(!SkillSlotRules.validSlot(-1) && !SkillSlotRules.validSlot(6),
                 "非法槽位未被拦截");
+
+        // 召唤类技能：恼鬼不再攻击玩家，三类召唤物都要主动仇恨附近敌对生物。
+        require(SummonTargetRules.isSummonSkill("SUMMON_WOLF")
+                        && SummonTargetRules.isSummonSkill("SUMMON_BEES")
+                        && SummonTargetRules.isSummonSkill("SUMMON_VEX")
+                        && !SummonTargetRules.isSummonSkill("FIREBALL"),
+                "召唤技能识别错误");
+        require(SummonTargetRules.HOSTILE_RANGE == 16.0D
+                        && SummonTargetRules.RETARGET_INTERVAL_TICKS == 10,
+                "召唤物索敌参数错误");
+        require(SummonTargetRules.ALLY_POLICY.equals("players_and_caster"),
+                "恼鬼友方策略错误");
+        require(SummonTargetRules.HOSTILE_POLICY.equals("minecraft:Enemy"),
+                "敌对生物判定策略错误");
+        require(!SummonTargetRules.needsTarget(true, true)
+                        && SummonTargetRules.needsTarget(false, false)
+                        && SummonTargetRules.needsTarget(true, false),
+                "召唤物重索敌条件错误");
+        for (String trait : new String[]{"wolf_pack", "bee_resonance", "evoker_vex"}) {
+            require(GeneEffectRules.description(trait).contains("敌对生物"),
+                    "召唤技能未说明仇恨敌对生物: " + trait);
+        }
+        require(GeneEffectRules.description("evoker_vex").contains("不会攻击玩家"),
+                "恼鬼技能未说明不会攻击玩家");
 
         // 提取器给出的每个选项都必须有对应效果，否则玩家会得到无效片段。
         String[] sources = {"minecraft:cow", "minecraft:frog", "minecraft:rabbit",

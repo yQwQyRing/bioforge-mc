@@ -118,8 +118,8 @@ public final class GeneEffectRules {
         skill("enderman_endermorph", "末影瞬移", "按技能键短距瞬移 16 格；被投掷物攻击时 15% 概率自动躲避", "BLINK", 20);
         passive("spider_wall", "攀壁足", "贴住任意垂直墙面，朝墙按住前进键（W）像爬梯子一样缓慢向上攀爬，松开则悬挂不下滑", "WALL_CLIMB", 1D);
         triggered("cave_spider_venom", "毒腺注射", "近战攻击附加 3 秒中毒效果", "POISON_ATTACK", 3D);
-        skill("wolf_pack", "狼群号令", "召唤 3 只狼与你一同战斗 60 秒（冷却 3 分钟）", "SUMMON_WOLF", 180);
-        skill("bee_resonance", "蜂群共鸣", "按技能键获得生命恢复；附近蜜蜂不再主动攻击你", "SUMMON_BEES", 30);
+        skill("wolf_pack", "狼群号令", "召唤 3 只已驯服的狼与你战斗，自动攻击附近敌对生物 60 秒（冷却 3 分钟）", "SUMMON_WOLF", 180);
+        skill("bee_resonance", "蜂群共鸣", "获得生命恢复；召唤 3 只蜜蜂自动攻击附近敌对生物（冷却 30 秒）", "SUMMON_BEES", 30);
         triggered("llama_spit", "唾沫反击", "被近战攻击时 30% 概率吐唾沫造成范围伤害", "SPIT", 0.3D);
         triggered("piglin_gold", "寻金者", "挖掘金矿时额外掉落粗金", "GOLD_FORTUNE", 1D);
 
@@ -144,7 +144,7 @@ public final class GeneEffectRules {
         skill("guardian_laser", "聚焦激光", "按技能键发射穿透护甲的聚焦激光（冷却 15 秒）", "LASER", 15);
 
         // ---- 袭击者 ----
-        skill("evoker_vex", "恼鬼召唤", "召唤 2 只恼鬼作战 30 秒（冷却 5 分钟）", "SUMMON_VEX", 300);
+        skill("evoker_vex", "恼鬼召唤", "召唤 2 只友方恼鬼作战，不会攻击玩家，自动攻击附近敌对生物 30 秒（冷却 5 分钟）", "SUMMON_VEX", 300);
         skill("ravager_charge", "冲锋破坏", "按技能键冲锋并击飞前方目标（冷却 12 秒）", "CHARGE_KNOCKBACK", 12);
 
         // ---- 下界 / 末地 ----

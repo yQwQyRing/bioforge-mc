@@ -4,6 +4,9 @@ import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -20,6 +23,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import org.slf4j.Logger;
 
 @Mod(BioForgeMod.MODID)
@@ -33,6 +37,8 @@ public class BioForgeMod {
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
     public static final DeferredRegister<MenuType<?>> MENUS =
             DeferredRegister.create(Registries.MENU, MODID);
+    public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
+            DeferredRegister.create(Registries.ENTITY_TYPE, MODID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
@@ -166,6 +172,14 @@ public class BioForgeMod {
     public static final DeferredHolder<MenuType<?>, MenuType<PlayerBioMenu>> PLAYER_BIO_MENU =
             MENUS.register("player_bio", () -> IMenuTypeExtension.create(PlayerBioMenu::new));
 
+    /** 恼鬼召唤技能专用实体：不再用原版 Vex，以便把玩家视为友方。 */
+    public static final DeferredHolder<EntityType<?>, EntityType<SummonedVex>> SUMMONED_VEX =
+            ENTITY_TYPES.register("summoned_vex", () -> EntityType.Builder
+                    .of(SummonedVex::new, MobCategory.MISC)
+                    .sized(0.4F, 0.8F)
+                    .clientTrackingRange(8)
+                    .build("bioforge:summoned_vex"));
+
     // 阶段3 占位方块，后续替换为分级生物反应器
     public static final DeferredBlock<Block> BIOREACTOR = BLOCKS.registerSimpleBlock("bioreactor",
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(2.0f).requiresCorrectToolForDrops());
@@ -226,9 +240,15 @@ public class BioForgeMod {
         ITEMS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
         MENUS.register(modEventBus);
+        ENTITY_TYPES.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
         ModDataComponents.REGISTRAR.register(modEventBus);
         ModAttachments.ATTACHMENTS.register(modEventBus);
+        modEventBus.addListener(BioForgeMod::registerAttributes);
         LOGGER.info("BioForge loaded. Minecraft 1.21.1 / NeoForge, stage 0-2.");
+    }
+
+    private static void registerAttributes(EntityAttributeCreationEvent event) {
+        event.put(SUMMONED_VEX.get(), Vex.createAttributes().build());
     }
 }
