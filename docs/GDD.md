@@ -267,7 +267,7 @@
 - `NIGHT_SPEED` / `WATER_SPEED` / `SAND_SPEED`：夜间、水中或沙上获得速度（狐狸、海豚、尸壳）。
 - `REPELLENT`：苦力怕/幻翼/蠹虫在 8 格内被推离（驱避信息素）。
 - `ANCIENT_SNIFF`：夜视（古源嗅探）。
-- `WALL_CLIMB`（攀壁足）：真实贴墙攀爬，不再用药水近似。`GeneEffects.tickWallClimb` 每 tick 检测玩家水平四向是否有实心方块，贴墙时朝墙按住前进键（服务端读 `player.zza > 0`，1.21.1 无 `isJumping()`）按 `ClimbRules.CLIMB_UP_SPEED`（0.14 格/刻，慢于普通跳跃）向上爬；松开后在 `CLIMB_HANG_SPEED`（-0.02）缓降并清零 `fallDistance`，可挂墙不下滑且不受摔伤。`ClimbRules` 为纯函数并由 `GeneEffectSelfCheck` 覆盖（上爬/缓降/地面静止/落距清零）。
+- `WALL_CLIMB`（攀壁足）：真实贴墙攀爬，不再用药水近似。运动在**客户端**权威执行——本地玩家位置由客户端决定并以位置包同步给服务端，服务端改 `deltaMovement` 不产生可见上爬；且 1.21.1 的 `ServerPlayer.setPlayerInput` 被 `Entity.isPassenger()` 守卫，普通行走玩家的服务端 `zza` 恒为 0，服务端根本读不到前进键（这是上一版「按 W 不上爬」的真实根因）。客户端 `WallClimbClient` 每 tick 用 `WallClimb.againstWall`（面朝方向的水平相邻方块有碰撞形状且玩家包围盒与之相接）判定贴墙，用 `Input.hasForwardImpulse()` 读取前进键，按 `ClimbRules` 得到 `CLIMB`（0.14 格/刻上爬）/ `HANG`（0 格/刻悬挂，垂直速度归零故松手不下滑）/ `NONE` 三态，并用 `setNoGravity(true)` 关重力（`Entity.getGravity()` 在 noGravity 时返回 0）。服务端经 `ClimbIntentPayload` 收到状态后重新核对性状与贴墙，核对通过才清零 `fallDistance`（避免攀爬途中摔伤）；`WallClimbAbilityPayload` 负责把性状权限同步到客户端。站在地面贴墙时不进入悬挂，避免地面被挖掉后悬空。`ClimbRules` 为纯规则并由 `GeneEffectSelfCheck` 覆盖（三态判定/上爬速度/悬挂归零/关重力/落距清零/载荷编号往返）。
 - `INSOMNIA`：每未睡眠游戏日叠加攻击与速度，睡眠后清空（失眠亢奋）。
 - 攻击附加：中毒（毒腺注射）、凋零（凋零侵染）、迟缓（迟缓箭矢）、挖掘疲劳（致残打击）、燃烧（高温适应）、唾沫范围伤害（唾沫反击）。
 - `BONE_GROW`（骨粉催化）：空手 Shift 右键任意可生长方块，`GeneEffects.onRightClickCrop` 调用原版 `BoneMealItem.growCrop` 推进一个生长阶段，自带骨粉粒子与音效并显示动作栏提示。覆盖全部 `Fertilizable` 方块（作物、树苗、竹子、甘蔗、甜菜等），不再仅限 `CropBlock.AGE+1`；技能本身不消耗玩家骨粉。

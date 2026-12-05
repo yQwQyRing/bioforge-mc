@@ -8,7 +8,6 @@ import java.util.Set;
 import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -37,9 +36,11 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * 已插入基因槽的被动与触发式技能永久表达。
@@ -76,9 +77,12 @@ public final class GeneEffects {
         int tick = event.getServer().getTickCount();
         boolean refresh = tick % REFRESH_TICKS == 0;
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
-            if (refresh) apply(player);
+            if (refresh) {
+                apply(player);
+                // 攀壁足权限必须同步到客户端：攀爬运动由客户端权威执行。
+                syncWallClimbAbility(player);
+            }
             if (tick % 5 == 0) tickTriggers(player);
-            tickWallClimb(player);
             ActiveSkillEffects.tickLaser(player, tick);
         }
         SummonedMobs.tick(event.getServer(), tick);
@@ -180,33 +184,42 @@ public final class GeneEffects {
     }
 
     /**
-     * 攀壁足：玩家水平贴着实心方块（任意垂直墙面）时，按住跳跃键即可像爬梯子一样
-     * 缓慢向上攀爬；松手后附着在墙上缓慢下滑并清零下落距离，不会摔伤。
+     * 攀壁足：贴住垂直墙面时按住前进键（W）像爬梯子一样缓慢向上攀爬，松开则悬挂不滑落。
      *
-     * <p>本方法每 tick 运行，用 {@link ClimbRules} 的纯函数计算垂直速度，
-     * 不再使用跳跃提升药水近似。
+     * <p>实现放在客户端（{@link WallClimbClient}）：本地玩家位置由客户端权威决定，
+     * 服务端改速度不会产生可见上爬，且 1.21.1 的 {@code ServerPlayer.setPlayerInput}
+     * 被 {@code isPassenger()} 守卫，普通行走玩家的服务端 {@code zza} 恒为 0，
+     * 服务端根本读不到前进键。服务端只负责复核状态并清零下落距离。
      */
-    private static void tickWallClimb(ServerPlayer player) {
-        if (specOf(player, "WALL_CLIMB") == null) return;
-        if (player.isSpectator() || player.isDeadOrDying()) return;
-        Level level = player.level();
-        BlockPos pos = player.blockPosition();
-        boolean againstWall = false;
-        for (Direction dir : Direction.Plane.HORIZONTAL) {
-            BlockState state = level.getBlockState(pos.relative(dir));
-            if (state.isSolid()) {
-                againstWall = true;
-                break;
-            }
+    public static boolean hasWallClimb(ServerPlayer player) {
+        return specOf(player, "WALL_CLIMB") != null;
+    }
+
+    /** 把攀壁足权限同步给客户端，客户端据此决定是否允许贴墙上爬。 */
+    public static void syncWallClimbAbility(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, new WallClimbAbilityPayload(hasWallClimb(player)));
+    }
+
+    /**
+     * 应用客户端上报的攀爬状态。
+     *
+     * <p>客户端上报不作为权威：服务端重新核对玩家是否真的携带攀壁足、
+     * 是否真的贴着垂直墙面，核对通过才清零下落距离（避免攀爬途中或松手后摔伤）。
+     */
+    public static void applyClimbIntent(ServerPlayer player, ClimbRules.Mode mode) {
+        if (mode == ClimbRules.Mode.NONE) return;
+        if (!hasWallClimb(player)) return;
+        if (!WallClimb.againstWall(player, player.level())) return;
+        if (ClimbRules.clearsFallDistance(mode)) player.fallDistance = 0.0F;
+    }
+
+    /** 登录 / 重连后立刻同步攀壁足权限并重新表达当前基因效果。 */
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            refresh(player);
+            syncWallClimbAbility(player);
         }
-        if (!againstWall) return;
-        Vec3 motion = player.getDeltaMovement();
-        // 1.21.1 服务端没有 isJumping()；zza 是客户端同步的前进输入。
-        // 面朝墙按住前进键时 zza > 0，等价于梯子「朝墙走即向上爬」的操作。
-        boolean climbing = player.zza > 0.1F;
-        double target = ClimbRules.verticalSpeed(climbing, motion.y);
-        if (target != motion.y) player.setDeltaMovement(motion.x, target, motion.z);
-        if (ClimbRules.resetFallDistance(climbing, motion.y)) player.fallDistance = 0.0F;
     }
 
     private static void tickTriggers(ServerPlayer player) {

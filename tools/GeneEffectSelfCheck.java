@@ -70,15 +70,41 @@ public final class GeneEffectSelfCheck {
         require(!wall.id().startsWith("minecraft:"), "攀壁足不应使用原版药水 ID");
         require(GeneEffectRules.description("spider_wall").contains("垂直墙面"),
                 "攀壁足描述未说明真实攀爬");
-        require(ClimbRules.verticalSpeed(true, 0D) == ClimbRules.CLIMB_UP_SPEED,
-                "按住跳跃未向上攀爬");
-        require(ClimbRules.verticalSpeed(false, -0.4D) == ClimbRules.CLIMB_HANG_SPEED,
-                "松手未缓降挂墙");
-        require(ClimbRules.verticalSpeed(false, 0D) == 0D, "地面静止不应改变垂直速度");
-        require(ClimbRules.resetFallDistance(true, 0D)
-                        && ClimbRules.resetFallDistance(false, -0.3D)
-                        && !ClimbRules.resetFallDistance(false, 0.2D),
+        require(ClimbRules.verticalSpeed(ClimbRules.Mode.CLIMB) == ClimbRules.CLIMB_UP_SPEED
+                        && ClimbRules.CLIMB_UP_SPEED > 0D,
+                "按住前进未向上攀爬");
+        require(ClimbRules.verticalSpeed(ClimbRules.Mode.HANG) == 0D
+                        && ClimbRules.CLIMB_HANG_SPEED == 0D,
+                "松手未挂墙（垂直速度应归零，不下滑落）");
+        require(ClimbRules.resolve(false, true, true, false) == ClimbRules.Mode.NONE,
+                "没有攀壁足却能攀爬");
+        require(ClimbRules.resolve(true, false, true, false) == ClimbRules.Mode.NONE,
+                "没贴墙却能攀爬");
+        require(ClimbRules.resolve(true, true, false, false) == ClimbRules.Mode.HANG,
+                "离墙松手应悬挂而不是离墙");
+        require(ClimbRules.resolve(true, true, true, false) == ClimbRules.Mode.CLIMB,
+                "按住前进应向上攀爬");
+        require(ClimbRules.resolve(true, true, true, true) == ClimbRules.Mode.CLIMB,
+                "站在地面按住前进也应能起攀");
+        require(ClimbRules.resolve(true, true, false, true) == ClimbRules.Mode.NONE,
+                "站在地面贴墙不应悬挂（否则地面被挖掉会悬空）");
+        require(ClimbRules.suppressesGravity(ClimbRules.Mode.CLIMB)
+                        && ClimbRules.suppressesGravity(ClimbRules.Mode.HANG)
+                        && !ClimbRules.suppressesGravity(ClimbRules.Mode.NONE),
+                "攀爬/悬挂必须关闭重力，否则会被原版重力拉下墙");
+        require(ClimbRules.clearsFallDistance(ClimbRules.Mode.CLIMB)
+                        && ClimbRules.clearsFallDistance(ClimbRules.Mode.HANG)
+                        && !ClimbRules.clearsFallDistance(ClimbRules.Mode.NONE),
                 "攀爬时下落距离清零规则错误");
+        require(ClimbRules.modeId(ClimbRules.Mode.NONE) == 0
+                        && ClimbRules.modeId(ClimbRules.Mode.HANG) == 1
+                        && ClimbRules.modeId(ClimbRules.Mode.CLIMB) == 2,
+                "攀爬状态编号错误");
+        for (ClimbRules.Mode mode : ClimbRules.Mode.values()) {
+            require(ClimbRules.modeById(ClimbRules.modeId(mode)) == mode,
+                    "攀爬状态编号往返不一致: " + mode);
+        }
+        require(ClimbRules.modeById(99) == ClimbRules.Mode.NONE, "非法攀爬编号应按离墙处理");
 
         // 骨粉催化必须保留可催熟触发码，由事件用原版骨粉机制实现。
         GeneEffectRules.Spec bone = GeneEffectRules.spec("skeleton_bone");

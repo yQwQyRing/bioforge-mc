@@ -20,5 +20,12 @@ public final class BioForgeNetwork {
         registrar.playToServer(ActivateSkillPayload.TYPE,
                 ActivateSkillPayload.STREAM_CODEC,
                 ActivateSkillPayload::handle);
+        // 攀壁足：服务端下发「是否拥有攀壁足」，客户端回传「当前攀爬状态」。
+        registrar.playToClient(WallClimbAbilityPayload.TYPE,
+                WallClimbAbilityPayload.STREAM_CODEC,
+                WallClimbAbilityPayload::handle);
+        registrar.playToServer(ClimbIntentPayload.TYPE,
+                ClimbIntentPayload.STREAM_CODEC,
+                ClimbIntentPayload::handle);
     }
 }
