@@ -6,18 +6,18 @@ Calculating task graph as no cached configuration is available for tasks: build
 > Task :neoFormListLibraries UP-TO-DATE
 > Task :cacheVersionExecutableClient1.21.1 FROM-CACHE
 > Task :cacheVersionMappingsClient1.21.1 FROM-CACHE
-> Task :processResources
-> Task :neoFormMergeMappings FROM-CACHE
-> Task :neoFormJoined1.21.1-20240808.144430ExtractNatives FROM-CACHE
-> Task :neoFormStripClientFinals FROM-CACHE
 > Task :cacheVersionExecutableServer1.21.1 FROM-CACHE
-> Task :neoFormStripClient FROM-CACHE
 > Task :cacheVersionExtractedServer1.21.1 FROM-CACHE
 > Task :create1.21.1ClientExtraJar FROM-CACHE
-> Task :neoFormStripServer FROM-CACHE
+> Task :processResources
 > Task :selectRawArtifactNg_dummy_ng.net.minecraft_client_1.21.1_client-extra
-> Task :neoFormMerge FROM-CACHE
+> Task :neoFormStripClientFinals FROM-CACHE
+> Task :neoFormStripServer FROM-CACHE
+> Task :neoFormMergeMappings FROM-CACHE
+> Task :neoFormJoined1.21.1-20240808.144430ExtractNatives FROM-CACHE
+> Task :neoFormStripClient FROM-CACHE
 > Task :neoFormListTransformLibraries UP-TO-DATE
+> Task :neoFormMerge FROM-CACHE
 > Task :neoFormRename FROM-CACHE
 > Task :neoFormDecompile FROM-CACHE
 > Task :neoFormInject FROM-CACHE
@@ -31,12 +31,25 @@ Calculating task graph as no cached configuration is available for tasks: build
 > Task :writeMinecraftClasspathJunit FROM-CACHE
 
 > Task :compileJava
+/home/runner/work/bioforge-mc/bioforge-mc/src/main/java/com/bioforge/BioForgeKeys.java:20: warning: [removal] bus() in EventBusSubscriber has been deprecated and marked for removal
+    @EventBusSubscriber(modid = BioForgeMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = net.neoforged.api.distmarker.Dist.CLIENT)
+                                                   ^
+/home/runner/work/bioforge-mc/bioforge-mc/src/main/java/com/bioforge/BioForgeKeys.java:20: warning: [removal] Bus in EventBusSubscriber has been deprecated and marked for removal
+    @EventBusSubscriber(modid = BioForgeMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = net.neoforged.api.distmarker.Dist.CLIENT)
+                                                                           ^
+/home/runner/work/bioforge-mc/bioforge-mc/src/main/java/com/bioforge/BioForgeNetwork.java:9: warning: [removal] bus() in EventBusSubscriber has been deprecated and marked for removal
+@EventBusSubscriber(modid = BioForgeMod.MODID, bus = EventBusSubscriber.Bus.MOD)
+                                               ^
+/home/runner/work/bioforge-mc/bioforge-mc/src/main/java/com/bioforge/BioForgeNetwork.java:9: warning: [removal] Bus in EventBusSubscriber has been deprecated and marked for removal
+@EventBusSubscriber(modid = BioForgeMod.MODID, bus = EventBusSubscriber.Bus.MOD)
+                                                                       ^
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
+4 warnings
 
 > Task :classes
-> Task :testJunit NO-SOURCE
 > Task :compileTestJava NO-SOURCE
+> Task :testJunit NO-SOURCE
 > Task :testClasses UP-TO-DATE
 > Task :test NO-SOURCE
 > Task :check UP-TO-DATE
@@ -44,7 +57,7 @@ Note: Recompile with -Xlint:unchecked for details.
 > Task :jarJar SKIPPED
 > Task :assemble
 > Task :build
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1796447594848.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1796451960874.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/bioforge-mc/bioforge-mc/build/reports/problems/problems-report.html
 
@@ -54,14 +67,14 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 27s
+BUILD SUCCESSFUL in 26s
 29 actionable tasks: 6 executed, 20 from cache, 3 up-to-date
 Configuration cache entry stored.
 --- jar listing ---
-total 132
-drwxr-xr-x  2 runner runner   4096 Dec  5 05:13 .
-drwxr-xr-x 11 runner runner   4096 Dec  5 05:13 ..
--rw-r--r--  1 runner runner 124739 Dec  5 05:13 bioforge-0.1.0.jar
+total 160
+drwxr-xr-x  2 runner runner   4096 Dec  5 06:26 .
+drwxr-xr-x 11 runner runner   4096 Dec  5 06:26 ..
+-rw-r--r--  1 runner runner 152942 Dec  5 06:26 bioforge-0.1.0.jar
 build/neoForm/neoFormJoined1.21.1-20240808.144430/steps/stripServer/outputs.jar
 build/neoForm/neoFormJoined1.21.1-20240808.144430/steps/transformSource/transformed/META-INF/jarjar/net.neoforged.neoforge-coremods-21.1.235.jar
 build/neoForm/neoFormJoined1.21.1-20240808.144430/steps/transformSource/transformed/META-INF/jarjar/mixinextras-neoforge-0.5.3.jar
