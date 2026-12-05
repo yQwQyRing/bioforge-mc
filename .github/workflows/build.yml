@@ -36,6 +36,16 @@ jobs:
       - name: Use official Gradle distribution
         run: sed -i 's#mirrors.cloud.tencent.com/gradle#services.gradle.org/distributions#' gradle/wrapper/gradle-wrapper.properties
 
+      # 图纸数据不依赖 Minecraft API，先单独编译运行自检，
+      # 避免图纸尺寸错误拖到游戏里静态初始化时才崩溃。
+      - name: Verify multiblock blueprints
+        run: |
+          mkdir -p /tmp/bf-blueprint-check
+          javac -d /tmp/bf-blueprint-check \
+            src/main/java/com/bioforge/MultiblockBlueprints.java \
+            tools/BlueprintSelfCheck.java
+          java -cp /tmp/bf-blueprint-check BlueprintSelfCheck
+
       - name: Build
         run: ./gradlew build --no-daemon --stacktrace 2>&1 | tee build-output.log
 
