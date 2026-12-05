@@ -116,7 +116,7 @@ public final class GeneEffectRules {
 
         // ---- 中立生物系 ----
         skill("enderman_endermorph", "末影瞬移", "按技能键短距瞬移 16 格；被投掷物攻击时 15% 概率自动躲避", "BLINK", 20);
-        passive("spider_wall", "攀壁足", "贴住任意垂直墙面，按住跳跃键像爬梯子一样缓慢向上攀爬，松手悬挂不下滑", "WALL_CLIMB", 1D);
+        passive("spider_wall", "攀壁足", "贴住任意垂直墙面，朝墙按住前进键（W）像爬梯子一样缓慢向上攀爬，松开则悬挂不下滑", "WALL_CLIMB", 1D);
         triggered("cave_spider_venom", "毒腺注射", "近战攻击附加 3 秒中毒效果", "POISON_ATTACK", 3D);
         skill("wolf_pack", "狼群号令", "召唤 3 只狼与你一同战斗 60 秒（冷却 3 分钟）", "SUMMON_WOLF", 180);
         skill("bee_resonance", "蜂群共鸣", "按技能键获得生命恢复；附近蜜蜂不再主动攻击你", "SUMMON_BEES", 30);

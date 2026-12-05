@@ -200,10 +200,12 @@ public final class GeneEffects {
         }
         if (!againstWall) return;
         Vec3 motion = player.getDeltaMovement();
-        boolean jumping = player.isJumping();
-        double target = ClimbRules.verticalSpeed(jumping, motion.y);
+        // 1.21.1 服务端没有 isJumping()；zza 是客户端同步的前进输入。
+        // 面朝墙按住前进键时 zza > 0，等价于梯子「朝墙走即向上爬」的操作。
+        boolean climbing = player.zza > 0.1F;
+        double target = ClimbRules.verticalSpeed(climbing, motion.y);
         if (target != motion.y) player.setDeltaMovement(motion.x, target, motion.z);
-        if (ClimbRules.resetFallDistance(jumping, motion.y)) player.fallDistance = 0.0F;
+        if (ClimbRules.resetFallDistance(climbing, motion.y)) player.fallDistance = 0.0F;
     }
 
     private static void tickTriggers(ServerPlayer player) {

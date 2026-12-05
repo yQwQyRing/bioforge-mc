@@ -18,9 +18,9 @@ public final class ClimbRules {
     /**
      * 贴墙时使用的垂直速度。
      *
-     * @param jumping  玩家是否按住跳跃键
+     * @param jumping  玩家是否有朝墙前进的攀爬意图（服务端读取前进输入 zza > 0）
      * @param currentY 玩家当前垂直速度
-     * @return 按住跳跃则向上爬；否则下坠时改为缓降；站地面时保持原速度
+     * @return 有攀爬意图则向上爬；否则下坠时改为缓降；站地面时保持原速度
      */
     public static double verticalSpeed(boolean jumping, double currentY) {
         if (jumping) return CLIMB_UP_SPEED;
