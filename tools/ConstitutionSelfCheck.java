@@ -2,6 +2,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import com.bioforge.ConstitutionRules;
+import com.bioforge.PlayerBioLayout;
 
 /** 玩家体质与基因槽规则的纯 Java 自检；CI 在编译模组前运行。 */
 public final class ConstitutionSelfCheck {
@@ -65,16 +66,38 @@ public final class ConstitutionSelfCheck {
                 "未知性状不应有加成");
         System.out.println("GENE TRAIT BONUSES OK: " + traits.length + " traits mapped");
 
-        // GUI 背景尺寸 176x166
+        // 面板布局：区域不重叠，行距足够，进度条映射正确。
+        require(PlayerBioLayout.valid(), "玩家面板布局区域重叠或超界");
+        require(PlayerBioLayout.GUI_WIDTH == 198 && PlayerBioLayout.GUI_HEIGHT == 232,
+                "玩家面板尺寸不是 198x232");
+        require(PlayerBioLayout.STAT_STEP >= 16, "体质行距不足，文字仍会重叠");
+        require(PlayerBioLayout.STAT_Y0 + 9 <= PlayerBioLayout.BAR_Y0,
+                "体质标签与进度条重叠");
+        require(PlayerBioLayout.barOffset(-20) == -40, "负向满值偏移错误");
+        require(PlayerBioLayout.barOffset(0) == 0, "零点偏移错误");
+        require(PlayerBioLayout.barOffset(20) == 40, "正向满值偏移错误");
+        require(PlayerBioLayout.barOffset(100) == 40, "进度条未裁剪上限");
+        require(PlayerBioLayout.barOffset(-100) == -40, "进度条未裁剪下限");
+        require(PlayerBioLayout.barStartX(-5) < PlayerBioLayout.BAR_CENTER_X,
+                "负向填充未从中线向左延伸");
+        require(PlayerBioLayout.barEndX(-5) == PlayerBioLayout.BAR_CENTER_X,
+                "负向填充越过中线");
+        require(PlayerBioLayout.barStartX(5) == PlayerBioLayout.BAR_CENTER_X,
+                "正向填充未从中线起");
+        require(PlayerBioLayout.barEndX(5) > PlayerBioLayout.BAR_CENTER_X,
+                "正向填充未向右延伸");
+        System.out.println("PLAYER BIO LAYOUT OK: 198x232, 4 bars, 18px rows");
+
+        // GUI 背景尺寸与布局常量一致。
         if (args.length > 0) {
             byte[] png = Files.readAllBytes(Path.of(args[0]));
             int width = ((png[16] & 0xFF) << 24) | ((png[17] & 0xFF) << 16)
                     | ((png[18] & 0xFF) << 8) | (png[19] & 0xFF);
             int height = ((png[20] & 0xFF) << 24) | ((png[21] & 0xFF) << 16)
                     | ((png[22] & 0xFF) << 8) | (png[23] & 0xFF);
-            require(width == 176 && height == 166,
+            require(width == PlayerBioLayout.GUI_WIDTH && height == PlayerBioLayout.GUI_HEIGHT,
                     "玩家面板 GUI 尺寸错误: " + width + "x" + height);
-            System.out.println("PLAYER BIO GUI OK: 176x166");
+            System.out.println("PLAYER BIO GUI OK: " + width + "x" + height);
         }
     }
 }

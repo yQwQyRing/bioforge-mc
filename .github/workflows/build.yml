@@ -46,6 +46,7 @@ jobs:
             src/main/java/com/bioforge/GeneEditorLayout.java \
             src/main/java/com/bioforge/GeneTraitRules.java \
             src/main/java/com/bioforge/ConstitutionRules.java \
+            src/main/java/com/bioforge/PlayerBioLayout.java \
             tools/BlueprintSelfCheck.java \
             tools/GeneEditorSelfCheck.java \
             tools/RecipeSelfCheck.java \

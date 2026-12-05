@@ -40,7 +40,8 @@ public class PlayerBioMenu extends AbstractContainerMenu {
 
         Container container = data;
         for (int i = 0; i < PlayerBioData.GENE_SLOTS; i++) {
-            addSlot(new GeneSlot(container, i, 8 + i * 18, 32));
+            addSlot(new GeneSlot(container, i,
+                    PlayerBioLayout.geneX(i), PlayerBioLayout.GENE_Y));
         }
 
         // 体质有效值 + 解锁槽数：通过 DataSlot 同步给客户端显示。
@@ -72,11 +73,15 @@ public class PlayerBioMenu extends AbstractContainerMenu {
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                addSlot(new Slot(playerInventory, col + row * 9 + 9,
+                        PlayerBioLayout.INV_X0 + col * PlayerBioLayout.INV_STEP,
+                        PlayerBioLayout.INV_Y0 + row * PlayerBioLayout.INV_STEP));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * 18, 142));
+            addSlot(new Slot(playerInventory, col,
+                    PlayerBioLayout.INV_X0 + col * PlayerBioLayout.INV_STEP,
+                    PlayerBioLayout.HOTBAR_Y));
         }
     }
 

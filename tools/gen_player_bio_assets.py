@@ -1,5 +1,6 @@
-"""玩家生物面板资产：176x166 原版灰阶 GUI 背景、基因槽解锁剂贴图与预览页。
+"""玩家生物面板资产：198x232 原版灰阶 GUI 背景、体质进度条轨道、解锁剂贴图与预览页。
 
+坐标必须与 src/main/java/com/bioforge/PlayerBioLayout.java 保持一致。
 只使用 Python 标准库；PNG color type 与实际通道数严格一致。
 """
 import json
@@ -27,8 +28,13 @@ def write_png(path, pixels, width, height, channels=4):
     return path
 
 
-# ---------- GUI 背景 176x166（原版功能方块风格） ----------
-W, H = 176, 166
+# ---------- GUI 背景 198x232（原版功能方块风格） ----------
+# 与 PlayerBioLayout 同步：6 基因槽 / 4 体质条 / 3+1 背包行
+W, H = 198, 232
+GENE_X0, GENE_STEP, GENE_Y = 18, 20, 30
+BAR_X, BAR_Y0, BAR_W, BAR_H = 62, 68, 96, 9
+STAT_COUNT, STAT_STEP = 4, 18
+INV_X0, INV_Y0, INV_STEP, HOTBAR_Y = 18, 146, 18, 204
 BORDER = (110, 110, 110, 255)
 PANEL = (198, 198, 198, 255)
 HILITE = (255, 255, 255, 255)
@@ -55,18 +61,29 @@ gui.rect(0, 0, W - 1, 0, BORDER)
 gui.rect(0, H - 1, W - 1, H - 1, BORDER)
 gui.rect(0, 0, 0, H - 1, BORDER)
 gui.rect(W - 1, 0, W - 1, H - 1, BORDER)
-gui.rect(4, 18, W - 5, 18, SEP)
+gui.rect(6, 52, W - 7, 52, SEP)
+gui.rect(6, 134, W - 7, 134, SEP)
 
-# 6 个基因槽
+# 6 个基因槽（间距 20，槽宽 18，留出 2 像素空隙）
 for i in range(6):
-    gui.slot(8 + i * 18, 32)
+    gui.slot(GENE_X0 + i * GENE_STEP, GENE_Y)
+
+# 四条体质进度条静态轨道：暗色内槽 + 中线刻度，动态填充由 Screen 绘制
+for i in range(STAT_COUNT):
+    y = BAR_Y0 + i * STAT_STEP
+    gui.rect(BAR_X - 1, y - 1, BAR_X + BAR_W, y + BAR_H, SHADOW)
+    gui.rect(BAR_X, y, BAR_X + BAR_W - 1, y + BAR_H - 1, (56, 56, 56, 255))
+    gui.rect(BAR_X, y, BAR_X + BAR_W - 1, y, (36, 36, 36, 255))
+    gui.rect(BAR_X, y + BAR_H - 1, BAR_X + BAR_W - 1, y + BAR_H - 1, HILITE)
+    center = BAR_X + BAR_W // 2
+    gui.rect(center, y, center, y + BAR_H - 1, (132, 132, 132, 255))
 
 # 玩家背包 27 + 9
 for row in range(3):
     for col in range(9):
-        gui.slot(8 + col * 18, 84 + row * 18)
+        gui.slot(INV_X0 + col * INV_STEP, INV_Y0 + row * INV_STEP)
 for col in range(9):
-    gui.slot(8 + col * 18, 142)
+    gui.slot(INV_X0 + col * INV_STEP, HOTBAR_Y)
 
 write_png(os.path.join(ROOT, 'textures', 'gui', 'player_bio.png'), gui.px, W, H)
 
@@ -112,6 +129,18 @@ h1{color:#7fd7a3} h2{color:#8fc7ff;font-size:18px;margin-top:28px}
 code{background:#11151a;padding:2px 7px;border-radius:5px;color:#ffd486}
 .stat{display:inline-block;margin:4px 18px 4px 0}
 .pos{color:#81c784}.neg{color:#e57373}.zero{color:#9e9e9e}
+.mock{background:#c6c6c6;color:#404040;border:3px solid #6e6e6e;padding:12px 16px;max-width:520px;margin-top:14px}
+.mock h3{margin:0 0 8px;font-size:15px;color:#404040}
+.slots{display:flex;gap:2px;margin-bottom:10px}
+.slots i{width:18px;height:18px;background:#888;border:1px solid #8b8b8b;box-shadow:inset 1px 1px #5a5a5a,inset -1px -1px #fff}
+.slots i.locked{background:#606060;color:#d0d0d0;text-align:center;line-height:18px;font-style:normal}
+.row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:14px}
+.row span{width:44px}
+.row em{width:30px;text-align:right;font-style:normal}
+.track{position:relative;flex:1;height:9px;background:#383838;border:1px solid #8b8b8b}
+.track:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#848484}
+.track b{position:absolute;top:0;bottom:0;display:block}
+.track b.pos{background:#2e7d32}.track b.neg{background:#c62828;right:50%}
 table{border-collapse:collapse;width:100%;margin-top:10px}
 th,td{border:1px solid #3a424b;padding:7px 10px;text-align:left}
 th{background:#2f363e;color:#b8c4d0}
@@ -138,10 +167,20 @@ th{background:#2f363e;color:#b8c4d0}
 <tr><td>生命恢复 regeneration</td><td></td><td></td><td></td><td>+2</td></tr>
 <tr><td>幸运 luck</td><td></td><td>+2</td><td></td><td></td></tr>
 </table>
-<p style=\"color:#9aa4b0;margin-top:22px\">GUI 背景：176×166 原版灰阶内凹风格，与机器面板一致。</p>
+<h2>面板布局预览（198×232）</h2>
+<div class=\"mock\">
+<h3>玩家生物档案</h3>
+<div class=\"slots\"><i></i><i></i><i class=\"locked\">×</i><i class=\"locked\">×</i><i class=\"locked\">×</i><i class=\"locked\">×</i></div>
+<div class=\"row\"><span>力量</span><div class=\"track\"><b class=\"pos\" style=\"left:50%;width:16%\"></b></div><em class=\"pos\">+4</em></div>
+<div class=\"row\"><span>幸运</span><div class=\"track\"><b class=\"neg\" style=\"width:10%\"></b></div><em class=\"neg\">-2</em></div>
+<div class=\"row\"><span>专注度</span><div class=\"track\"><b class=\"pos\" style=\"left:50%;width:6%\"></b></div><em class=\"pos\">+1</em></div>
+<div class=\"row\"><span>免疫力</span><div class=\"track\"><b class=\"pos\" style=\"left:50%;width:20%\"></b></div><em class=\"pos\">+5</em></div>
+</div>
+<p>进度条以 <b>0 为中心</b>：正值向右填充绿色，负值向左填充红色；每点体质占 2 像素，满值 ±20 对应半条。</p>
+<p style=\"color:#9aa4b0;margin-top:22px\">GUI 背景：198×232 原版灰阶内凹风格，与机器面板一致；体质行距由 11 像素增大到 18 像素。</p>
 </div></body></html>
 """
 with open(PREVIEW, 'w', encoding='utf-8') as f:
     f.write(html)
 
-print('player bio assets: GUI 176x166, unlocker 16x16, preview page')
+print('player bio assets: GUI 198x232, 4 constitution bars, unlocker 16x16, preview page')
