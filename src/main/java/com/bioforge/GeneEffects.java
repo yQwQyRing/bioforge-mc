@@ -308,7 +308,7 @@ public final class GeneEffects {
                 attachOnHit(attacker, target, "SLOW_ARROW", "minecraft:slowness", 60, 0);
                 attachOnHit(attacker, target, "DIG_SLOW_ATTACK", "minecraft:mining_fatigue", 100, 2);
                 GeneEffectRules.Spec fire = specOf(attacker, "FIRE_ATTACK");
-                if (fire != null) target.setSecondsOnFire((int) fire.value());
+                if (fire != null) target.setRemainingFireTicks((int) fire.value() * 20);
                 GeneEffectRules.Spec spit = specOf(attacker, "SPIT");
                 if (spit != null && attacker.getRandom().nextFloat() < spit.value()) {
                     target.hurt(target.damageSources().playerAttack(attacker), 3.0F);
@@ -361,7 +361,7 @@ public final class GeneEffects {
         if (!(event.getPlayer() instanceof ServerPlayer player)) return;
         if (specOf(player, "GOLD_FORTUNE") == null) return;
         BlockState state = event.getState();
-        if (state.is(Blocks.GOLD_ORE) || state.is(Blocks.DEEP_SLATE_GOLD_ORE)) {
+        if (state.is(Blocks.GOLD_ORE) || state.is(Blocks.DEEPSLATE_GOLD_ORE)) {
             Block.popResource(player.level(), event.getPos(), new ItemStack(Items.RAW_GOLD));
         }
     }
