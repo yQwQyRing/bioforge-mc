@@ -15,5 +15,6 @@ public final class BioForgeClient {
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(BioForgeMod.PROCESSOR_MENU.get(), ProcessorScreen::new);
         event.register(BioForgeMod.GENE_EDITOR_MENU.get(), GeneEditorScreen::new);
+        event.register(BioForgeMod.GENE_EXTRACTOR_MENU.get(), GeneExtractorScreen::new);
     }
 }

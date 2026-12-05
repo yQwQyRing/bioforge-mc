@@ -34,5 +34,9 @@ public class TraitItem extends Item {
             tooltip.add(Component.translatable("tooltip.bioforge.gene_slots",
                     geneSlots.replace(",", " + ")));
         }
+        String source = stack.getOrDefault(ModDataComponents.GENE_SOURCE.get(), "");
+        if (!source.isEmpty()) {
+            tooltip.add(Component.translatable("tooltip.bioforge.gene_source", source));
+        }
     }
 }

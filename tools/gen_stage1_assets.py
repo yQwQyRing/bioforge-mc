@@ -6,8 +6,7 @@ PREVIEW = r'E:\工作站\BioForge\docs\assets-preview.html'
 
 
 def png_bytes(px):
-    # 关键：IHDR 的 color type 必须与实际每像素通道数一致，否则 Minecraft 的
-    # PNG 解码器会拒绝加载（浏览器通常更宽容，所以预览页看不出问题）。
+    # 物品贴图必须带 alpha 通道；RGB(2) 会让透明区域变成物品栏里的黑色方块。
     channels = len(px[0][0])
     color_type = 2 if channels == 3 else 6  # 2=RGB, 6=RGBA
     raw = b''.join(b'\x00' + bytes(v for p in row for v in p) for row in px)
@@ -19,12 +18,13 @@ def png_bytes(px):
 
 
 class Canvas:
-    def __init__(self, bg=(0, 0, 0)):
-        self.px = [[tuple(bg) for _ in range(16)] for _ in range(16)]
+    def __init__(self, bg=(0, 0, 0, 0)):
+        color = tuple(bg) if len(bg) == 4 else (bg[0], bg[1], bg[2], 255)
+        self.px = [[color for _ in range(16)] for _ in range(16)]
 
     def set(self, x, y, c):
         if 0 <= x < 16 and 0 <= y < 16:
-            self.px[y][x] = tuple(c)
+            self.px[y][x] = tuple(c) if len(c) == 4 else (c[0], c[1], c[2], 255)
 
     def rect(self, x0, y0, x1, y1, c):
         for y in range(y0, y1 + 1):
@@ -114,7 +114,7 @@ item_textures = {}
 
 
 def item(name, draw):
-    c = Canvas((0, 0, 0))
+    c = Canvas()  # 透明底，物品栏直接透出原版槽位 UI
     draw(c)
     c.save(os.path.join(ROOT, 'textures', 'item', name + '.png'))
     item_textures[name] = c
@@ -174,11 +174,86 @@ def d_spoiled(c):
     for x, y in ((5, 7), (9, 6), (7, 5), (10, 9)): c.disc(x, y, 1, (100, 150, 80))
 
 
+def d_nutrient(c):
+    c.rect(6, 1, 9, 3, (120, 130, 135)); c.rect(5, 3, 10, 14, (235, 240, 235))
+    c.rect(5, 7, 10, 13, (105, 195, 130)); c.rect(4, 4, 11, 4, (180, 190, 185))
+
+
+def d_sample_crop(c):
+    c.line(8, 14, 8, 6, (95, 145, 70))
+    for x, y in ((7, 11), (9, 10), (7, 8), (9, 7)):
+        c.disc(x, y, 2, (110, 180, 85))
+    c.set(6, 10, (150, 210, 110)); c.set(10, 9, (150, 210, 110))
+
+
+def d_culture(c):
+    c.disc(8, 8, 7, (225, 230, 230)); c.disc(8, 8, 6, (190, 205, 210))
+    c.disc(8, 8, 5, (205, 225, 205))
+    for x, y in ((6, 6), (10, 7), (7, 10), (11, 10), (5, 9)):
+        c.disc(x, y, 1, (80, 160, 95))
+
+
+def d_plasmid(c, accent=None):
+    for x in range(16):
+        for y in range(16):
+            d = (x - 7.5) ** 2 + (y - 7.5) ** 2
+            if 18 <= d <= 32:
+                c.set(x, y, (70, 130, 190))
+            if 30 <= d <= 38:
+                c.set(x, y, (45, 90, 140))
+    if accent:
+        c.rect(2, 6, 5, 8, accent)
+        c.rect(10, 4, 13, 6, accent)
+
+
+def d_gene_fragment(c):
+    # 所有基因片段共用这张贴图；具体性状由物品标签（数据组件）区分。
+    c.rect(1, 6, 14, 9, (235, 235, 230))
+    c.rect(1, 6, 14, 6, (150, 155, 160))
+    c.rect(1, 9, 14, 9, (150, 155, 160))
+    for x, col in ((3, (205, 80, 80)), (6, (90, 180, 105)),
+                   (9, (80, 130, 205)), (12, (205, 175, 70))):
+        c.rect(x, 7, x + 1, 8, col)
+    c.rect(2, 3, 6, 5, (120, 90, 180))
+
+
+def d_strain(c, stable=False):
+    c.disc(8, 8, 7, (230, 232, 228)); c.disc(8, 8, 6, (200, 210, 200))
+    base = (80, 165, 90) if stable else (90, 150, 200)
+    for x, y in ((6, 6), (10, 7), (7, 10), (11, 10), (5, 9)):
+        c.disc(x, y, 2, base)
+    if stable:
+        c.rect(3, 12, 12, 14, (120, 190, 110))
+
+
+def d_metabolite(c):
+    c.rect(6, 1, 9, 3, (120, 125, 130)); c.rect(5, 3, 10, 14, (230, 235, 238))
+    c.rect(5, 8, 10, 13, (200, 160, 80)); c.rect(4, 4, 11, 4, (180, 185, 190))
+
+
 for n, d in [('sampler', d_sampler), ('wild_yeast', d_yeast), ('sample_microbe', d_microbe),
              ('tissue_sample', d_tissue), ('ferment_mix', d_ferment), ('ethanol', d_ethanol),
              ('lactic_acid', d_lactic), ('culture_medium', d_medium), ('identified_sample', d_identified),
-             ('crude_product', d_crude), ('spent_broth', d_spent), ('spoiled_batch', d_spoiled)]:
+             ('crude_product', d_crude), ('spent_broth', d_spent), ('spoiled_batch', d_spoiled),
+             ('nutrient', d_nutrient), ('sample_crop', d_sample_crop), ('culture', d_culture),
+             ('plasmid_empty', d_plasmid), ('gene_fragment', d_gene_fragment),
+             ('metabolite', d_metabolite), ('strain_engineered', d_strain),
+             ('strain_stable', lambda c: d_strain(c, True))]:
     item(n, d)
+
+# 基因片段共用贴图：旧三个 ID 仍可读取旧存档，但外观与新 gene_fragment 一致。
+gene_png = open(os.path.join(ROOT, 'textures', 'item', 'gene_fragment.png'), 'rb').read()
+for legacy in ('gene_yield', 'gene_glow', 'gene_hardy'):
+    with open(os.path.join(ROOT, 'textures', 'item', legacy + '.png'), 'wb') as f:
+        f.write(gene_png)
+    with open(os.path.join(ROOT, 'models', 'item', legacy + '.json'), 'w', encoding='utf-8') as f:
+        json.dump({'parent': 'minecraft:item/generated',
+                   'textures': {'layer0': 'bioforge:item/gene_fragment'}}, f, indent=2)
+
+# 工程质粒沿用空质粒轮廓，只加一枚性状色标。
+for n, accent in (('plasmid_yield', (90, 190, 110)), ('plasmid_glow', (220, 190, 70)),
+                  ('plasmid_hardy', (150, 110, 190))):
+    item(n, lambda c, a=accent: d_plasmid(c, a))
 
 
 # ---------- 方块模型：按真实结构拆分多个部件 ----------

@@ -44,11 +44,15 @@ jobs:
           javac -d /tmp/bf-blueprint-check \
             src/main/java/com/bioforge/MultiblockBlueprints.java \
             src/main/java/com/bioforge/GeneEditorLayout.java \
+            src/main/java/com/bioforge/GeneTraitRules.java \
             tools/BlueprintSelfCheck.java \
-            tools/GeneEditorSelfCheck.java
+            tools/GeneEditorSelfCheck.java \
+            tools/RecipeSelfCheck.java
           java -cp /tmp/bf-blueprint-check BlueprintSelfCheck
           java -cp /tmp/bf-blueprint-check GeneEditorSelfCheck \
             src/main/resources/assets/bioforge/textures/gui/gene_editor.png
+          java -cp /tmp/bf-blueprint-check RecipeSelfCheck \
+            src/main/resources/data/bioforge/recipe
 
       - name: Build
         run: ./gradlew build --no-daemon --stacktrace 2>&1 | tee build-output.log

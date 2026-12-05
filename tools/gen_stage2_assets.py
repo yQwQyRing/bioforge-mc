@@ -26,12 +26,13 @@ def png_bytes(px):
 
 
 class Canvas:
-    def __init__(self, bg=(0, 0, 0)):
-        self.px = [[tuple(bg) for _ in range(16)] for _ in range(16)]
+    def __init__(self, bg=(0, 0, 0, 0)):
+        color = tuple(bg) if len(bg) == 4 else (bg[0], bg[1], bg[2], 255)
+        self.px = [[color for _ in range(16)] for _ in range(16)]
 
     def set(self, x, y, c):
         if 0 <= x < 16 and 0 <= y < 16:
-            self.px[y][x] = tuple(c)
+            self.px[y][x] = tuple(c) if len(c) == 4 else (c[0], c[1], c[2], 255)
 
     def rect(self, x0, y0, x1, y1, c):
         for y in range(y0, y1 + 1):

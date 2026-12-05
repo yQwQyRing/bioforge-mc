@@ -171,6 +171,10 @@ public class GeneEditorBlockEntity extends BlockEntity implements Container, Men
     /** 基因片段物品 → 性状 ID。 */
     private static String geneTrait(ItemStack stack) {
         if (stack.isEmpty()) return null;
+        if (stack.is(BioForgeMod.GENE_FRAGMENT.get())) {
+            String trait = stack.getOrDefault(ModDataComponents.GENE_TRAIT.get(), "");
+            return trait.isEmpty() ? null : trait;
+        }
         if (stack.is(BioForgeMod.GENE_YIELD.get())) return "yield_up";
         if (stack.is(BioForgeMod.GENE_GLOW.get())) return "bioluminescent";
         if (stack.is(BioForgeMod.GENE_HARDY.get())) return "stress_tolerant";

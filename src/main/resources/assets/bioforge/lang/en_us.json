@@ -59,5 +59,18 @@
   "gui.bioforge.gene_editor.slot.output": "Output: take the finished product",
   "block.bioforge.machine_frame": "Industrial Steel Frame",
   "block.bioforge.machine_glass": "Reinforced Observation Glass",
-  "block.bioforge.machine_pipe": "Copper Pipe"
+  "block.bioforge.machine_pipe": "Copper Pipe",
+  "item.bioforge.gene_fragment": "Gene Fragment",
+  "block.bioforge.gene_extractor": "Gene Extractor",
+  "tooltip.bioforge.gene_fragment.use": "Right click: gain %s for 60 seconds",
+  "tooltip.bioforge.gene_fragment.legacy": "Legacy gene fragment (kept from old world)",
+  "tooltip.bioforge.gene_source": "Source: %s",
+  "gui.bioforge.processor.slot.input": "Input: material depends on the machine",
+  "gui.bioforge.processor.slot.reagent": "Reagent: only the shaker needs an identified sample",
+  "gui.bioforge.processor.slot.output": "Output: take the processed item",
+  "gui.bioforge.processor.slot.byproduct": "Byproduct: spent broth and similar",
+  "gui.bioforge.gene_extractor.choose": "Choose a gene trait to extract:",
+  "gui.bioforge.gene_extractor.empty": "Insert a tissue sample carrying a source tag",
+  "gui.bioforge.gene_extractor.slot.input": "Tissue sample: dropped by killed mobs",
+  "gui.bioforge.gene_extractor.slot.output": "Output: take the tagged gene fragment"
 }

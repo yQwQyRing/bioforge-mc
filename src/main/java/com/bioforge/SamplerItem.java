@@ -9,6 +9,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.player.Player;
 
@@ -30,6 +31,15 @@ public class SamplerItem extends Item {
         }
         BlockPos pos = context.getClickedPos();
         BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof CropBlock) {
+            // 作物样本改为实地采样，不再由工作台合成。
+            give(player, new ItemStack(BioForgeMod.SAMPLE_CROP.get()));
+            if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
+                context.getItemInHand().hurtAndBreak(1, serverLevel, serverPlayer, broken -> { });
+            }
+            player.getCooldowns().addCooldown(this, 20);
+            return InteractionResult.SUCCESS;
+        }
         if (!state.is(BlockTags.DIRT)) {
             return InteractionResult.PASS;
         }

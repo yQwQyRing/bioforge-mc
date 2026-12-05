@@ -40,4 +40,16 @@ public final class ModDataComponents {
             REGISTRAR.registerComponentType("gene_slots", builder -> builder
                     .persistent(Codec.STRING)
                     .networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
+    /** 单个基因片段携带的性状 ID，由基因提取器按生物来源写入。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> GENE_TRAIT =
+            REGISTRAR.registerComponentType("gene_trait", builder -> builder
+                    .persistent(Codec.STRING)
+                    .networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
+    /** 组织样本的生物来源 ID，例如 minecraft:frog。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> GENE_SOURCE =
+            REGISTRAR.registerComponentType("gene_source", builder -> builder
+                    .persistent(Codec.STRING)
+                    .networkSynchronized(ByteBufCodecs.STRING_UTF8));
 }

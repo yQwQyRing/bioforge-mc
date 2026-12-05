@@ -91,7 +91,8 @@ public class ProcessorBlockEntity extends BlockEntity implements Container, Menu
         if (!input.isEmpty()) return false;
         switch (kind()) {
             case FERMENT:
-                return is(stack, BioForgeMod.FERMENT_MIX) || is(stack, BioForgeMod.SAMPLE_MICROBE);
+                return is(stack, BioForgeMod.FERMENT_MIX) || is(stack, BioForgeMod.SAMPLE_MICROBE)
+                        || is(stack, BioForgeMod.STRAIN_STABLE);
             case MICROSCOPE:
                 return is(stack, BioForgeMod.SAMPLE_MICROBE);
             case AUTOCLAVE:
@@ -101,7 +102,7 @@ public class ProcessorBlockEntity extends BlockEntity implements Container, Menu
             case CENTRIFUGE:
                 return is(stack, BioForgeMod.CULTURE);
             case PCR:
-                return id(stack).startsWith("bioforge:gene_");
+                return id(stack).startsWith("bioforge:gene_") || is(stack, BioForgeMod.CRUDE_PRODUCT);
             default:
                 return false;
         }
@@ -161,7 +162,9 @@ public class ProcessorBlockEntity extends BlockEntity implements Container, Menu
     private void finish() {
         switch (kind()) {
             case FERMENT:
-                if (is(input, BioForgeMod.FERMENT_MIX)) {
+                if (is(input, BioForgeMod.STRAIN_STABLE)) {
+                    output = new ItemStack(BioForgeMod.METABOLITE.get(), 2);
+                } else if (is(input, BioForgeMod.FERMENT_MIX)) {
                     output = new ItemStack(BioForgeMod.ETHANOL.get());
                 } else {
                     output = new ItemStack(BioForgeMod.LACTIC_ACID.get());
@@ -201,8 +204,13 @@ public class ProcessorBlockEntity extends BlockEntity implements Container, Menu
                 input = ItemStack.EMPTY;
                 break;
             case PCR:
-                output = input.copy();
-                output.setCount(2);
+                if (is(input, BioForgeMod.CRUDE_PRODUCT)) {
+                    // 质粒提取：粗产物 → 两份空质粒（不再走工作台配方）。
+                    output = new ItemStack(BioForgeMod.PLASMID_EMPTY.get(), 2);
+                } else {
+                    output = input.copy();
+                    output.setCount(2);
+                }
                 input = ItemStack.EMPTY;
                 break;
             default:

@@ -58,6 +58,8 @@ public class BioForgeMod {
     public static final DeferredItem<Item> BUFFER_SOLUTION = ITEMS.register("buffer_solution", () -> new TraitItem(""));
     public static final DeferredItem<Item> RECOMBINANT_PLASMID = ITEMS.register("recombinant_plasmid", () -> new TraitItem(""));
     public static final DeferredItem<Item> FAILED_CULTURE = ITEMS.register("failed_culture", () -> new TraitItem(""));
+    /** 所有基因片段共用一张贴图，性状由 gene_trait 组件区分。 */
+    public static final DeferredItem<Item> GENE_FRAGMENT = ITEMS.register("gene_fragment", GeneFragmentItem::new);
 
     // 灰模流程物品
     public static final DeferredItem<Item> SAMPLE_CROP = ITEMS.register("sample_crop", () -> new TraitItem(""));
@@ -106,6 +108,12 @@ public class BioForgeMod {
     public static final DeferredItem<BlockItem> GENE_EDITOR_ITEM =
             ITEMS.registerSimpleBlockItem("gene_editor", GENE_EDITOR);
 
+    /** 阶段2：单方块基因提取器，组织样本 → 带标签的基因片段。 */
+    public static final DeferredBlock<Block> GENE_EXTRACTOR =
+            BLOCKS.register("gene_extractor", GeneExtractorBlock::new);
+    public static final DeferredItem<BlockItem> GENE_EXTRACTOR_ITEM =
+            ITEMS.registerSimpleBlockItem("gene_extractor", GENE_EXTRACTOR);
+
     // 阶段3 预留：工业结构部件（钢架 / 玻璃观察窗 / 铜管），阶段2暂不出现在创造模式
     public static final DeferredBlock<Block> MACHINE_FRAME =
             BLOCKS.register("machine_frame", () -> new Block(BlockBehaviour.Properties.of()
@@ -127,6 +135,10 @@ public class BioForgeMod {
             BLOCK_ENTITIES.register("gene_editor", () -> BlockEntityType.Builder.of(GeneEditorBlockEntity::new,
                     GENE_EDITOR.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GeneExtractorBlockEntity>> GENE_EXTRACTOR_BE =
+            BLOCK_ENTITIES.register("gene_extractor", () -> BlockEntityType.Builder.of(GeneExtractorBlockEntity::new,
+                    GENE_EXTRACTOR.get()).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ProcessorBlockEntity>> PROCESSOR_BE =
             BLOCK_ENTITIES.register("processor", () -> BlockEntityType.Builder.of(ProcessorBlockEntity::new,
                     FERMENTATION_BARREL.get(),
@@ -143,6 +155,9 @@ public class BioForgeMod {
     /** 单方块基因编辑器菜单：质粒 + 3~5 基因槽 + 缓冲液 + 限制酶 + 产物。 */
     public static final DeferredHolder<MenuType<?>, MenuType<GeneEditorMenu>> GENE_EDITOR_MENU =
             MENUS.register("gene_editor", () -> IMenuTypeExtension.create(GeneEditorMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<GeneExtractorMenu>> GENE_EXTRACTOR_MENU =
+            MENUS.register("gene_extractor", () -> IMenuTypeExtension.create(GeneExtractorMenu::new));
 
     // 阶段3 占位方块，后续替换为分级生物反应器
     public static final DeferredBlock<Block> BIOREACTOR = BLOCKS.registerSimpleBlock("bioreactor",
@@ -175,6 +190,8 @@ public class BioForgeMod {
                         output.accept(CENTRIFUGE_ITEM.get());
                         output.accept(PCR_THERMAL_CYCLER_ITEM.get());
                         output.accept(GENE_EDITOR_ITEM.get());
+                        output.accept(GENE_EXTRACTOR_ITEM.get());
+                        output.accept(GENE_FRAGMENT.get());
                         output.accept(RESTRICTION_ENZYME.get());
                         output.accept(BUFFER_SOLUTION.get());
                         output.accept(RECOMBINANT_PLASMID.get());

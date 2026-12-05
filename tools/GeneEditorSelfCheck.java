@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.util.zip.InflaterInputStream;
 
 import com.bioforge.GeneEditorLayout;
+import com.bioforge.GeneTraitRules;
 
 /**
  * 单方块质粒构建仪的布局自检：验证 3~5 个基因槽的解锁边界，
@@ -28,6 +29,18 @@ public final class GeneEditorSelfCheck {
         require(GeneEditorLayout.GENE_SLOTS_MIN == 3, "最小基因槽不是 3");
         require(GeneEditorLayout.GENE_SLOTS_MAX == 5, "最大基因槽不是 5");
         System.out.println("GENE EDITOR LAYOUT OK: 3 -> 4 -> 5 slots");
+
+        require(GeneTraitRules.options("minecraft:frog").contains(GeneTraitRules.JUMP),
+                "青蛙必须能提供跳跃提升性状");
+        require(GeneTraitRules.validTrait(GeneTraitRules.JUMP), "跳跃性状未注册");
+        require(GeneTraitRules.options("minecraft:unknown_mob").size() >= 2,
+                "未知生物也必须提供至少两个基因选项");
+        for (String trait : GeneTraitRules.options("minecraft:blaze")) {
+            require(!GeneTraitRules.label(trait).isEmpty(), "性状缺少中文标签: " + trait);
+            require(GeneTraitRules.effectName(trait).startsWith("minecraft:"),
+                    "性状缺少药水效果映射: " + trait);
+        }
+        System.out.println("GENE TRAITS OK: frog -> jump_boost, all traits labelled");
 
         if (args.length > 0) {
             byte[] png = Files.readAllBytes(Path.of(args[0]));
