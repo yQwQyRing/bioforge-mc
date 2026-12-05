@@ -34,7 +34,7 @@ public final class ModDataComponents {
     /**
      * 阶段2：重组质粒/工程菌株携带的基因槽位。
      * 以逗号分隔的性状 ID 存储，例如 "yield_up,stress_tolerant"。
-     * 最多 5 个槽位，当前编辑器开放 3 个基因片段槽。
+     * 单方块编辑器按填入数量动态开放 3~5 个槽位，最多记录 5 个性状。
      */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> GENE_SLOTS =
             REGISTRAR.registerComponentType("gene_slots", builder -> builder

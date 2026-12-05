@@ -15,18 +15,6 @@ public final class MultiblockBlueprints {
     private MultiblockBlueprints() {
     }
 
-    /** 阶段2 基因编辑器：3×3×3 生物安全柜，主控制器位于 (1,1,0)。 */
-    public static String[] geneEditorRows() {
-        return new String[]{
-                // y=0 底座
-                "FFF", "FCF", "FFF",
-                // y=1 工作腔
-                "FMG", "C*C", "GGG",
-                // y=2 顶盖
-                "FFF", "FPF", "FFF"
-        };
-    }
-
     /** 阶段3 发酵罐：5×5×5 工业发酵罐，主控制器位于 (2,2,0)。 */
     public static String[] bioreactorRows() {
         List<String> rows = new ArrayList<>();

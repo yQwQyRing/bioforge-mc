@@ -19,32 +19,28 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * 阶段2 基因编辑器主控制器（沉浸工程风格多方块）。
- * 方块带水平朝向，决定 3D 图纸相对世界的旋转；工程师锤右击可激活/拆散结构。
+ * 阶段2 单方块「质粒构建仪」。右键打开 GUI：
+ * 空质粒 → 3~5 个基因片段 → 缓冲液 + 限制酶 → 重组质粒。
+ * 方块朝向仅决定模型正面，不再参与任何结构校验。
  */
 public class GeneEditorBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    /** 工程师锤激活后切换为 3×3×3 整体大模型（IE 焦炉式视觉）。 */
-    public static final BooleanProperty ASSEMBLED = BooleanProperty.create("assembled");
 
     public GeneEditorBlock() {
         super(Block.Properties.of().mapColor(MapColor.STONE).strength(3.0f)
                 .requiresCorrectToolForDrops().noOcclusion());
-        registerDefaultState(stateDefinition.any()
-                .setValue(FACING, Direction.NORTH)
-                .setValue(ASSEMBLED, false));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, ASSEMBLED);
+        builder.add(FACING);
     }
 
     @Override
@@ -82,12 +78,7 @@ public class GeneEditorBlock extends Block implements EntityBlock {
         if (level.isClientSide() || hand != InteractionHand.MAIN_HAND) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        // 手持工程师锤时交给物品的 useOn 处理组装/拆散
-        if (stack.is(BioForgeMod.ENGINEERS_HAMMER.get())) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        }
-        BlockEntity entity = level.getBlockEntity(pos);
-        if (!(entity instanceof GeneEditorBlockEntity editor)) {
+        if (!(level.getBlockEntity(pos) instanceof GeneEditorBlockEntity editor)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         openGui(player, editor, pos);
@@ -100,8 +91,7 @@ public class GeneEditorBlock extends Block implements EntityBlock {
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
-        BlockEntity entity = level.getBlockEntity(pos);
-        if (!(entity instanceof GeneEditorBlockEntity editor)) {
+        if (!(level.getBlockEntity(pos) instanceof GeneEditorBlockEntity editor)) {
             return InteractionResult.PASS;
         }
         if (!player.isSecondaryUseActive() && editor.hasOutput()) {

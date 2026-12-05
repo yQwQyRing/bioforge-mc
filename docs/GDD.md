@@ -126,33 +126,33 @@
 
 ## 9. 阶段二：基因工程（当前实现方案）
 
-> 依据《设计重点大纲》阶段2：多方块「基因编辑器」（生物安全柜 + 环绕冷藏），
-> 输入目标基因片段 + 载体质粒 + 限制酶 → 重组质粒；性状组合系统，每种菌 3~5 个基因槽位。
+> 依据《设计重点大纲》阶段2：单方块「质粒构建仪」，
+> 输入目标基因片段 + 载体质粒 + 缓冲液 + 限制酶 → 重组质粒；性状组合系统，每台仪器 3~5 个基因槽位。
 
-### 9.1 多方块结构（沉浸工程风格，v2）
+### 9.1 单方块仪器（已放弃多方块方案）
 
-参考沉浸工程的多方块范式：**通用结构部件 + 主控制器 + 工程师锤激活 + 3D 图纸校验**。
+旧的环绕冷藏模块、工程师锤激活与 3×3×3 整体机柜全部废弃：搭建成本和操作步骤过多。
+`gene_editor` 现在是一台带 BlockEntity 与 GUI 的单方块仪器，朝向只影响模型正面。
 
-- 结构部件方块（阶段2/3 共用）：`machine_frame` 工业钢架、`machine_glass` 加压观察窗、
-  `machine_pipe` 铜制管路、`cryo_module` 冷藏模块。
-- `gene_editor` 基因编辑器主控制器：带水平朝向，决定图纸相对世界的旋转；带 BlockEntity 与 GUI。
-- `engineers_hammer` 工程师锤：右键主控制器，图纸完全匹配则组装、再次右键拆散。
-- 图纸 `MultiblockPatterns.GENE_EDITOR`（3×3×3 生物安全柜）：底座钢架+中央冷藏、工作腔两侧冷藏+
-  前面板控制器/观察窗、顶盖钢架+排风铜管。主控制器位于前面板中心 (1,1,0)。
-- 校验逻辑：`MultiblockPattern.countInvalid()` 按朝向把图纸局部坐标旋转到世界坐标逐格比对，
-  返回不匹配格数；拆掉任一部件后 `isStructureComplete()` 为假，机器自动停机。
-- GUI 显示「结构：已组装」或「结构：未组装（图纸不符 N 格）」。
-- **阶段3 复用**：`MultiblockPatterns.BIOREACTOR`（5×5×5 工业发酵罐）使用同一套 F/G/C/P 部件
-  与校验框架，阶段3 接入生物反应器控制器方块时直接启用。结构图手册见 `docs/multiblock-blueprints.html`。
+- 交互：右键方块打开 GUI；空手且产物槽有物品时优先取出产物。
+- GUI 槽位：质粒 1 格 + 基因片段最多 5 格 + 缓冲液 1 格 + 限制酶 1 格 + 产物 1 格。
+- 动态解锁：`GeneEditorLayout.visibleGeneSlots(filled)` 决定可见基因槽数，未放质粒时 0，
+  放入质粒后 3 个；插满第 3 个解锁第 4 个，插满第 4 个解锁第 5 个，最多 5 个。
+  未解锁槽位在 GUI 上盖暗板且服务端拒绝投料/取物。
+- 资产：`tools/gen_gene_editor_assets.py` 生成单方块模型、4 朝向 blockstate、176×166 GUI 背景，
+  预览页见 `docs/gene-editor.html`。
+- **阶段3 复用**：`MultiblockPatterns.BIOREACTOR`（5×5×5 工业发酵罐）仍保留 F/G/P 部件与
+  校验框架，阶段2 的结构部件不再出现在创造模式。
 
 ### 9.2 物品链与数据组件
 
 - 新增 `restriction_enzyme` 限制酶：由阶段1离心产物 `crude_product` + 玻璃瓶合成，作为稳定试剂来源。
+- 新增 `buffer_solution` 缓冲液：培养基 + 糖合成（一次 2 瓶），重组反应必需试剂。
 - 新增 `recombinant_plasmid` 重组质粒：携带 `bioforge:gene_slots` 组件，
   以逗号分隔的性状 ID 记录插入的基因组合（如 `yield_up,stress_tolerant`）。
 - 新增 `failed_culture` 失败培养物：转化失败产物，避免死局，可销毁重来。
 - 新增数据组件 `bioforge:gene_slots`：Codec.STRING + STRING_UTF8 网络同步。
-- 当前开放 3 个基因槽位（GUI 对应 3 个基因片段槽），代码层面槽位数量可扩展到 5。
+- 基因槽位按填入数量动态开放 3~5 个，上限 5；规则抽成不依赖 MC 的 `GeneEditorLayout` 供 CI 自检。
 
 ### 9.3 编辑器的三种工作模式
 
@@ -160,8 +160,8 @@
 
 | 模式 | 主输入 | 辅输入 | 产出 | 耗时 | 规则 |
 | ---- | ------ | ------ | ---- | ---- | ---- |
-| 重组 | `plasmid_empty` | 1~3 个基因片段 + `restriction_enzyme` | `recombinant_plasmid` | 200 tick | 收集所有基因片段性状写入 gene_slots |
-| 转化 | `recombinant_plasmid` | `culture` | `strain_engineered` 或 `failed_culture` | 240 tick | 成功率 = 85% − 5%/基因数 − 污染值/10，失败产失败培养物 |
+| 重组 | `plasmid_empty` | 1~5 个基因片段 + `buffer_solution` + `restriction_enzyme` | `recombinant_plasmid` | 200 tick | 收集所有基因片段性状写入 gene_slots，消耗全部试剂与片段 |
+| 转化 | `recombinant_plasmid` | `culture`（缓冲液槽） | `strain_engineered` 或 `failed_culture` | 240 tick | 成功率 = 85% − 5%/基因数 − 污染值/10，失败产失败培养物 |
 | 筛选 | `strain_engineered` | 无 | `strain_stable` | 180 tick | 继承 gene_slots，表达强度 +1（上限 3），污染清零 |
 
 - 转化与筛选产物**继承**重组质粒的 gene_slots，性状组合一路传递到稳定菌株。
@@ -169,12 +169,11 @@
 
 ### 9.4 验收标准
 
-1. 按 `docs/multiblock-blueprints.html` 的分层图搭出 3×3×3 生物安全柜，用工程师锤右键主控制器激活；
-   GUI 显示「结构：已组装」，拆掉任一部件后自动停机。
-2. 插入 2~3 种基因片段，产出的重组质粒 tooltip 显示组合性状，无串味。
-3. 转化有成功/失败两种反馈，成功菌株继承全部插入性状；筛选后表达强度提升。
-4. GUI 正确显示结构状态、工作模式与进度；多方块与 UI 资源正常加载。
-5. CI 编译通过，新 jar 包含全部新物品、方块、组件与配方。
+1. 放置单方块质粒构建仪，右键打开 GUI；未放质粒时基因槽锁定，放入空质粒后显示 3 个。
+2. 插入 2~5 种基因片段，第 3/4 个槽位按规则解锁；产出的重组质粒 tooltip 显示组合性状，无串味。
+3. 缓冲液与限制酶缺一不可，两者齐全后才开始计时；转化有成功/失败两种反馈，筛选后表达强度提升。
+4. GUI 正确显示工作模式、基因槽数与进度；模型、贴图和 UI 资源正常加载。
+5. CI 编译通过，`GeneEditorSelfCheck` 验证 3→4→5 槽边界与 GUI 尺寸，新 jar 包含全部新物品、方块、组件与配方。
 
 ---
 

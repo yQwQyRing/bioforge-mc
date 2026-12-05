@@ -13,18 +13,20 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 基因编辑器菜单：6 个机器槽 + 玩家背包与快捷栏。
- * 进度、工作模式、处理时长与结构连接数通过 DataSlot 同步。
+ * 单方块基因编辑器菜单：1 质粒槽 + 最多 5 基因槽 + 缓冲液槽 + 限制酶槽 + 产物槽，
+ * 加玩家背包与快捷栏。进度、模式与可见基因槽数通过 DataSlot 同步。
  */
 public class GeneEditorMenu extends AbstractContainerMenu {
+    private static final int MACHINE_END = GeneEditorBlockEntity.SLOT_COUNT;
+    private static final int MAIN_END = MACHINE_END + 27;
+    private static final int HOTBAR_END = MAIN_END + 9;
+
     private final GeneEditorBlockEntity editor;
     private final ContainerLevelAccess access;
     private int progress = 0;
     private int mode = GeneEditorBlockEntity.MODE_NONE;
     private int maxTicks = 1;
-    /** 0=已组装，>0=缺失格数，-1=尚未校验。 */
-    private int structureInvalid = -1;
-    private int assembled = 0;
+    private int visibleGeneSlots = 0;
 
     public GeneEditorMenu(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf extraData) {
         this(containerId, playerInventory, null, extraData.readBlockPos());
@@ -41,17 +43,27 @@ public class GeneEditorMenu extends AbstractContainerMenu {
                 ? ContainerLevelAccess.NULL
                 : ContainerLevelAccess.create(editor.getLevel(), pos);
 
-        Container container = editor == null ? new SimpleContainer(GeneEditorBlockEntity.SLOT_COUNT) : editor;
+        Container container = editor == null
+                ? new SimpleContainer(GeneEditorBlockEntity.SLOT_COUNT)
+                : editor;
 
         addSlot(limitedSlot(container, GeneEditorBlockEntity.SLOT_PRIMARY, 8, 32));
         addSlot(limitedSlot(container, GeneEditorBlockEntity.SLOT_GENE1, 44, 32));
         addSlot(limitedSlot(container, GeneEditorBlockEntity.SLOT_GENE2, 68, 32));
         addSlot(limitedSlot(container, GeneEditorBlockEntity.SLOT_GENE3, 92, 32));
-        addSlot(limitedSlot(container, GeneEditorBlockEntity.SLOT_REAGENT, 8, 62));
-        addSlot(new Slot(container, GeneEditorBlockEntity.SLOT_OUTPUT, 140, 46) {
+        addSlot(limitedSlot(container, GeneEditorBlockEntity.SLOT_GENE4, 116, 32));
+        addSlot(limitedSlot(container, GeneEditorBlockEntity.SLOT_GENE5, 140, 32));
+        addSlot(limitedSlot(container, GeneEditorBlockEntity.SLOT_BUFFER, 8, 54));
+        addSlot(limitedSlot(container, GeneEditorBlockEntity.SLOT_ENZYME, 32, 54));
+        addSlot(new Slot(container, GeneEditorBlockEntity.SLOT_OUTPUT, 140, 54) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
+            }
+
+            @Override
+            public int getMaxStackSize() {
+                return 1;
             }
         });
 
@@ -92,23 +104,12 @@ public class GeneEditorMenu extends AbstractContainerMenu {
         addDataSlot(new DataSlot() {
             @Override
             public int get() {
-                return editor == null ? structureInvalid : editor.countInvalidBlocks();
+                return editor == null ? visibleGeneSlots : editor.visibleGeneSlots();
             }
 
             @Override
             public void set(int value) {
-                structureInvalid = value;
-            }
-        });
-        addDataSlot(new DataSlot() {
-            @Override
-            public int get() {
-                return editor == null ? assembled : (editor.isAssembled() ? 1 : 0);
-            }
-
-            @Override
-            public void set(int value) {
-                assembled = value;
+                visibleGeneSlots = value;
             }
         });
 
@@ -130,6 +131,11 @@ public class GeneEditorMenu extends AbstractContainerMenu {
                     return slotIndex != GeneEditorBlockEntity.SLOT_OUTPUT;
                 }
                 return editor.canPlaceInSlot(slotIndex, stack);
+            }
+
+            @Override
+            public boolean mayTake(ItemStack stack) {
+                return editor == null || editor.canTakeFromSlot(slotIndex);
             }
 
             @Override
@@ -156,12 +162,8 @@ public class GeneEditorMenu extends AbstractContainerMenu {
         return mode;
     }
 
-    public int getStructureInvalid() {
-        return structureInvalid;
-    }
-
-    public boolean isAssembled() {
-        return assembled == 1;
+    public int getVisibleGeneSlots() {
+        return visibleGeneSlots;
     }
 
     @Override
@@ -172,24 +174,23 @@ public class GeneEditorMenu extends AbstractContainerMenu {
 
     @Override
     public ItemStack quickMoveStack(Player player, int slotIndex) {
-        ItemStack result = ItemStack.EMPTY;
         Slot slot = this.slots.get(slotIndex);
-        if (slot == null || !slot.hasItem()) return result;
+        if (slot == null || !slot.hasItem()) return ItemStack.EMPTY;
         ItemStack raw = slot.getItem();
-        result = raw.copy();
+        ItemStack result = raw.copy();
 
-        if (slotIndex < GeneEditorBlockEntity.SLOT_COUNT) {
-            if (!moveItemStackTo(raw, GeneEditorBlockEntity.SLOT_COUNT, 42, true)) {
+        if (slotIndex < MACHINE_END) {
+            if (!moveItemStackTo(raw, MACHINE_END, HOTBAR_END, true)) {
                 return ItemStack.EMPTY;
             }
-        } else if (slotIndex < 33) {
-            if (!moveItemStackTo(raw, 0, GeneEditorBlockEntity.SLOT_COUNT, false)
-                    && !moveItemStackTo(raw, 33, 42, false)) {
+        } else if (slotIndex < MAIN_END) {
+            if (!moveItemStackTo(raw, 0, MACHINE_END, false)
+                    && !moveItemStackTo(raw, MAIN_END, HOTBAR_END, false)) {
                 return ItemStack.EMPTY;
             }
         } else {
-            if (!moveItemStackTo(raw, 0, GeneEditorBlockEntity.SLOT_COUNT, false)
-                    && !moveItemStackTo(raw, GeneEditorBlockEntity.SLOT_COUNT, 33, false)) {
+            if (!moveItemStackTo(raw, 0, MACHINE_END, false)
+                    && !moveItemStackTo(raw, MACHINE_END, MAIN_END, false)) {
                 return ItemStack.EMPTY;
             }
         }

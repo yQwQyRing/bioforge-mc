@@ -2,15 +2,15 @@
 
 [![Build BioForge](https://github.com/yQwQyRing/bioforge-mc/actions/workflows/build.yml/badge.svg)](https://github.com/yQwQyRing/bioforge-mc/actions/workflows/build.yml)
 
-以现实生物工程为灵感的 Minecraft Mod，当前完成**灰模验证 + 设计提纲阶段0/1 + 阶段2 基因工程**。
+以现实生物工程为灵感的 Minecraft Mod，当前完成**灰模验证 + 设计提纲阶段0/1 + 阶段2 单方块基因工程**。
 
 GitHub 仓库：https://github.com/yQwQyRing/bioforge-mc
-CI 已验证编译通过：阶段0/1 run `47319070286`，v2 资产 run `47342268104`，GUI 接入 run `47349984914`，贴图修复 run `47357135420`，模型与 UI 修复 run `47361729833`，方块遮挡修复 run（CI 回推 `daefd6d`）。构建产物：`build/artifact/bioforge-0.1.0.jar`；同一 jar 也由 CI 推送到仓库的 `artifacts/bioforge-0.1.0.jar`，便于在没有 Actions 登录态时取回。
+CI 历史验证：阶段0/1 run `47319070286`，v2 资产 run `47342268104`，GUI 接入 run `47349984914`，贴图修复 run `47357135420`，模型与 UI 修复 run `47361729833`，多方块整体机柜 run `47468965264`。构建产物：`build/artifact/bioforge-0.1.0.jar`；同一 jar 也由 CI 推送到仓库的 `artifacts/bioforge-0.1.0.jar`，便于在没有 Actions 登录态时取回。
 
 - Minecraft 1.21.1 / NeoForge 21.1.x / Java 21
 - 单人向，轻度科学抽象（基因 = 性状词条，不做真实序列计算）
 - 阶段0/1 已换成自制 v2 贴图与部件化模型；灰模配方仍复用原版材质验证闭环
-- 阶段2 基因工程：多方块基因编辑器 + 性状组合系统，全部使用自制贴图与模型
+- 阶段2 基因工程：单方块质粒构建仪 + 3~5 槽性状组合系统，全部使用自制贴图与模型
 
 设计文档：[docs/GDD.md](docs/GDD.md)（含阶段2实现方案）、[docs/设计重点大纲.md](docs/设计重点大纲.md)（后续开发权威提纲）
 
@@ -19,7 +19,7 @@ CI 已验证编译通过：阶段0/1 run `47319070286`，v2 资产 run `47342268
 - `src/main/java/com/bioforge/`：注册、数据组件、tooltip 逻辑
 - `src/main/resources/data/bioforge/recipe/`：灰模流程配方（合成 + 烧炼；1.21.1 的结果字段为 `id`）
 - `src/main/resources/data/bioforge/advancement/recipes/`：配方书解锁进度（进游戏即解锁全部灰模配方）
-- `src/main/resources/assets/bioforge/`：语言文件、灰模模型
+- `src/main/resources/assets/bioforge/`：语言文件、模型与贴图
 
 ## 构建与运行
 
@@ -70,25 +70,19 @@ CI 已验证编译通过：阶段0/1 run `47319070286`，v2 资产 run `47342268
 
 CI 工作流会把构建日志写入 `build-output.log`、把 jar 复制到 `artifacts/`，并推送回仓库，便于本机无法登录 Actions 页面时诊断与取回产物。
 
-## 阶段2：基因工程
+## 阶段2：基因工程（单方块质粒构建仪）
 
-多方块「基因编辑器」采用**沉浸工程风格**：通用结构部件 + 主控制器 + 工程师锤激活 + 3D 图纸校验。
+旧的环绕冷藏模块、工程师锤与 3×3×3 整体机柜已全部废弃。现在只放置一台 `bioforge:gene_editor`，右键打开 GUI 即可构建重组质粒。
 
-- **搭建**：按 `docs/multiblock-blueprints.html` 的分层图，用工业钢架／加压观察窗／冷藏模块／铜制管路搭出 3×3×3 生物安全柜，主控制器嵌在前面板中心。
-- **激活**：手持工程师锤右键主控制器，图纸完全匹配即组装成功，机器开始运转；再次右键拆散。朝向由放置控制器时的朝向决定。
-- **整体视觉**：激活后主控制器切换为 3×3×3 整体机柜模型（钢壳＋前面板＋观察窗＋仪表＋顶部铜排风管，沉浸工程焦炉式），把内部零散结构部件包住；拆散或拆掉任一部件后外壳自动收起，恢复零散部件。由方块状态 `assembled` 驱动，客户端自动同步。
-- **停机**：拆掉任意部件后结构失效，机器自动停机并收起外壳；GUI 显示「结构：已组装」或「不符 N 格」。
-- **阶段3 复用**：5×5×5 工业发酵罐共用同一套部件与校验框架（`MultiblockPatterns.BIOREACTOR` 图纸已预留）。
-
-- **限制酶**：粗产物 + 玻璃瓶合成，编辑器重组模式的必需试剂。
-- **重组模式**：主槽放空质粒，另外 1~3 槽放基因片段，试剂槽放限制酶 → 重组质粒（携带组合性状）。
+- **操作流程**：主槽放入空质粒 → 显示 3 个基因插槽 → 插入不同基因片段（插满第 3 格解锁第 4 格、插满第 4 格解锁第 5 格，最多 5 个）→ 底部两格分别放入缓冲液和限制酶 → 约 10 秒后产物槽生成重组质粒。
+- **缓冲液**：培养基 + 糖合成，每次产出 2 瓶；与限制酶一起构成重组反应的必需试剂。
+- **限制酶**：粗产物 + 玻璃瓶合成。
 - **转化模式**：主槽放重组质粒，试剂槽放细胞培养物 → 工程菌株或失败培养物。成功率 = 85% − 5%/基因数 − 污染值/10（下限 20%）。
 - **筛选模式**：主槽放工程菌株 → 稳定菌株（继承全部基因槽位，表达强度 +1 上限 3，污染清零）。
 - 性状通过 `bioforge:gene_slots` 数据组件从质粒一路传到最终菌株，tooltip 可查看。
-- 交互：右键核心打开编辑界面；空手且产物槽有物品时优先取出产物。
-- 资产预览：`docs/assets-stage2-preview.html`、`docs/assets-stage2-gui-preview.html`（GUI 背景）。
+- 交互：右键打开编辑界面；空手且产物槽有物品时优先取出产物。方块朝向只影响模型正面。
+- 资产预览与流程说明：`docs/gene-editor.html`；生成脚本 `tools/gen_gene_editor_assets.py`。
 - 原灰模合成/烧炼配方保留兼容，但只有编辑器产出的菌株带组合性状。
+- 阶段3 发酵工程仍保留 F/G/P 结构部件与 5×5×5 图纸校验框架，阶段2 不再出现在创造模式。
 
-**验证状态**：整体机柜视觉 CI run `47468965264` 编译通过（BUILD SUCCESSFUL in 19s），产物提交 `14c6f3c`，jar 已取回：`build/artifact/bioforge-0.1.0.jar`（106,852 字节，31 个 class、29 张合法贴图、104 个 JSON，含 31 部件整体模型与 8 个 blockstate 变体）。此前崩溃修复 run `47460710505`、多方块改造 run `47457800704`、基因工程初版 run `47371164453`。
-
-**崩溃修复**：首版多方块阶段3预留图纸用 `new String[5*5*5]` 只填了 25 行，导致 `MultiblockPatterns` 静态初始化抛 `IllegalArgumentException`，拿工程师锤右键即崩溃。现把图纸数据抽到不依赖 MC 的 `MultiblockBlueprints`，用动态列表生成；CI 在编译前先跑 `tools/BlueprintSelfCheck.java` 校验两份图纸的行列数与控制器位置。
+**验证状态**：CI 在编译前先跑 `tools/BlueprintSelfCheck.java`（阶段3图纸）和 `tools/GeneEditorSelfCheck.java`（3→4→5 槽边界 + GUI 背景 176×166）。单方块改造的编译结果与 jar 路径见本次提交后的 `build-output.log` 与 `artifacts/`。

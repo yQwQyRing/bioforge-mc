@@ -1,35 +1,19 @@
 {
   "variants": {
-    "facing=north,assembled=false": {
+    "facing=north": {
       "model": "bioforge:block/gene_editor",
       "y": 0
     },
-    "facing=north,assembled=true": {
-      "model": "bioforge:block/gene_editor_formed",
-      "y": 0
-    },
-    "facing=east,assembled=false": {
+    "facing=east": {
       "model": "bioforge:block/gene_editor",
       "y": 90
     },
-    "facing=east,assembled=true": {
-      "model": "bioforge:block/gene_editor_formed",
-      "y": 90
-    },
-    "facing=south,assembled=false": {
+    "facing=south": {
       "model": "bioforge:block/gene_editor",
       "y": 180
     },
-    "facing=south,assembled=true": {
-      "model": "bioforge:block/gene_editor_formed",
-      "y": 180
-    },
-    "facing=west,assembled=false": {
+    "facing=west": {
       "model": "bioforge:block/gene_editor",
-      "y": 270
-    },
-    "facing=west,assembled=true": {
-      "model": "bioforge:block/gene_editor_formed",
       "y": 270
     }
   }

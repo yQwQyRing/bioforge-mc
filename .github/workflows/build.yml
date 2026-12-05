@@ -36,17 +36,19 @@ jobs:
       - name: Use official Gradle distribution
         run: sed -i 's#mirrors.cloud.tencent.com/gradle#services.gradle.org/distributions#' gradle/wrapper/gradle-wrapper.properties
 
-      # 图纸数据不依赖 Minecraft API，先单独编译运行自检，
-      # 避免图纸尺寸错误拖到游戏里静态初始化时才崩溃。
-      - name: Verify multiblock blueprints
+      # 图纸与插槽布局数据不依赖 Minecraft API，先单独编译运行自检，
+      # 避免尺寸/槽位错误拖到游戏里静态初始化或打开 GUI 时才暴露。
+      - name: Verify blueprints and editor layout
         run: |
           mkdir -p /tmp/bf-blueprint-check
           javac -d /tmp/bf-blueprint-check \
             src/main/java/com/bioforge/MultiblockBlueprints.java \
+            src/main/java/com/bioforge/GeneEditorLayout.java \
             tools/BlueprintSelfCheck.java \
-            tools/FormedModelSelfCheck.java
+            tools/GeneEditorSelfCheck.java
           java -cp /tmp/bf-blueprint-check BlueprintSelfCheck
-          java -cp /tmp/bf-blueprint-check FormedModelSelfCheck src/main/resources/assets/bioforge
+          java -cp /tmp/bf-blueprint-check GeneEditorSelfCheck \
+            src/main/resources/assets/bioforge/textures/gui/gene_editor.png
 
       - name: Build
         run: ./gradlew build --no-daemon --stacktrace 2>&1 | tee build-output.log

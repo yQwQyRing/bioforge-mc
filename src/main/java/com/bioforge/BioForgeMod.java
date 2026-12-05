@@ -53,11 +53,11 @@ public class BioForgeMod {
     public static final DeferredItem<Item> SPENT_BROTH = ITEMS.register("spent_broth", () -> new TraitItem(""));
     public static final DeferredItem<Item> SPOILED_BATCH = ITEMS.register("spoiled_batch", () -> new TraitItem(""));
 
-    // 阶段2：基因工程
+    // 阶段2：基因工程（单方块质粒构建仪）
     public static final DeferredItem<Item> RESTRICTION_ENZYME = ITEMS.register("restriction_enzyme", () -> new TraitItem(""));
+    public static final DeferredItem<Item> BUFFER_SOLUTION = ITEMS.register("buffer_solution", () -> new TraitItem(""));
     public static final DeferredItem<Item> RECOMBINANT_PLASMID = ITEMS.register("recombinant_plasmid", () -> new TraitItem(""));
     public static final DeferredItem<Item> FAILED_CULTURE = ITEMS.register("failed_culture", () -> new TraitItem(""));
-    public static final DeferredItem<Item> ENGINEERS_HAMMER = ITEMS.register("engineers_hammer", EngineersHammerItem::new);
 
     // 灰模流程物品
     public static final DeferredItem<Item> SAMPLE_CROP = ITEMS.register("sample_crop", () -> new TraitItem(""));
@@ -100,17 +100,13 @@ public class BioForgeMod {
     public static final DeferredItem<BlockItem> PCR_THERMAL_CYCLER_ITEM =
             ITEMS.registerSimpleBlockItem("pcr_thermal_cycler", PCR_THERMAL_CYCLER);
 
-    // 阶段2：多方块基因编辑器（核心 + 环绕冷藏模块）
+    // 阶段2：单方块质粒构建仪（不再需要冷藏模块环绕或工程师锤）
     public static final DeferredBlock<Block> GENE_EDITOR =
             BLOCKS.register("gene_editor", GeneEditorBlock::new);
-    public static final DeferredBlock<Block> CRYO_MODULE =
-            BLOCKS.register("cryo_module", CryoModuleBlock::new);
     public static final DeferredItem<BlockItem> GENE_EDITOR_ITEM =
             ITEMS.registerSimpleBlockItem("gene_editor", GENE_EDITOR);
-    public static final DeferredItem<BlockItem> CRYO_MODULE_ITEM =
-            ITEMS.registerSimpleBlockItem("cryo_module", CRYO_MODULE);
 
-    // 阶段2/3 共用：工业结构部件（钢架 / 玻璃观察窗 / 铜管）
+    // 阶段3 预留：工业结构部件（钢架 / 玻璃观察窗 / 铜管），阶段2暂不出现在创造模式
     public static final DeferredBlock<Block> MACHINE_FRAME =
             BLOCKS.register("machine_frame", () -> new Block(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL).strength(3.0f).requiresCorrectToolForDrops().noOcclusion()));
@@ -144,7 +140,7 @@ public class BioForgeMod {
     public static final DeferredHolder<MenuType<?>, MenuType<ProcessorMenu>> PROCESSOR_MENU =
             MENUS.register("processor", () -> IMenuTypeExtension.create(ProcessorMenu::new));
 
-    /** 基因编辑器专用菜单：主输入 + 3 基因槽 + 试剂 + 产物。 */
+    /** 单方块基因编辑器菜单：质粒 + 3~5 基因槽 + 缓冲液 + 限制酶 + 产物。 */
     public static final DeferredHolder<MenuType<?>, MenuType<GeneEditorMenu>> GENE_EDITOR_MENU =
             MENUS.register("gene_editor", () -> IMenuTypeExtension.create(GeneEditorMenu::new));
 
@@ -178,13 +174,9 @@ public class BioForgeMod {
                         output.accept(SHAKER_INCUBATOR_ITEM.get());
                         output.accept(CENTRIFUGE_ITEM.get());
                         output.accept(PCR_THERMAL_CYCLER_ITEM.get());
-                        output.accept(ENGINEERS_HAMMER.get());
                         output.accept(GENE_EDITOR_ITEM.get());
-                        output.accept(CRYO_MODULE_ITEM.get());
-                        output.accept(MACHINE_FRAME_ITEM.get());
-                        output.accept(MACHINE_GLASS_ITEM.get());
-                        output.accept(MACHINE_PIPE_ITEM.get());
                         output.accept(RESTRICTION_ENZYME.get());
+                        output.accept(BUFFER_SOLUTION.get());
                         output.accept(RECOMBINANT_PLASMID.get());
                         output.accept(FAILED_CULTURE.get());
                         output.accept(NUTRIENT.get());
