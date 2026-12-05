@@ -86,4 +86,4 @@ CI 工作流会把构建日志写入 `build-output.log`、把 jar 复制到 `art
 - 原灰模合成/烧炼配方保留兼容，但只有编辑器产出的菌株带组合性状。
 - 阶段3 发酵工程仍保留 F/G/P 结构部件与 5×5×5 图纸校验框架，阶段2 不再出现在创造模式。
 
-**验证状态**：CI 在编译前先跑 `tools/BlueprintSelfCheck.java`（阶段3图纸）和 `tools/GeneEditorSelfCheck.java`（3→4→5 槽边界 + GUI 背景 176×166）。单方块改造的编译结果与 jar 路径见本次提交后的 `build-output.log` 与 `artifacts/`。
+**验证状态**：CI run `47473986788`（commit `dd70a7e`）编译通过（BUILD SUCCESSFUL in 16s）；产物 `artifacts/bioforge-0.1.0.jar`（103,711 字节，29 个 class、29 张合法 PNG、102 个 JSON，含 `GeneEditorScreen.class` 与 5 个槽位提示键），`build/artifact/` 同步保留。CI 在编译前先跑 `tools/BlueprintSelfCheck.java`（阶段3图纸）和 `tools/GeneEditorSelfCheck.java`（3→4→5 槽边界 + GUI 176×166 + 原版灰阶 `#c6c6c6` 配色校验）。更早的单方块改造 run `47473505417`／`47473755153` 因 1.21.1 的 `Slot#mayTake`、`getMaxStackSize(ItemStack)`、`isMouseOver(int,int)` API 差异失败，已分别改为 `mayPickup(Player)`、移除旧重载、按菜单坐标判定悬停。
