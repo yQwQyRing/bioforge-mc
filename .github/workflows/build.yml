@@ -66,7 +66,10 @@ jobs:
             src/main/resources/assets/bioforge/textures/gui/player_bio.png
 
       - name: Build
-        run: ./gradlew build --no-daemon --stacktrace 2>&1 | tee build-output.log
+        # pipefail：否则 tee 会吞掉 gradle 的失败退出码，编译失败也会显示成 Build 成功。
+        run: |
+          set -o pipefail
+          ./gradlew build --no-daemon --stacktrace 2>&1 | tee build-output.log
 
       - name: List build outputs
         run: |

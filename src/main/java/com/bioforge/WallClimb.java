@@ -31,7 +31,7 @@ public final class WallClimb {
      */
     public static boolean againstWall(Entity entity, LevelAccessor level) {
         Direction facing = entity.getDirection();
-        if (facing.getAxis() != Direction.Axis.HORIZONTAL) return false;
+        if (!facing.getAxis().isHorizontal()) return false;
         return isWallAt(entity, level, entity.blockPosition().relative(facing));
     }
 
