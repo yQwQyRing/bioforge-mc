@@ -118,11 +118,44 @@ public class GeneEditorScreen extends AbstractContainerScreen<GeneEditorMenu> {
                 stack.getTooltipImage(), stack, mouseX, mouseY);
     }
 
+    /**
+     * 直接按菜单里的槽位坐标找鼠标下的槽，不依赖 Slot 的悬停 API
+     * （1.21.1 没有 isMouseOver(int,int) 重载）。机器槽与玩家背包坐标在菜单里固定。
+     */
     private Slot slotAt(int mouseX, int mouseY) {
         int localX = mouseX - this.leftPos;
         int localY = mouseY - this.topPos;
-        for (Slot slot : this.menu.slots) {
-            if (slot.isMouseOver(localX, localY)) return slot;
+        for (int i = 0; i < this.menu.slots.size(); i++) {
+            int[] pos = slotPosition(i);
+            if (pos != null && localX >= pos[0] - 1 && localX <= pos[0] + 17
+                    && localY >= pos[1] - 1 && localY <= pos[1] + 17) {
+                return this.menu.slots.get(i);
+            }
+        }
+        return null;
+    }
+
+    private static int[] slotPosition(int index) {
+        if (index < GeneEditorBlockEntity.SLOT_COUNT) {
+            switch (index) {
+                case GeneEditorBlockEntity.SLOT_PRIMARY: return new int[]{8, 32};
+                case GeneEditorBlockEntity.SLOT_GENE1: return new int[]{44, 32};
+                case GeneEditorBlockEntity.SLOT_GENE2: return new int[]{68, 32};
+                case GeneEditorBlockEntity.SLOT_GENE3: return new int[]{92, 32};
+                case GeneEditorBlockEntity.SLOT_GENE4: return new int[]{116, 32};
+                case GeneEditorBlockEntity.SLOT_GENE5: return new int[]{140, 32};
+                case GeneEditorBlockEntity.SLOT_BUFFER: return new int[]{8, 54};
+                case GeneEditorBlockEntity.SLOT_ENZYME: return new int[]{32, 54};
+                case GeneEditorBlockEntity.SLOT_OUTPUT: return new int[]{140, 54};
+                default: return null;
+            }
+        }
+        int playerSlot = index - GeneEditorBlockEntity.SLOT_COUNT;
+        if (playerSlot < 27) {
+            return new int[]{8 + (playerSlot % 9) * 18, 84 + (playerSlot / 9) * 18};
+        }
+        if (playerSlot < 36) {
+            return new int[]{8 + (playerSlot - 27) * 18, 142};
         }
         return null;
     }
