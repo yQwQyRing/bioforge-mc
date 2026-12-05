@@ -5,7 +5,7 @@
 以现实生物工程为灵感的 Minecraft Mod，当前完成**灰模验证 + 设计提纲阶段0/1 + 阶段2 单方块基因工程 + 玩家面板与体质系统**。
 
 GitHub 仓库：https://github.com/yQwQyRing/bioforge-mc
-CI 历史验证：阶段0/1 run `47319070286`，v2 资产 run `47342268104`，GUI 接入 run `47349984914`，贴图修复 run `47357135420`，模型与 UI 修复 run `47361729833`，多方块整体机柜 run `47468965264`，单方块 GUI 原版风格 run `47473986788`。标签化基因片段、组织样本掉落与基因提取器 run `47482637740` 编译通过（BUILD SUCCESSFUL in 27s，commit `841dc39`）。玩家面板与体质系统 run `47488847403` 编译通过（BUILD SUCCESSFUL in 26s，commit `cb3c29b`，CI 回传提交 `82b1444`）；大面板与体质进度条 run `47489897195` 编译通过（BUILD SUCCESSFUL in 21s，commit `7352585`，CI 回传提交 `0a7e9c6`）。基因永久表达首轮 run `47493573676` 因 NeoForge 21.1 事件/食物/伤害 API 名称不符失败，修正后 run `47494040779` 编译通过（BUILD SUCCESSFUL in 23s，commit `608ee27`，CI 回传提交 `6077847`）。构建产物由 CI 推送到 `artifacts/bioforge-0.1.0.jar`（169,686 字节、59 class、46 PNG、79 JSON）并同步到 `build/artifact/bioforge-0.1.0.jar`。
+CI 历史验证：阶段0/1 run `47319070286`，v2 资产 run `47342268104`，GUI 接入 run `47349984914`，贴图修复 run `47357135420`，模型与 UI 修复 run `47361729833`，多方块整体机柜 run `47468965264`，单方块 GUI 原版风格 run `47473986788`。标签化基因片段、组织样本掉落与基因提取器 run `47482637740` 编译通过（BUILD SUCCESSFUL in 27s，commit `841dc39`）。玩家面板与体质系统 run `47488847403` 编译通过（BUILD SUCCESSFUL in 26s，commit `cb3c29b`，CI 回传提交 `82b1444`）；大面板与体质进度条 run `47489897195` 编译通过（BUILD SUCCESSFUL in 21s，commit `7352585`，CI 回传提交 `0a7e9c6`）。基因永久表达首轮 run `47493573676` 因 NeoForge 21.1 事件/食物/伤害 API 名称不符失败，修正后 run `47494040779` 编译通过（BUILD SUCCESSFUL in 23s，commit `608ee27`，CI 回传提交 `6077847`）。文档技能补全＋主动技能键＋生物特性清理首轮 run `47501371645` 因 1.21.1 火焰/深板岩矿 API 名称不符失败，修正后 run `47501556589` 编译通过（BUILD SUCCESSFUL in 26s，commit `cebde93`，CI 回传提交 `b40951f`）。构建产物由 CI 推送到 `artifacts/bioforge-0.1.0.jar`（186,039 字节、62 class、46 PNG、79 JSON）并同步到 `build/artifact/bioforge-0.1.0.jar`。
 
 - Minecraft 1.21.1 / NeoForge 21.1.x / Java 21
 - 单人向，轻度科学抽象（基因 = 性状词条，不做真实序列计算）
@@ -100,11 +100,13 @@ CI 历史验证：阶段0/1 run `47319070286`，v2 资产 run `47342268104`，GU
 
 ## 基因永久表达与基因负荷
 
-- **取消右键**：基因片段不再右键给予药水，tooltip 改为「插入玩家基因槽后永久生效」。
-- **永久表达**：按用户提供的《基因移植三层结构》文档整理 61 条基因效果，插入玩家面板的基因槽后由服务端持续应用药水、属性与触发式能力；取出基因后效果在刷新周期内移除。
-- **触发式能力**：包含反刍减缓饥饿、草上再生、致命伤害保命（10 分钟冷却）、夜间/水中加速、近战反伤、日照灼烧、自动拾取、静止隐身。
-- **灰模近似**：文档中的主动技能（召唤、投射物、激光等）暂以最接近的原版增益永久近似，标签保留原技能名，精确实现留待后续阶段。
+- **取消右键**：基因片段不再右键给予药水，tooltip 显示技能名称、技能效果、类型与冷却，并提示「插入玩家基因槽后永久生效」。
+- **永久表达**：按用户提供的《基因移植三层结构》文档整理 61 条效果（其中文档技能 48 条），插入玩家面板的基因槽后由服务端持续应用被动、属性、触发式与主动能力；取出基因后效果在刷新周期内移除。技能命名已按用户审核表统一（骨粉催化／凋零侵染／过载自爆／恼鬼召唤等），审核表见 `docs/skill-review.html`。
+- **主动技能**：14 项主动技能按文档做真实逻辑——羊角冲撞、羽翼缓降、末影瞬移、狼群号令、恼鬼召唤、孢子自爆、过载自爆、聚焦激光、恶魂火球、悬浮封存、龙息领域、凋零之触、音波震荡、甲壳防御／蜂群共鸣；按 `G` 键（可在 选项→按键绑定→BioForge 改绑）释放第一个冷却就绪的技能，各技能独立冷却，冷却与释放均有动作栏提示。
+- **被动与触发式**：反刍代谢、草饲再生、角质厚皮、夜行本能、流线适应、棘刺反噬、驱避信息素、古源嗅探、攀壁足、失眠强化、毒腺注射、迟缓箭矢、凋零侵染、致残打击、高温适应、骨粉催化、寻金者、日光灼伤、灵巧拾取、潜伏隐身、致命保命与假死免疫等。
+- **生物特性清理**：基因提取器严格按文档映射，每种生物只提供自身技能；已剔除鸡→速度、狼/蜜蜂→速度及成片的通用力量/抗性/幸运增益。
+- **潜力开放药**：原「基因槽解锁剂」更名为潜力开放药（重组质粒 + 缓冲液 + 金锭合成），右键逐次开放 2→3→4→5→6 槽。
 - **基因负荷**：普通基因 1 点、Boss 基因占 2 槽；负荷超过 4 触发排异反应，玩家受到伤害翻倍，面板顶部显示红色负荷提示。
 - **Boss 基因**：末影龙／凋灵／监守者基因占 2 槽，序列解析前置条件留待后续阶段。
 
-**验证状态**：本地纯 Java 自检覆盖图纸、编辑器槽位、性状标签、配方闭环、体质规则与面板布局（`CONSTITUTION SLOTS OK: 2 -> 3 -> 4 -> 5 -> 6 -> 6`、`CONSTITUTION EFFECTS OK`、`GENE TRAIT BONUSES OK: 9 traits mapped`、`PLAYER BIO LAYOUT OK: 198x232, 4 bars, 18px rows`、`PLAYER BIO GUI OK: 198x232`、`GENE EFFECTS OK: 61 traits, boss=2 slots, overload>4`、`RECIPE CLOSURE OK: 15 removed, 5 kept`）。run `47494040779` 的 CI 自检与 Gradle 编译全部通过，新 jar 已核验包含 `GeneEffects`、`GeneEffectRules`、面板、按键、网络载荷、附件、体质规则与解锁剂资源，内嵌 `player_bio.png` 为 198×232 RGBA。
+**验证状态**：本地纯 Java 自检覆盖图纸、编辑器槽位、性状标签、配方闭环、体质规则、面板布局、技能命名／效果描述／主动技能冷却／通用性状剔除（`GENE EFFECTS OK: 61 traits, boss=2 slots, overload>4`、`CONSTITUTION SLOTS OK: 2 -> 3 -> 4 -> 5 -> 6 -> 6`、`PLAYER BIO LAYOUT OK: 198x232, 4 bars, 18px rows`、`RECIPE CLOSURE OK: 15 removed, 5 kept` 等）。首轮 run `47501371645` 因 1.21.1 的 `setSecondsOnFire`／`Blocks.DEEP_SLATE_GOLD_ORE` 名称不符失败，改为 `setRemainingFireTicks(ticks)`／`Blocks.DEEPSLATE_GOLD_ORE` 后 run `47501556589` 编译通过（BUILD SUCCESSFUL in 26s，commit `cebde93`，CI 回传提交 `b40951f`）。新 jar 已核验包含 `ActiveSkillEffects`、`ActivateSkillPayload`、`GeneEffects`、`GeneEffectRules`（含 `Mode`/`Kind`/`Spec`）与面板、按键、网络载荷、附件、体质规则资源，内嵌 `player_bio.png` 为 198×232 RGBA。
