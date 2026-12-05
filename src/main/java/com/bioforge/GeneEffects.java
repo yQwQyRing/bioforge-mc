@@ -73,6 +73,7 @@ public final class GeneEffects {
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             if (refresh) apply(player);
             if (tick % 5 == 0) tickTriggers(player);
+            ActiveSkillEffects.tickLaser(player, tick);
         }
     }
 

@@ -79,7 +79,12 @@
   "gui.bioforge.gene_extractor.slot.input": "组织样本槽：来自生物击杀掉落",
   "gui.bioforge.gene_extractor.slot.output": "产物槽：取出带标签的基因片段",
   "key.bioforge.open_bio_panel": "打开玩家生物面板",
-  "key.bioforge.activate_skill": "释放主动基因技能",
+  "key.bioforge.slot.1": "释放槽位 1 技能",
+  "key.bioforge.slot.2": "释放槽位 2 技能",
+  "key.bioforge.slot.3": "释放槽位 3 技能",
+  "key.bioforge.slot.4": "释放槽位 4 技能",
+  "key.bioforge.slot.5": "释放槽位 5 技能",
+  "key.bioforge.slot.6": "释放槽位 6 技能",
   "key.categories.bioforge": "BioForge 生物工程",
   "item.bioforge.gene_slot_unlocker": "潜力开放药",
   "tooltip.bioforge.gene_slot_unlocker": "右键使用：开放一个基因潜力槽（最多 6 个）",
@@ -92,8 +97,9 @@
   "gui.bioforge.player_bio.luck": "幸运",
   "gui.bioforge.player_bio.focus": "专注度",
   "gui.bioforge.player_bio.immunity": "免疫力",
-  "gui.bioforge.player_bio.slot.gene": "基因片段槽：插入后永久表达对应技能",
+  "gui.bioforge.player_bio.slot.gene": "基因片段槽：插入后永久表达；主动技能按对应数字键释放",
   "message.bioforge.skill.cast": "已释放技能：%s",
   "message.bioforge.skill.cooldown": "%s 冷却中，剩余 %s 秒",
-  "message.bioforge.skill.none": "当前基因尚未提供主动技能"
+  "message.bioforge.skill.none": "该槽位没有可释放的主动技能",
+  "message.bioforge.skill.blink.blocked": "前方 16 格内没有安全落点"
 }

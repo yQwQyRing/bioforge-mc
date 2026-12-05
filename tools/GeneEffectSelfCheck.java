@@ -3,6 +3,7 @@ import java.util.List;
 import com.bioforge.ConstitutionRules;
 import com.bioforge.GeneEffectRules;
 import com.bioforge.GeneTraitRules;
+import com.bioforge.SkillSlotRules;
 
 /** 基因效果规则自检：文档性状必须可提取、可表达，且负荷约束生效。 */
 public final class GeneEffectSelfCheck {
@@ -59,6 +60,19 @@ public final class GeneEffectSelfCheck {
                 "末影瞬移技能码错误");
         require(GeneEffectRules.activeSkills().size() >= 14, "主动技能数量不足: "
                 + GeneEffectRules.activeSkills().size());
+
+        // 关键：每个槽位一个独立按键（默认数字键 1~6），解决「按键太少 / 后面的技能轮不到」。
+        require(SkillSlotRules.SLOT_COUNT == 6, "槽位按键数不是 6");
+        require(SkillSlotRules.defaultKey(0) == 49 && SkillSlotRules.defaultKey(5) == 54,
+                "槽位默认键位不是数字键 1~6");
+        for (int i = 0; i < SkillSlotRules.SLOT_COUNT; i++) {
+            require(SkillSlotRules.validSlot(i), "合法槽位被判非法: " + i);
+            require(SkillSlotRules.defaultKey(i) == 49 + i, "槽位键位不连续: " + i);
+            require(SkillSlotRules.keyName(i).equals("key.bioforge.slot." + (i + 1)),
+                    "槽位语言键错误: " + i);
+        }
+        require(!SkillSlotRules.validSlot(-1) && !SkillSlotRules.validSlot(6),
+                "非法槽位未被拦截");
 
         // 提取器给出的每个选项都必须有对应效果，否则玩家会得到无效片段。
         String[] sources = {"minecraft:cow", "minecraft:frog", "minecraft:rabbit",

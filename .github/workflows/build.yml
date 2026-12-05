@@ -48,6 +48,7 @@ jobs:
             src/main/java/com/bioforge/GeneEffectRules.java \
             src/main/java/com/bioforge/ConstitutionRules.java \
             src/main/java/com/bioforge/PlayerBioLayout.java \
+            src/main/java/com/bioforge/SkillSlotRules.java \
             tools/BlueprintSelfCheck.java \
             tools/GeneEditorSelfCheck.java \
             tools/GeneEffectSelfCheck.java \

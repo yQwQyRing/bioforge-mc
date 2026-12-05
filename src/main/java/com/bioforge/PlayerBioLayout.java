@@ -42,6 +42,9 @@ public final class PlayerBioLayout {
     public static final int INV_LABEL_Y = 136;
     public static final int HOTBAR_Y = 204;
 
+    /** 基因槽左上角对应的按键数字标签位置（画在槽上方）。 */
+    public static final int GENE_KEY_LABEL_Y = 8;
+
     public static int geneX(int index) {
         return GENE_X0 + index * GENE_STEP;
     }

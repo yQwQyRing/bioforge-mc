@@ -79,7 +79,12 @@
   "gui.bioforge.gene_extractor.slot.input": "Tissue sample: dropped by killed mobs",
   "gui.bioforge.gene_extractor.slot.output": "Output: take the tagged gene fragment",
   "key.bioforge.open_bio_panel": "Open Player Bio Panel",
-  "key.bioforge.activate_skill": "Activate Active Gene Skill",
+  "key.bioforge.slot.1": "Activate Slot 1 Skill",
+  "key.bioforge.slot.2": "Activate Slot 2 Skill",
+  "key.bioforge.slot.3": "Activate Slot 3 Skill",
+  "key.bioforge.slot.4": "Activate Slot 4 Skill",
+  "key.bioforge.slot.5": "Activate Slot 5 Skill",
+  "key.bioforge.slot.6": "Activate Slot 6 Skill",
   "key.categories.bioforge": "BioForge",
   "item.bioforge.gene_slot_unlocker": "Potential Unlocker",
   "tooltip.bioforge.gene_slot_unlocker": "Right click: open one gene potential slot (max 6)",
@@ -92,8 +97,9 @@
   "gui.bioforge.player_bio.luck": "Luck",
   "gui.bioforge.player_bio.focus": "Focus",
   "gui.bioforge.player_bio.immunity": "Immunity",
-  "gui.bioforge.player_bio.slot.gene": "Gene fragment slot: permanently expresses the trait while inserted",
+  "gui.bioforge.player_bio.slot.gene": "Gene slot: permanently expresses the trait; press the matching number key to activate",
   "message.bioforge.skill.cast": "Skill activated: %s",
   "message.bioforge.skill.cooldown": "%s cooling down, %ss remaining",
-  "message.bioforge.skill.none": "No active skill from current genes"
+  "message.bioforge.skill.none": "No active skill in this slot",
+  "message.bioforge.skill.blink.blocked": "No safe landing within 16 blocks ahead"
 }

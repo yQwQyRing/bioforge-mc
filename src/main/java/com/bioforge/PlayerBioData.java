@@ -125,6 +125,12 @@ public class PlayerBioData implements Container {
         return GeneEffectRules.load(activeTraits());
     }
 
+    /** 指定槽位内的性状 ID（空槽或未解锁返回空串），供逐槽位按键释放技能。 */
+    public String traitAt(int slot) {
+        if (slot < 0 || slot >= unlocked || slot >= GENE_SLOTS) return "";
+        return geneTrait(genes[slot]);
+    }
+
     /** 解锁一个基因槽，返回是否成功（已达 6 槽返回 false）。 */
     public boolean unlockSlot() {
         if (unlocked >= ConstitutionRules.MAX_SLOTS) return false;

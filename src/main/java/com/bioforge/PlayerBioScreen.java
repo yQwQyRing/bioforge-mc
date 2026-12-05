@@ -75,6 +75,13 @@ public class PlayerBioScreen extends AbstractContainerScreen<PlayerBioMenu> {
                 110, PlayerBioLayout.GENE_LABEL_Y,
                 load > ConstitutionRules.GENE_LOAD_LIMIT ? 0xC62828 : 0x404040, false);
 
+        // 每个基因槽上方标出对应的数字键，直观显示「槽位 1 = 数字键 1」。
+        for (int i = 0; i < PlayerBioData.GENE_SLOTS; i++) {
+            graphics.drawString(this.font, Component.literal(String.valueOf(i + 1)),
+                    PlayerBioLayout.geneX(i) + 6, PlayerBioLayout.GENE_KEY_LABEL_Y,
+                    0x404040, false);
+        }
+
         for (int i = 0; i < ConstitutionRules.STAT_IDS.length; i++) {
             int value = menu.effectiveStat(i);
             int color = value > 0 ? 0x2E7D32 : value < 0 ? 0xC62828 : 0x606060;
