@@ -37,9 +37,9 @@ public final class ConstitutionEffects {
     public static void onLivingDamage(LivingDamageEvent.Pre event) {
         if (event.getEntity().level().isClientSide()) return;
 
-        // 基因负荷超载：受到伤害翻倍。
+        // 基因负荷：仅第 7 隐藏槽装入基因片段时触发排异反应，受到伤害翻倍。
         if (event.getEntity() instanceof Player target) {
-            double taken = ConstitutionRules.damageTakenMultiplier(data(target).geneLoad());
+            double taken = ConstitutionRules.damageTakenMultiplier(data(target).hiddenSlotFilled());
             if (taken != 1.0D) {
                 event.setNewDamage((float) (event.getNewDamage() * taken));
             }

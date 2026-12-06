@@ -13,8 +13,8 @@ public final class PlayerBioLayout {
     public static final int GUI_WIDTH = 198;
     public static final int GUI_HEIGHT = 232;
 
-    /** 6 个基因槽，横向间距 20 像素，比旧版 18 像素更宽松。 */
-    public static final int GENE_COUNT = 6;
+    /** 7 个基因槽（6 普通 + 1 隐藏），横向间距 20 像素。 */
+    public static final int GENE_COUNT = ConstitutionRules.TOTAL_SLOTS;
     public static final int GENE_X0 = 18;
     public static final int GENE_STEP = 20;
     public static final int GENE_Y = 30;

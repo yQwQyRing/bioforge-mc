@@ -28,6 +28,8 @@ public final class SummonedMobs {
 
     public static void track(Mob mob) {
         mob.addTag(SummonTargetRules.SUMMON_TAG);
+        // 玩家自己的召唤物统一发光，便于在混战中辨识敌我。
+        mob.setGlowingTag(true);
         ACTIVE.add(new WeakReference<>(mob));
     }
 

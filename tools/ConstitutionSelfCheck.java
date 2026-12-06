@@ -19,8 +19,12 @@ public final class ConstitutionSelfCheck {
             require(slots == want, "槽位解锁错误: expected=" + want + " actual=" + slots);
             slots = ConstitutionRules.unlockSlots(slots);
         }
-        require(ConstitutionRules.MAX_SLOTS == 6, "基因槽上限不是 6");
+        require(ConstitutionRules.MAX_SLOTS == 6, "普通基因槽上限不是 6");
+        require(ConstitutionRules.TOTAL_SLOTS == 7 && ConstitutionRules.HIDDEN_SLOT == 6,
+                "总槽位数不是 7（6 普通 + 1 隐藏）");
         System.out.println("CONSTITUTION SLOTS OK: 2 -> 3 -> 4 -> 5 -> 6 -> 6");
+        System.out.println("HIDDEN SLOT OK: 7th slot unlocks after "
+                + ConstitutionRules.HIDDEN_UNLOCK_USES + " overflow uses");
 
         // 体质裁剪：相对值边界 [-20, 20]
         require(ConstitutionRules.clamp(100) == 20, "体质上限裁剪失败");

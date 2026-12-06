@@ -12,6 +12,12 @@ public final class SummonTargetRules {
     public static final String ALLY_POLICY = "players_and_caster";
     /** 敌对生物判定使用原版 Enemy 标记接口。 */
     public static final String HOSTILE_POLICY = "minecraft:Enemy";
+    /** 恼鬼召唤数量（由 2 只提升到 4 只）。 */
+    public static final int VEX_COUNT = 4;
+    /** 恼鬼存活时长：60 秒 = 1200 游戏刻。 */
+    public static final int VEX_LIFETICKS = 60 * 20;
+    /** 玩家召唤物是否发光（便于辨识敌我）。 */
+    public static final boolean SUMMON_GLOWING = true;
 
     private SummonTargetRules() {
     }

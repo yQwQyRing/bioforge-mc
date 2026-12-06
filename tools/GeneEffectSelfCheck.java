@@ -113,17 +113,18 @@ public final class GeneEffectSelfCheck {
         require(GeneEffectRules.description("skeleton_bone").contains("Shift"),
                 "骨粉催化描述未说明 Shift 右键");
 
-        // 关键：每个槽位一个独立按键（默认数字键 1~6），解决「按键太少 / 后面的技能轮不到」。
-        require(SkillSlotRules.SLOT_COUNT == 6, "槽位按键数不是 6");
-        require(SkillSlotRules.defaultKey(0) == 49 && SkillSlotRules.defaultKey(5) == 54,
-                "槽位默认键位不是数字键 1~6");
+        // 关键：每个槽位一个独立按键（默认数字键 1~7，第 7 键对应隐藏槽）。
+        require(SkillSlotRules.SLOT_COUNT == 7, "槽位按键数不是 7（6 普通 + 1 隐藏）");
+        require(SkillSlotRules.defaultKey(0) == 49 && SkillSlotRules.defaultKey(5) == 54
+                        && SkillSlotRules.defaultKey(6) == 55,
+                "槽位默认键位不是数字键 1~7");
         for (int i = 0; i < SkillSlotRules.SLOT_COUNT; i++) {
             require(SkillSlotRules.validSlot(i), "合法槽位被判非法: " + i);
             require(SkillSlotRules.defaultKey(i) == 49 + i, "槽位键位不连续: " + i);
             require(SkillSlotRules.keyName(i).equals("key.bioforge.slot." + (i + 1)),
                     "槽位语言键错误: " + i);
         }
-        require(!SkillSlotRules.validSlot(-1) && !SkillSlotRules.validSlot(6),
+        require(!SkillSlotRules.validSlot(-1) && !SkillSlotRules.validSlot(7),
                 "非法槽位未被拦截");
 
         // 召唤类技能：恼鬼不再攻击玩家，三类召唤物都要主动仇恨附近敌对生物。
@@ -149,6 +150,13 @@ public final class GeneEffectSelfCheck {
         }
         require(GeneEffectRules.description("evoker_vex").contains("不会攻击玩家"),
                 "恼鬼技能未说明不会攻击玩家");
+        require(GeneEffectRules.description("evoker_vex").contains("4 只")
+                        && GeneEffectRules.description("evoker_vex").contains("60 秒")
+                        && GeneEffectRules.description("evoker_vex").contains("发光"),
+                "恼鬼召唤未描述 4 只 / 60 秒 / 发光");
+        require(SummonTargetRules.VEX_COUNT == 4 && SummonTargetRules.VEX_LIFETICKS == 1200
+                        && SummonTargetRules.SUMMON_GLOWING,
+                "恼鬼数量/时长/发光规则错误");
 
         // 提取器给出的每个选项都必须有对应效果，否则玩家会得到无效片段。
         String[] sources = {"minecraft:cow", "minecraft:frog", "minecraft:rabbit",
@@ -187,13 +195,30 @@ public final class GeneEffectSelfCheck {
             }
         }
 
-        // 基因负荷：普通片段 1 点，Boss 2 点，超过 4 触发双倍受伤。
+        // 基因负荷：普通片段 1 点，Boss 2 点；排异只由第 7 隐藏槽是否装片段决定。
         require(GeneEffectRules.load(List.of("frog_jump", "speed")) == 2, "普通基因负荷错误");
         require(GeneEffectRules.load(List.of("warden_sonic", "speed")) == 3, "Boss 基因负荷错误");
-        require(ConstitutionRules.damageTakenMultiplier(4) == 1.0D, "负荷 4 不应超载");
-        require(ConstitutionRules.damageTakenMultiplier(5) == 2.0D, "负荷 5 应双倍受伤");
+        require(ConstitutionRules.damageTakenMultiplier(false) == 1.0D,
+                "隐藏槽未装基因不应触发排异（前 6 槽装机不再算负荷）");
+        require(ConstitutionRules.damageTakenMultiplier(true) == 2.0D,
+                "第 7 隐藏槽装基因应双倍受伤");
+        require(ConstitutionRules.TOTAL_SLOTS == 7 && ConstitutionRules.HIDDEN_SLOT == 6
+                        && ConstitutionRules.HIDDEN_UNLOCK_USES == 10,
+                "隐藏槽规则常量错误");
+        require(!ConstitutionRules.reachesHiddenUnlock(9)
+                        && ConstitutionRules.reachesHiddenUnlock(10),
+                "隐藏槽解锁计数门槛错误");
+        require(ConstitutionRules.usesUntilHidden(3) == 7
+                        && ConstitutionRules.usesUntilHidden(10) == 0,
+                "隐藏槽剩余次数计算错误");
+        require(ConstitutionRules.slotUsable(5, 6, false)
+                        && !ConstitutionRules.slotUsable(6, 6, false)
+                        && ConstitutionRules.slotUsable(6, 6, true),
+                "隐藏槽可用性判定错误");
+        require(!ConstitutionRules.slotUsable(7, 6, true),
+                "越界槽位未被拦截");
 
         System.out.println("GENE EFFECTS OK: " + traits.size()
-                + " traits, boss=2 slots, overload>4");
+                + " traits, boss=2 slots, hidden-slot overload");
     }
 }

@@ -144,7 +144,7 @@ public final class GeneEffectRules {
         skill("guardian_laser", "聚焦激光", "按技能键发射穿透护甲的聚焦激光（冷却 15 秒）", "LASER", 15);
 
         // ---- 袭击者 ----
-        skill("evoker_vex", "恼鬼召唤", "召唤 2 只友方恼鬼作战，不会攻击玩家，自动攻击附近敌对生物 30 秒（冷却 5 分钟）", "SUMMON_VEX", 300);
+        skill("evoker_vex", "恼鬼召唤", "召唤 4 只发光友方恼鬼作战，不会攻击玩家，自动攻击附近敌对生物并存活 60 秒（冷却 5 分钟）", "SUMMON_VEX", 300);
         skill("ravager_charge", "冲锋破坏", "按技能键冲锋并击飞前方目标（冷却 12 秒）", "CHARGE_KNOCKBACK", 12);
 
         // ---- 下界 / 末地 ----

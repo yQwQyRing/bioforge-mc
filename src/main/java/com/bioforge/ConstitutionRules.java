@@ -12,20 +12,60 @@ import java.util.List;
  *   <li>专注度：正值提升生物工程操作成功率，负值降低；</li>
  *   <li>免疫力：正值降低被感染概率，负值提高。</li>
  * </ul>
+ *
+ * <p>槽位分两部分：普通槽由潜力开放药逐级解锁（2→3→4→5→6，封顶 {@link #MAX_SLOTS}）；
+ * 第 7 槽是隐藏槽（索引 {@link #HIDDEN_SLOT}），只在普通槽满后继续使用潜力开放药
+ * {@link #HIDDEN_UNLOCK_USES} 次才解锁。第 7 槽一旦放入基因片段即触发基因负荷（排异反应）。
  */
 public final class ConstitutionRules {
     private ConstitutionRules() {
     }
 
     public static final int MIN_SLOTS = 2;
+    /** 普通槽上限：潜力开放药最高只能开到第 6 槽。 */
     public static final int MAX_SLOTS = 6;
+    /** 隐藏槽索引（第 7 槽），需满槽后额外使用潜力开放药若干次才解锁。 */
+    public static final int HIDDEN_SLOT = 6;
+    /** 隐藏槽在数组中的下标，与 HIDDEN_SLOT 同义，供容器与展示统一引用。 */
+    public static final int HIDDEN_SLOT_INDEX = HIDDEN_SLOT;
+    /** 槽位总数：6 普通槽 + 1 隐藏槽。 */
+    public static final int TOTAL_SLOTS = 7;
+    /** 满槽后继续使用潜力开放药达此次数时解锁隐藏槽。 */
+    public static final int HIDDEN_UNLOCK_USES = 10;
     public static final int MAX_CONSTITUTION = 20;
-    /** 基因负荷超过 4 触发排异反应：受到的伤害翻倍。 */
+
+    /**
+     * 旧的基因负荷阈值已废弃：负荷现在只由第 7 隐藏槽是否放入基因片段决定。
+     * 保留常量仅为兼容读取旧文案，不再参与伤害判定。
+     */
+    @Deprecated
     public static final int GENE_LOAD_LIMIT = 4;
 
-    /** 基因槽数量边界：初始 2，解锁道具逐次 +1，封顶 6。 */
+    /** 槽位数量边界：初始 2，解锁道具逐次 +1，封顶 6（隐藏槽不在此列）。 */
     public static int unlockSlots(int current) {
         return Math.min(MAX_SLOTS, current + 1);
+    }
+
+    /** 满槽后累计使用次数是否已达解锁隐藏槽的门槛。 */
+    public static boolean reachesHiddenUnlock(int overflowUses) {
+        return overflowUses >= HIDDEN_UNLOCK_USES;
+    }
+
+    /** 满槽后的计数展示用：距离解锁隐藏槽还剩几次。 */
+    public static int usesUntilHidden(int overflowUses) {
+        return Math.max(0, HIDDEN_UNLOCK_USES - overflowUses);
+    }
+
+    /** 槽位索引是否合法（含隐藏槽，0~6）。 */
+    public static boolean validSlot(int slot) {
+        return slot >= 0 && slot < TOTAL_SLOTS;
+    }
+
+    /** 槽位是否可用：普通槽看已解锁数，隐藏槽看 hiddenUnlocked。 */
+    public static boolean slotUsable(int slot, int unlocked, boolean hiddenUnlocked) {
+        if (!validSlot(slot)) return false;
+        if (slot == HIDDEN_SLOT) return hiddenUnlocked;
+        return slot < unlocked;
     }
 
     /** 体质调整后的边界：[-20, 20]，防止单次道具把数值堆到失衡。 */
@@ -75,9 +115,12 @@ public final class ConstitutionRules {
         return Math.max(0.0D, Math.min(2.0D, 1.0D - immunity * 0.10D));
     }
 
-    /** 基因负荷 → 受到伤害倍率。超过阈值触发双倍受伤的排异反应。 */
-    public static double damageTakenMultiplier(int geneLoad) {
-        return geneLoad > GENE_LOAD_LIMIT ? 2.0D : 1.0D;
+    /**
+     * 基因负荷 → 受到伤害倍率。负荷只由第 7 隐藏槽是否放入基因片段决定：
+     * 隐藏槽一旦装载片段即触发排异反应，受到伤害翻倍；前 6 槽装多少都不再触发。
+     */
+    public static double damageTakenMultiplier(boolean hiddenSlotFilled) {
+        return hiddenSlotFilled ? 2.0D : 1.0D;
     }
 
     /** 体质 ID → 中文显示名键后缀，供自检固定枚举。 */

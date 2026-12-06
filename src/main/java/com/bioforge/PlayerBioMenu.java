@@ -8,7 +8,7 @@ import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-/** 玩家生物面板菜单：6 个基因槽（按解锁数开放）+ 玩家背包，体质数值用 DataSlot 同步。 */
+/** 玩家生物面板菜单：7 个基因槽（6 普通 + 1 隐藏，按解锁状态开放）+ 玩家背包。 */
 public class PlayerBioMenu extends AbstractContainerMenu {
     private static final int GENE_END = PlayerBioData.GENE_SLOTS;
     private static final int MAIN_END = GENE_END + 27;
@@ -18,9 +18,12 @@ public class PlayerBioMenu extends AbstractContainerMenu {
     private final Player player;
     private final int[] effective = new int[ConstitutionRules.STAT_IDS.length];
     private int unlocked;
+    private boolean hiddenUnlocked;
+    private int overflowUses;
     private int geneLoad;
+    private boolean overloaded;
 
-    /** 客户端重建用：额外数据为空，体质由 DataSlot 同步。 */
+    /** 客户端重建用：额外数据为空，体质/槽位状态由 DataSlot 同步。 */
     public PlayerBioMenu(int containerId, Inventory playerInventory,
                          net.minecraft.network.RegistryFriendlyByteBuf extraData) {
         this(containerId, playerInventory, new PlayerBioData());
@@ -35,7 +38,10 @@ public class PlayerBioMenu extends AbstractContainerMenu {
         this.player = playerInventory.player;
         this.data = data;
         this.unlocked = data.unlockedSlots();
+        this.hiddenUnlocked = data.hiddenUnlocked();
+        this.overflowUses = data.overflowUses();
         this.geneLoad = data.geneLoad();
+        this.overloaded = data.hiddenSlotFilled();
         for (int i = 0; i < ConstitutionRules.STAT_IDS.length; i++) {
             effective[i] = data.effective(ConstitutionRules.STAT_IDS[i]);
         }
@@ -46,7 +52,7 @@ public class PlayerBioMenu extends AbstractContainerMenu {
                     PlayerBioLayout.geneX(i), PlayerBioLayout.GENE_Y));
         }
 
-        // 体质有效值 + 解锁槽数：通过 DataSlot 同步给客户端显示。
+        // 体质有效值 + 槽位状态：通过 DataSlot 同步给客户端显示。
         for (int i = 0; i < ConstitutionRules.STAT_IDS.length; i++) {
             final int index = i;
             addDataSlot(new DataSlot() {
@@ -63,25 +69,33 @@ public class PlayerBioMenu extends AbstractContainerMenu {
         }
         addDataSlot(new DataSlot() {
             @Override
-            public int get() {
-                return unlocked;
-            }
-
+            public int get() { return unlocked; }
             @Override
-            public void set(int value) {
-                unlocked = value;
-            }
+            public void set(int value) { unlocked = value; }
         });
         addDataSlot(new DataSlot() {
             @Override
-            public int get() {
-                return geneLoad;
-            }
-
+            public int get() { return hiddenUnlocked ? 1 : 0; }
             @Override
-            public void set(int value) {
-                geneLoad = value;
-            }
+            public void set(int value) { hiddenUnlocked = value != 0; }
+        });
+        addDataSlot(new DataSlot() {
+            @Override
+            public int get() { return overflowUses; }
+            @Override
+            public void set(int value) { overflowUses = value; }
+        });
+        addDataSlot(new DataSlot() {
+            @Override
+            public int get() { return geneLoad; }
+            @Override
+            public void set(int value) { geneLoad = value; }
+        });
+        addDataSlot(new DataSlot() {
+            @Override
+            public int get() { return overloaded ? 1 : 0; }
+            @Override
+            public void set(int value) { overloaded = value != 0; }
         });
 
         for (int row = 0; row < 3; row++) {
@@ -109,7 +123,7 @@ public class PlayerBioMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            if (stack.isEmpty() || geneIndex >= unlocked) return false;
+            if (stack.isEmpty() || !isGeneSlotUnlocked(geneIndex)) return false;
             boolean knownFragment = stack.is(BioForgeMod.GENE_FRAGMENT.get())
                     || stack.is(BioForgeMod.GENE_YIELD.get())
                     || stack.is(BioForgeMod.GENE_GLOW.get())
@@ -118,12 +132,12 @@ public class PlayerBioMenu extends AbstractContainerMenu {
             String trait = stack.getOrDefault(ModDataComponents.GENE_TRAIT.get(), "");
             if (trait.isEmpty()) return true; // 旧存档片段仍可放入，只是不表达效果
             return GeneEffectRules.isKnown(trait)
-                    && GeneEffectRules.slotCost(trait) <= unlocked - occupiedSlots();
+                    && GeneEffectRules.slotCost(trait) <= freeSlots();
         }
 
         @Override
         public boolean mayPickup(Player p) {
-            return geneIndex < unlocked;
+            return isGeneSlotUnlocked(geneIndex);
         }
 
         @Override
@@ -132,11 +146,11 @@ public class PlayerBioMenu extends AbstractContainerMenu {
         }
     }
 
-    /** 已放入片段的槽数，用于限制 Boss 基因（占 2 槽）的移植。 */
-    private int occupiedSlots() {
+    /** 仍可容纳的槽数（Boss 基因占 2 槽），含隐藏槽。 */
+    private int freeSlots() {
         int count = 0;
-        for (int i = 0; i < unlocked; i++) {
-            if (!data.getItem(i).isEmpty()) count++;
+        for (int i = 0; i < PlayerBioData.GENE_SLOTS; i++) {
+            if (isGeneSlotUnlocked(i) && data.getItem(i).isEmpty()) count++;
         }
         return count;
     }
@@ -149,13 +163,25 @@ public class PlayerBioMenu extends AbstractContainerMenu {
         return unlocked;
     }
 
+    public boolean hiddenUnlocked() {
+        return hiddenUnlocked;
+    }
+
+    public int overflowUses() {
+        return overflowUses;
+    }
+
     public int geneLoad() {
         return geneLoad;
     }
 
-    /** 供 Screen 显示槽位是否解锁。 */
+    public boolean overloaded() {
+        return overloaded;
+    }
+
+    /** 供 Screen 显示槽位是否解锁（隐藏槽由 hiddenUnlocked 单独控制）。 */
     public boolean isGeneSlotUnlocked(int index) {
-        return index < unlocked;
+        return ConstitutionRules.slotUsable(index, unlocked, hiddenUnlocked);
     }
 
     private void refreshEffective() {
@@ -163,7 +189,10 @@ public class PlayerBioMenu extends AbstractContainerMenu {
             effective[i] = data.effective(ConstitutionRules.STAT_IDS[i]);
         }
         unlocked = data.unlockedSlots();
+        hiddenUnlocked = data.hiddenUnlocked();
+        overflowUses = data.overflowUses();
         geneLoad = data.geneLoad();
+        overloaded = data.hiddenSlotFilled();
     }
 
     @Override

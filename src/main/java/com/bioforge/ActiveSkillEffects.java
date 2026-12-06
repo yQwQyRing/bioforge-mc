@@ -199,16 +199,19 @@ public final class ActiveSkillEffects {
         effect(player, "minecraft:regeneration", 100, 1);
     }
 
-    /** 召唤 2 只友方恼鬼：不会攻击玩家，会自动攻击附近敌对生物。 */
+    /** 召唤 4 只友方恼鬼：存活 60 秒、发光、不攻击玩家，自动攻击附近敌对生物。 */
     private static void summonVex(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         Vec3 dir = player.getLookAngle().normalize();
         LivingEntity target = SummonedMobs.nearestHostile(level, player);
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < SummonTargetRules.VEX_COUNT; i++) {
             SummonedVex vex = BioForgeMod.SUMMONED_VEX.get().create(level);
             if (vex == null) continue;
-            vex.setPos(player.getX() + dir.x * 2 + i, player.getY() + 1, player.getZ() + dir.z * 2);
+            double offset = i - (SummonTargetRules.VEX_COUNT - 1) / 2.0D;
+            vex.setPos(player.getX() + dir.x * 2 + offset, player.getY() + 1,
+                    player.getZ() + dir.z * 2);
             vex.setSummoner(player.getUUID());
+            vex.setLimitedLife(SummonTargetRules.VEX_LIFETICKS);
             if (target != null) vex.setTarget(target);
             SummonedMobs.track(vex);
             level.addFreshEntity(vex);

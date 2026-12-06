@@ -29,7 +29,7 @@ def write_png(path, pixels, width, height, channels=4):
 
 
 # ---------- GUI 背景 198x232（原版功能方块风格） ----------
-# 与 PlayerBioLayout 同步：6 基因槽 / 4 体质条 / 3+1 背包行
+# 与 PlayerBioLayout 同步：6 普通基因槽 + 1 隐藏槽 / 4 体质条 / 3+1 背包行
 W, H = 198, 232
 GENE_X0, GENE_STEP, GENE_Y = 18, 20, 30
 BAR_X, BAR_Y0, BAR_W, BAR_H = 62, 68, 96, 9
@@ -40,6 +40,7 @@ PANEL = (198, 198, 198, 255)
 HILITE = (255, 255, 255, 255)
 SHADOW = (139, 139, 139, 255)
 SLOT_BG = (136, 136, 136, 255)
+HIDDEN_SLOT_BG = (150, 138, 170, 255)
 SEP = (160, 160, 160, 255)
 
 class Canvas:
@@ -64,9 +65,16 @@ gui.rect(W - 1, 0, W - 1, H - 1, BORDER)
 gui.rect(6, 52, W - 7, 52, SEP)
 gui.rect(6, 134, W - 7, 134, SEP)
 
-# 6 个基因槽（间距 20，槽宽 18，留出 2 像素空隙）
+# 6 个普通基因槽（间距 20，槽宽 18，留出 2 像素空隙）
 for i in range(6):
     gui.slot(GENE_X0 + i * GENE_STEP, GENE_Y)
+
+# 第 7 槽：隐藏槽，淡紫色底以便与普通槽区分（未解锁时由 Screen 再盖暗板）
+hidden_x = GENE_X0 + 6 * GENE_STEP
+gui.rect(hidden_x - 1, GENE_Y - 1, hidden_x + 17, GENE_Y + 17, SHADOW)
+gui.rect(hidden_x, GENE_Y, hidden_x + 16, GENE_Y + 16, HIDDEN_SLOT_BG)
+gui.rect(hidden_x, GENE_Y, hidden_x + 16, GENE_Y, (90, 80, 105, 255))
+gui.rect(hidden_x, GENE_Y + 16, hidden_x + 16, GENE_Y + 16, HILITE)
 
 # 四条体质进度条静态轨道：暗色内槽 + 中线刻度，动态填充由 Screen 绘制
 for i in range(STAT_COUNT):

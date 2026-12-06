@@ -9,8 +9,9 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 玩家生物面板：198×232 大尺寸 GUI，6 个基因槽 + 四维体质双向进度条。
+ * 玩家生物面板：198×232 大尺寸 GUI，6 普通基因槽 + 1 隐藏槽 + 四维体质双向进度条。
  * 体质以 0 为中心：正值向右绿色填充，负值向左红色填充。
+ * 第 7 槽是隐藏槽，满 6 槽后再用潜力开放药 10 次解锁；装入基因即触发排异（受伤翻倍）。
  */
 public class PlayerBioScreen extends AbstractContainerScreen<PlayerBioMenu> {
     private static final ResourceLocation BACKGROUND =
@@ -25,6 +26,10 @@ public class PlayerBioScreen extends AbstractContainerScreen<PlayerBioMenu> {
     private static final int POSITIVE_EDGE = 0xFF81C784;
     private static final int NEGATIVE_FILL = 0xFFC62828;
     private static final int NEGATIVE_EDGE = 0xFFE57373;
+    private static final int LOCKED_SLOT = 0xB08B8B8B;
+    private static final int LOCKED_INNER = 0x90606060;
+    private static final int HIDDEN_LOCKED = 0xB0675AA8;
+    private static final int HIDDEN_INNER = 0x90403070;
 
     public PlayerBioScreen(PlayerBioMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -50,15 +55,19 @@ public class PlayerBioScreen extends AbstractContainerScreen<PlayerBioMenu> {
             graphics.fill(x0, y, x1, y + 1, edge);
         }
 
-        // 未解锁基因槽盖暗板 + 锁标记。
-        for (int i = menu.unlockedSlots(); i < PlayerBioData.GENE_SLOTS; i++) {
+        // 未解锁基因槽盖暗板 + 锁标记；隐藏槽用紫色区分。
+        for (int i = 0; i < PlayerBioData.GENE_SLOTS; i++) {
+            if (menu.isGeneSlotUnlocked(i)) continue;
+            boolean hidden = i == ConstitutionRules.HIDDEN_SLOT;
             int x = PlayerBioLayout.geneX(i);
             int y = PlayerBioLayout.GENE_Y;
             graphics.fill(this.leftPos + x - 1, this.topPos + y - 1,
-                    this.leftPos + x + 17, this.topPos + y + 17, 0xB08B8B8B);
+                    this.leftPos + x + 17, this.topPos + y + 17,
+                    hidden ? HIDDEN_LOCKED : LOCKED_SLOT);
             graphics.fill(this.leftPos + x, this.topPos + y,
-                    this.leftPos + x + 16, this.topPos + y + 16, 0x90606060);
-            graphics.drawString(this.font, "×",
+                    this.leftPos + x + 16, this.topPos + y + 16,
+                    hidden ? HIDDEN_INNER : LOCKED_INNER);
+            graphics.drawString(this.font, hidden ? "?" : "×",
                     this.leftPos + x + 6, this.topPos + y + 5, 0xD0D0D0, false);
         }
     }
@@ -69,17 +78,26 @@ public class PlayerBioScreen extends AbstractContainerScreen<PlayerBioMenu> {
         graphics.drawString(this.font,
                 Component.translatable("gui.bioforge.player_bio.genes", menu.unlockedSlots()),
                 12, PlayerBioLayout.GENE_LABEL_Y, 0x404040, false);
-        int load = menu.geneLoad();
-        graphics.drawString(this.font,
-                Component.literal("基因负荷 " + load + "/" + ConstitutionRules.GENE_LOAD_LIMIT),
-                110, PlayerBioLayout.GENE_LABEL_Y,
-                load > ConstitutionRules.GENE_LOAD_LIMIT ? 0xC62828 : 0x404040, false);
 
-        // 每个基因槽上方标出对应的数字键，直观显示「槽位 1 = 数字键 1」。
+        // 隐藏槽状态与计数：满 6 槽后每用一次潜力开放药累计 1，满 10 次解锁第 7 槽。
+        Component hidden = menu.hiddenUnlocked()
+                ? Component.translatable("gui.bioforge.player_bio.hidden.open")
+                : Component.translatable("gui.bioforge.player_bio.hidden.locked",
+                        menu.overflowUses(), ConstitutionRules.HIDDEN_UNLOCK_USES);
+        graphics.drawString(this.font, hidden, 96, PlayerBioLayout.GENE_LABEL_Y,
+                menu.hiddenUnlocked() ? 0x6A1B9A : 0x606060, false);
+        if (menu.overloaded()) {
+            graphics.drawString(this.font,
+                    Component.translatable("gui.bioforge.player_bio.overload"),
+                    172, PlayerBioLayout.GENE_LABEL_Y, 0xC62828, false);
+        }
+
+        // 每个基因槽上方标出对应的按键数字：隐藏槽未解锁时灰色。
         for (int i = 0; i < PlayerBioData.GENE_SLOTS; i++) {
+            int color = menu.isGeneSlotUnlocked(i) ? 0x404040 : 0x9E9E9E;
             graphics.drawString(this.font, Component.literal(String.valueOf(i + 1)),
                     PlayerBioLayout.geneX(i) + 6, PlayerBioLayout.GENE_KEY_LABEL_Y,
-                    0x404040, false);
+                    color, false);
         }
 
         for (int i = 0; i < ConstitutionRules.STAT_IDS.length; i++) {
@@ -115,8 +133,13 @@ public class PlayerBioScreen extends AbstractContainerScreen<PlayerBioMenu> {
         if (!stack.isEmpty()) {
             showStackTooltip(graphics, stack, mouseX, mouseY);
         } else if (slot.index < PlayerBioData.GENE_SLOTS) {
-            graphics.renderTooltip(this.font,
-                    Component.translatable("gui.bioforge.player_bio.slot.gene"), mouseX, mouseY);
+            if (slot.index == ConstitutionRules.HIDDEN_SLOT && !menu.hiddenUnlocked()) {
+                graphics.renderTooltip(this.font,
+                        Component.translatable("gui.bioforge.player_bio.slot.hidden"), mouseX, mouseY);
+            } else {
+                graphics.renderTooltip(this.font,
+                        Component.translatable("gui.bioforge.player_bio.slot.gene"), mouseX, mouseY);
+            }
         }
     }
 
