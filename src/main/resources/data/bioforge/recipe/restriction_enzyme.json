@@ -1,1 +1,20 @@
-{"type":"minecraft:crafting_shapeless","category":"misc","ingredients":[{"item":"bioforge:crude_product"},{"item":"minecraft:glass_bottle"}],"result":{"id":"bioforge:restriction_enzyme","count":1}}
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " P ",
+    " G "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass_bottle"
+    },
+    "P": {
+      "item": "bioforge:crude_product"
+    }
+  },
+  "result": {
+    "id": "bioforge:restriction_enzyme",
+    "count": 1
+  }
+}

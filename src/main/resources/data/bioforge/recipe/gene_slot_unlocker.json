@@ -1,1 +1,23 @@
-{"type":"minecraft:crafting_shapeless","category":"misc","ingredients":[{"item":"bioforge:recombinant_plasmid"},{"item":"bioforge:buffer_solution"},{"item":"minecraft:gold_ingot"}],"result":{"id":"bioforge:gene_slot_unlocker","count":1}}
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "PBP"
+  ],
+  "key": {
+    "B": {
+      "item": "bioforge:buffer_solution"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "P": {
+      "item": "bioforge:recombinant_plasmid"
+    }
+  },
+  "result": {
+    "id": "bioforge:gene_slot_unlocker",
+    "count": 1
+  }
+}

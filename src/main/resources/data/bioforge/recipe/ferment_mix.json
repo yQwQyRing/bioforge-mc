@@ -1,14 +1,18 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "ingredients": [
-    {
+  "pattern": [
+    " Y ",
+    " S "
+  ],
+  "key": {
+    "S": {
       "item": "minecraft:sugar"
     },
-    {
+    "Y": {
       "item": "bioforge:wild_yeast"
     }
-  ],
+  },
   "result": {
     "id": "bioforge:ferment_mix",
     "count": 1

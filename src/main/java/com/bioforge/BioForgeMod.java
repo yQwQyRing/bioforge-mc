@@ -77,9 +77,6 @@ public class BioForgeMod {
     public static final DeferredItem<Item> GENE_YIELD = ITEMS.register("gene_yield", () -> new TraitItem("yield_up"));
     public static final DeferredItem<Item> GENE_GLOW = ITEMS.register("gene_glow", () -> new TraitItem("bioluminescent"));
     public static final DeferredItem<Item> GENE_HARDY = ITEMS.register("gene_hardy", () -> new TraitItem("stress_tolerant"));
-    public static final DeferredItem<Item> PLASMID_YIELD = ITEMS.register("plasmid_yield", () -> new TraitItem("yield_up"));
-    public static final DeferredItem<Item> PLASMID_GLOW = ITEMS.register("plasmid_glow", () -> new TraitItem("bioluminescent"));
-    public static final DeferredItem<Item> PLASMID_HARDY = ITEMS.register("plasmid_hardy", () -> new TraitItem("stress_tolerant"));
     public static final DeferredItem<Item> STRAIN_ENGINEERED = ITEMS.register("strain_engineered", () -> new TraitItem(""));
     public static final DeferredItem<Item> STRAIN_STABLE = ITEMS.register("strain_stable", () -> new TraitItem(""));
     public static final DeferredItem<Item> METABOLITE = ITEMS.register("metabolite", () -> new TraitItem(""));
@@ -225,9 +222,6 @@ public class BioForgeMod {
                         output.accept(GENE_YIELD.get());
                         output.accept(GENE_GLOW.get());
                         output.accept(GENE_HARDY.get());
-                        output.accept(PLASMID_YIELD.get());
-                        output.accept(PLASMID_GLOW.get());
-                        output.accept(PLASMID_HARDY.get());
                         output.accept(STRAIN_ENGINEERED.get());
                         output.accept(STRAIN_STABLE.get());
                         output.accept(METABOLITE.get());

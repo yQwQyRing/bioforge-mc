@@ -18,7 +18,7 @@ CI 历史验证：阶段0/1 run `47319070286`，v2 资产 run `47342268104`，GU
 ## 目录结构
 
 - `src/main/java/com/bioforge/`：注册、数据组件、tooltip 与机器逻辑
-- `src/main/resources/data/bioforge/recipe/`：仅保留原料准备配方；灰模替代配方已删除
+- `src/main/resources/data/bioforge/recipe/`：19 个有序配方（原料 + 工具设备 + 阶段3预留）；灰模替代配方已删除
 - `src/main/resources/data/bioforge/advancement/recipes/`：仅解锁上述原料配方
 - `src/main/resources/assets/bioforge/`：语言文件、模型与贴图
 
@@ -36,14 +36,19 @@ CI 历史验证：阶段0/1 run `47319070286`，v2 资产 run `47342268104`，GU
 
 灰模时期的“工作台/熔炉替代配方”已全部删除，产物只能由对应仪器产出：
 
-1. 采样管右键泥土 → 微生物样本；右键作物 → 作物样本；击杀生物 → 带来源标签的组织样本。
+1. 采样器右键泥土 → 微生物样本；右键作物 → 作物样本；击杀生物 → 带来源标签的组织样本。
 2. 显微镜：微生物样本 → 已鉴定样本；摇床：培养基 + 已鉴定样本 → 细胞培养物。
 3. 离心机：细胞培养物 → 粗产物 + 废培养基；**PCR 仪：粗产物 → 空质粒 ×2**。
 4. **基因提取器**：组织样本 → 按生物来源选择基因片段（青蛙→跳跃提升等）。
 5. 质粒构建仪：空质粒 + 1~5 个基因片段 + 缓冲液 + 限制酶 → 重组质粒 → 工程菌株 → 稳定菌株。
 6. **发酵桶：稳定菌株 → 代谢产物 ×2 + 废培养基**。
 
-仅保留 5 个配方：培养基（糖+骨粉+玻璃瓶）、缓冲液（培养基+糖，×2）、限制酶（粗产物+玻璃瓶）、发酵混合料（糖+野生酵母）、基因槽解锁剂（重组质粒+缓冲液+金锭）。
+全部 **19 个有序合成配方**（均为 `crafting_shaped`，由 `tools/gen_recipes.py` 生成，配方书已全部解锁）：
+- 原料/试剂（5）：培养基（糖+骨粉+玻璃瓶）、缓冲液（培养基+糖，×2）、限制酶（粗产物+玻璃瓶）、发酵混合料（野生酵母+糖）、潜力开放药（重组质粒+缓冲液+金锭）。
+- 工具与设备（9）：采样器（白色羊毛+木棍）、发酵桶（木板）、显微镜工作台（玻璃镜片+铁+木板）、高压灭菌锅（铁+活塞）、摇床培养箱（红石+铁+活塞）、离心机（铁+铜+红石+活塞）、PCR 扩增仪（萤石粉+铁+红石）、质粒构建仪（玻璃+金+铁+红石）、基因提取器（玻璃+铁+剪刀）。
+- 阶段3 预留材料（5）：营养液（小麦+糖+玻璃瓶）、工业钢架（铁）、加压观察窗（铁+玻璃）、铜制管路（铜锭）、生物反应器（玻璃+铁）。
+
+材料按设备语义选取：显微镜使用玻璃镜片而非玻璃瓶、离心机不使用末地石。灰模工程质粒（`plasmid_yield`/`plasmid_glow`/`plasmid_hardy`）已删除；旧基因片段（`gene_yield`/`gene_glow`/`gene_hardy`）仅保留兼容旧存档。
 
 物品 tooltip 显示性状词条、表达强度、污染值、基因槽位与来源标签。
 
@@ -114,4 +119,4 @@ CI 历史验证：阶段0/1 run `47319070286`，v2 资产 run `47342268104`，GU
 - **恼鬼召唤增强**：一次召唤 **4 只**友方恼鬼（原 2 只），存活 **60 秒**（原 30 秒）；所有玩家召唤物（狼、蜜蜂、恼鬼）均带发光标记便于辨识敌我，仍不攻击玩家、自动索敌附近敌对生物。
 - **Boss 基因**：末影龙／凋灵／监守者基因占 2 槽，序列解析前置条件留待后续阶段。
 
-**验证状态**：本地纯 Java 自检覆盖图纸、编辑器槽位、性状标签、配方闭环、体质规则、面板布局、技能命名／效果描述／主动技能冷却／7 槽位按键映射／隐藏槽计数与负荷判定／通用性状剔除／攀壁足三态判定与速度（`GENE EFFECTS OK: 61 traits, boss=2 slots, hidden-slot overload`、`CONSTITUTION SLOTS OK: 2 -> 3 -> 4 -> 5 -> 6 -> 6`、`HIDDEN SLOT OK: 7th slot unlocks after 10 overflow uses`、`PLAYER BIO LAYOUT OK: 198x232, 4 bars, 18px rows`、`RECIPE CLOSURE OK: 15 removed, 5 kept` 等）。本轮 run `47527371361` 的 CI 自检与 Gradle 编译全部通过（14 个步骤全 success）。新 jar 已核验包含 `ClimbRules`（含 `Mode`）、`WallClimb`、`WallClimbState`、`WallClimbClient`、`WallClimbAbilityPayload`、`ClimbIntentPayload`、`SkillSlotRules`、`ActiveSkillEffects`、`ActivateSkillPayload`、`GeneEffects`、`GeneEffectRules`（含 `Mode`/`Kind`/`Spec`）与面板、按键、网络载荷、附件、体质规则资源，内嵌 `player_bio.png` 为 198×232 RGBA；jar 共 220 项（74 class、46 PNG、79 JSON），207,221 字节。CI 的 Build 步骤已加 `set -o pipefail`，编译失败不会再被 `tee` 掩盖成成功。
+**验证状态**：本地纯 Java 自检覆盖图纸、编辑器槽位、性状标签、配方闭环、体质规则、面板布局、技能命名／效果描述／主动技能冷却／7 槽位按键映射／隐藏槽计数与负荷判定／通用性状剔除／攀壁足三态判定与速度（`GENE EFFECTS OK: 61 traits, boss=2 slots, hidden-slot overload`、`CONSTITUTION SLOTS OK: 2 -> 3 -> 4 -> 5 -> 6 -> 6`、`HIDDEN SLOT OK: 7th slot unlocks after 10 overflow uses`、`PLAYER BIO LAYOUT OK: 198x232, 4 bars, 18px rows`、`RECIPE CLOSURE OK: 15 removed, 19 shaped recipes, 19 advancements` 等）。本轮 run `47527371361` 的 CI 自检与 Gradle 编译全部通过（14 个步骤全 success）。新 jar 已核验包含 `ClimbRules`（含 `Mode`）、`WallClimb`、`WallClimbState`、`WallClimbClient`、`WallClimbAbilityPayload`、`ClimbIntentPayload`、`SkillSlotRules`、`ActiveSkillEffects`、`ActivateSkillPayload`、`GeneEffects`、`GeneEffectRules`（含 `Mode`/`Kind`/`Spec`）与面板、按键、网络载荷、附件、体质规则资源，内嵌 `player_bio.png` 为 198×232 RGBA；jar 共 220 项（74 class、46 PNG、79 JSON），207,221 字节。CI 的 Build 步骤已加 `set -o pipefail`，编译失败不会再被 `tee` 掩盖成成功。

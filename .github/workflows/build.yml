@@ -61,7 +61,8 @@ jobs:
             src/main/resources/assets/bioforge/textures/gui/gene_editor.png
           java -cp /tmp/bf-blueprint-check GeneEffectSelfCheck
           java -cp /tmp/bf-blueprint-check RecipeSelfCheck \
-            src/main/resources/data/bioforge/recipe
+            src/main/resources/data/bioforge/recipe \
+            src/main/resources/data/bioforge/advancement/recipes
           java -cp /tmp/bf-blueprint-check ConstitutionSelfCheck \
             src/main/resources/assets/bioforge/textures/gui/player_bio.png
 

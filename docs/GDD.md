@@ -231,7 +231,7 @@
 ### 10.4 纯规则与自检
 
 - `ConstitutionRules` 与 `PlayerBioLayout` 不依赖 Minecraft API，供游戏逻辑与 CI 共用；`ConstitutionSelfCheck` 固定验证槽位 2→3→4→5→6→6、伤害/感染倍率边界、成功率裁剪、9 条性状加成、布局区域不重叠、进度条映射与面板贴图尺寸 198×232。
-- `RecipeSelfCheck` 同时验证灰模配方已删除、5 个保留配方齐全。
+- `RecipeSelfCheck` 验证灰模配方已删除、19 个有序配方（`crafting_shaped`）与 19 个配方书解锁文件齐全，并校验 pattern/key 结构、材料语义约束（显微镜禁用玻璃瓶、全局禁用末地石）与结果 ID。
 
 ### 10.5 验收标准
 

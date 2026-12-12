@@ -250,12 +250,6 @@ for legacy in ('gene_yield', 'gene_glow', 'gene_hardy'):
         json.dump({'parent': 'minecraft:item/generated',
                    'textures': {'layer0': 'bioforge:item/gene_fragment'}}, f, indent=2)
 
-# 工程质粒沿用空质粒轮廓，只加一枚性状色标。
-for n, accent in (('plasmid_yield', (90, 190, 110)), ('plasmid_glow', (220, 190, 70)),
-                  ('plasmid_hardy', (150, 110, 190))):
-    item(n, lambda c, a=accent: d_plasmid(c, a))
-
-
 # ---------- 方块模型：按真实结构拆分多个部件 ----------
 def E(frm, to, mat):
     return {'from': frm, 'to': to, 'mat': mat}

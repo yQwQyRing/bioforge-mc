@@ -1,17 +1,21 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "ingredients": [
-    {
-      "item": "minecraft:sugar"
-    },
-    {
+  "pattern": [
+    " B ",
+    "SGS"
+  ],
+  "key": {
+    "B": {
       "item": "minecraft:bone_meal"
     },
-    {
+    "G": {
       "item": "minecraft:glass_bottle"
+    },
+    "S": {
+      "item": "minecraft:sugar"
     }
-  ],
+  },
   "result": {
     "id": "bioforge:culture_medium",
     "count": 1
