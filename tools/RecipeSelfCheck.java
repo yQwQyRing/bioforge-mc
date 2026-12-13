@@ -16,7 +16,8 @@ import java.util.regex.Pattern;
  * 2. 19 个正式配方与对应配方书解锁文件必须齐全；
  * 3. 全部必须是有序配方（crafting_shaped），pattern / key 结构合法；
  * 4. 材料语义约束：显微镜不得用玻璃瓶、离心机不得用末地石，全局禁用末地石；
- * 5. 结果必须指向 bioforge 物品，数量合法。
+ * 5. 结果必须指向 bioforge 物品，数量合法；
+ * 6. 任意两个配方的「图案 + 材料网格」不得完全同构（否则合成表互相冲突）。
  */
 public final class RecipeSelfCheck {
     /** 灰模替代配方（这些名字永远不应该重新出现）。 */
@@ -161,6 +162,35 @@ public final class RecipeSelfCheck {
         require(advJson.contains(result), "配方书解锁未引用配方结果: " + name);
     }
 
+    /**
+     * 规范化签名：把 pattern 每格替换成对应材料 ID，忽略 key 字母差异。
+     * 两个配方签名相同意味着同一输入网格，游戏内只会认其中一个，必须拦截。
+     */
+    private static String signature(String json) {
+        List<String> rows = patternLines(json);
+        Map<Character, String> key = new HashMap<>();
+        int start = json.indexOf("\"key\"");
+        require(start >= 0, "缺少 key 映射");
+        Matcher m = Pattern.compile("\"([A-Za-z0-9])\"\\s*:\\s*\\{\\s*\"item\"\\s*:\\s*\"([^\"\\\\]+)\"")
+                .matcher(json.substring(start));
+        while (m.find()) key.put(m.group(1).charAt(0), m.group(2));
+        StringBuilder sb = new StringBuilder();
+        for (String row : rows) {
+            for (char c : row.toCharArray()) {
+                if (c == ' ') {
+                    sb.append('·');
+                } else {
+                    String item = key.get(c);
+                    require(item != null, "key 符号没有对应材料: " + c);
+                    sb.append(item);
+                }
+                sb.append(',');
+            }
+            sb.append('|');
+        }
+        return sb.toString();
+    }
+
     public static void main(String[] args) throws Exception {
         require(args.length == 2, "用法: RecipeSelfCheck <recipe目录> <advancement目录>");
         Path dir = Path.of(args[0]);
@@ -171,6 +201,12 @@ public final class RecipeSelfCheck {
         }
         for (Map.Entry<String, String> e : EXPECTED.entrySet()) {
             checkRecipe(dir, advDir, e.getKey(), e.getValue());
+        }
+        Map<String, String> signatures = new HashMap<>();
+        for (String name : EXPECTED.keySet()) {
+            String sig = signature(Files.readString(dir.resolve(name + ".json")));
+            String prev = signatures.putIfAbsent(sig, name);
+            require(prev == null, "配方图案+材料完全同构会互相冲突: " + name + " 与 " + prev);
         }
         long count;
         try (var stream = Files.list(dir)) {

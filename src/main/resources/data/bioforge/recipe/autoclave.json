@@ -3,15 +3,15 @@
   "category": "misc",
   "pattern": [
     "III",
-    "IPI",
+    "IFI",
     "III"
   ],
   "key": {
+    "F": {
+      "item": "minecraft:furnace"
+    },
     "I": {
       "item": "minecraft:iron_ingot"
-    },
-    "P": {
-      "item": "minecraft:piston"
     }
   },
   "result": {
