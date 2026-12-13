@@ -120,6 +120,18 @@ public class BioForgeMod {
     public static final DeferredItem<BlockItem> GENE_EXTRACTOR_ITEM =
             ITEMS.registerSimpleBlockItem("gene_extractor", GENE_EXTRACTOR);
 
+    // 阶段3：生物发酵工程——发酵罐像流体储罐一样相邻合并，控制器打开 GUI 驱动发酵。
+    public static final DeferredItem<Item> AGITATOR_BLADE =
+            ITEMS.register("agitator_blade", () -> new TraitItem(""));
+    public static final DeferredBlock<Block> FERMENTATION_TANK =
+            BLOCKS.register("fermentation_tank", FermentationTankBlock::new);
+    public static final DeferredItem<BlockItem> FERMENTATION_TANK_ITEM =
+            ITEMS.registerSimpleBlockItem("fermentation_tank", FERMENTATION_TANK);
+    public static final DeferredBlock<Block> BIOREACTOR_CONTROLLER =
+            BLOCKS.register("bioreactor_controller", BioreactorControllerBlock::new);
+    public static final DeferredItem<BlockItem> BIOREACTOR_CONTROLLER_ITEM =
+            ITEMS.registerSimpleBlockItem("bioreactor_controller", BIOREACTOR_CONTROLLER);
+
     // 阶段3 预留：工业结构部件（钢架 / 玻璃观察窗 / 铜管），阶段2暂不出现在创造模式
     public static final DeferredBlock<Block> MACHINE_FRAME =
             BLOCKS.register("machine_frame", () -> new Block(BlockBehaviour.Properties.of()
@@ -145,6 +157,16 @@ public class BioForgeMod {
             BLOCK_ENTITIES.register("gene_extractor", () -> BlockEntityType.Builder.of(GeneExtractorBlockEntity::new,
                     GENE_EXTRACTOR.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FermentationTankBlockEntity>>
+            FERMENTATION_TANK_BE = BLOCK_ENTITIES.register("fermentation_tank",
+            () -> BlockEntityType.Builder.of(FermentationTankBlockEntity::new,
+                    FERMENTATION_TANK.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BioreactorControllerBlockEntity>>
+            BIOREACTOR_CONTROLLER_BE = BLOCK_ENTITIES.register("bioreactor_controller",
+            () -> BlockEntityType.Builder.of(BioreactorControllerBlockEntity::new,
+                    BIOREACTOR_CONTROLLER.get()).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ProcessorBlockEntity>> PROCESSOR_BE =
             BLOCK_ENTITIES.register("processor", () -> BlockEntityType.Builder.of(ProcessorBlockEntity::new,
                     FERMENTATION_BARREL.get(),
@@ -164,6 +186,10 @@ public class BioForgeMod {
 
     public static final DeferredHolder<MenuType<?>, MenuType<GeneExtractorMenu>> GENE_EXTRACTOR_MENU =
             MENUS.register("gene_extractor", () -> IMenuTypeExtension.create(GeneExtractorMenu::new));
+
+    /** 阶段3 发酵控制器菜单：培养液 + 搅拌片 + 菌种 + 产物。 */
+    public static final DeferredHolder<MenuType<?>, MenuType<BioreactorMenu>> BIOREACTOR_MENU =
+            MENUS.register("bioreactor", () -> IMenuTypeExtension.create(BioreactorMenu::new));
 
     /** 玩家生物面板菜单：基因槽 + 四维体质。 */
     public static final DeferredHolder<MenuType<?>, MenuType<PlayerBioMenu>> PLAYER_BIO_MENU =
@@ -225,6 +251,9 @@ public class BioForgeMod {
                         output.accept(STRAIN_ENGINEERED.get());
                         output.accept(STRAIN_STABLE.get());
                         output.accept(METABOLITE.get());
+                        output.accept(AGITATOR_BLADE.get());
+                        output.accept(FERMENTATION_TANK_ITEM.get());
+                        output.accept(BIREACTOR_CONTROLLER_ITEM.get());
                         output.accept(BIOREACTOR_ITEM.get());
                     })
                     .build());
@@ -239,7 +268,7 @@ public class BioForgeMod {
         ModDataComponents.REGISTRAR.register(modEventBus);
         ModAttachments.ATTACHMENTS.register(modEventBus);
         modEventBus.addListener(BioForgeMod::registerAttributes);
-        LOGGER.info("BioForge loaded. Minecraft 1.21.1 / NeoForge, stage 0-2.");
+        LOGGER.info("BioForge loaded. Minecraft 1.21.1 / NeoForge, stage 0-3.");
     }
 
     private static void registerAttributes(EntityAttributeCreationEvent event) {

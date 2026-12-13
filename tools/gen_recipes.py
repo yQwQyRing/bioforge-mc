@@ -80,6 +80,19 @@ RECIPES = [
     ("bioreactor", ["G G", "III", "III"],
      {"G": "minecraft:glass", "I": "minecraft:iron_ingot"},
      "bioforge:bioreactor", 1),
+
+    # ---- 阶段3 生物发酵工程：发酵罐 / 控制器 / 搅拌片 ----
+    ("fermentation_tank", ["IGI", "IFI", "III"],
+     {"I": "minecraft:iron_ingot", "G": "minecraft:glass",
+      "F": "bioforge:machine_frame"},
+     "bioforge:fermentation_tank", 2),
+    ("bioreactor_controller", ["IRI", "IAI", "III"],
+     {"I": "minecraft:iron_ingot", "R": "minecraft:redstone",
+      "A": "minecraft:gold_ingot"},
+     "bioforge:bioreactor_controller", 1),
+    ("agitator_blade", [" I ", "I I", " I "],
+     {"I": "minecraft:iron_ingot"},
+     "bioforge:agitator_blade", 2),
 ]
 
 

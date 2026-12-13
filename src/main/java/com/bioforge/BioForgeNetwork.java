@@ -27,5 +27,9 @@ public final class BioForgeNetwork {
         registrar.playToServer(ClimbIntentPayload.TYPE,
                 ClimbIntentPayload.STREAM_CODEC,
                 ClimbIntentPayload::handle);
+        // 阶段3 发酵控制器 GUI 的启动/停止按钮。
+        registrar.playToServer(BioreactorControlPayload.TYPE,
+                BioreactorControlPayload.STREAM_CODEC,
+                BioreactorControlPayload::handle);
     }
 }

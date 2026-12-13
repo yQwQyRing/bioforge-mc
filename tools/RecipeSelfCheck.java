@@ -49,6 +49,9 @@ public final class RecipeSelfCheck {
         EXPECTED.put("machine_glass", "bioforge:machine_glass");
         EXPECTED.put("machine_pipe", "bioforge:machine_pipe");
         EXPECTED.put("bioreactor", "bioforge:bioreactor");
+        EXPECTED.put("fermentation_tank", "bioforge:fermentation_tank");
+        EXPECTED.put("bioreactor_controller", "bioforge:bioreactor_controller");
+        EXPECTED.put("agitator_blade", "bioforge:agitator_blade");
     }
 
     /** 按配方 ID 配置的禁止材料（已移除的奇怪材料，防止回退）。 */
