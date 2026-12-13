@@ -253,7 +253,7 @@ public class BioForgeMod {
                         output.accept(METABOLITE.get());
                         output.accept(AGITATOR_BLADE.get());
                         output.accept(FERMENTATION_TANK_ITEM.get());
-                        output.accept(BIREACTOR_CONTROLLER_ITEM.get());
+                        output.accept(BIOREACTOR_CONTROLLER_ITEM.get());
                         output.accept(BIOREACTOR_ITEM.get());
                     })
                     .build());

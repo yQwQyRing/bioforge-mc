@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>BioForge 阶段3 · 生物发酵工程</title>
+<style>
+body{font-family:"Microsoft YaHei",system-ui,sans-serif;max-width:960px;margin:32px auto;padding:0 20px;color:#222;line-height:1.7}
+h1{border-bottom:3px solid #3e8fd0;padding-bottom:8px}
+h2{color:#2c6fa8;margin-top:32px}
+code{background:#eef3f7;padding:2px 6px;border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid #c8d4de;padding:8px 10px;text-align:left}
+th{background:#eaf2f8}
+.card{background:#f6f9fb;border-left:4px solid #3e8fd0;padding:12px 16px;margin:14px 0}
+.warn{border-left-color:#d48633;background:#fff8ef}
+.ok{color:#2e7d32;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>BioForge 阶段3 · 生物发酵工程</h1>
+<p>阶段3 引入可像流体储罐那样拼接的生物发酵系统。发酵罐相邻自动合并成一个罐组，控制器右击打开 GUI，装入搅拌片后投入培养液与菌种即可放大发酵。</p>
+
+<h2>一、新增内容</h2>
+<table>
+<tr><th>名称</th><th>注册 ID</th><th>作用</th></tr>
+<tr><td>发酵罐</td><td><code>bioforge:fermentation_tank</code></td><td>六向相邻时自动连成一个罐组；每个罐 1000 mB 容量，培养液分摊存储</td></tr>
+<tr><td>发酵控制器</td><td><code>bioforge:bioreactor_controller</code></td><td>必须紧贴发酵罐；右击打开发酵 GUI，驱动注液与发酵</td></tr>
+<tr><td>搅拌片</td><td><code>bioforge:agitator_blade</code></td><td>装入控制器搅拌片槽后解锁发酵</td></tr>
+</table>
+
+<h2>二、使用流程</h2>
+<ol>
+<li>把若干<strong>发酵罐</strong>摆在一起（面相邻即可连成组，最多 64 个）。</li>
+<li>在罐组旁边贴一个<strong>发酵控制器</strong>。</li>
+<li>右击控制器打开 GUI。GUI 左上依次是：培养液槽、搅拌片槽、菌种槽，右上是产物槽。</li>
+<li>在搅拌片槽放入<strong>搅拌片</strong>（不消耗），状态行会显示「条件齐备」。</li>
+<li>在培养液槽放入<strong>培养基</strong>（1000 mB/个）或<strong>营养液</strong>（500 mB/个），它们会自动转成 mB 注入罐组，直到罐组装满。</li>
+<li>在菌种槽放入<strong>菌种</strong>，点击「开启发酵」。</li>
+<li>发酵完成后产物出现在产物槽，取出即可；菌种消耗 1 个，培养液按罐组规模扣除。</li>
+</ol>
+
+<div class="card warn"><b>放大规律：</b>罐越多，总容量越大（罐数 × 1000 mB），单批发酵消耗与产出都随罐数线性放大，但耗时也更长（100 + 20×罐数 tick）。这对应设计提纲的「多级放大」。</div>
+
+<h2>三、菌种与产物</h2>
+<table>
+<tr><th>菌种</th><th>产物</th></tr>
+<tr><td>野生酵母</td><td>乙醇</td></tr>
+<tr><td>微生物样本 / 已鉴定样本</td><td>乳酸</td></tr>
+<tr><td>工程菌株 / 稳定菌株 / 细胞培养物</td><td>代谢产物</td></tr>
+</table>
+<p>菌种污染值超过 50 会使整批报废为<strong>报废批次</strong>；玩家专注度也会影响成功率。发酵进行中不允许取走搅拌片、培养液或菌种，避免条件半途失效。</p>
+
+<h2>四、配方</h2>
+<table>
+<tr><th>物品</th><th>摆放</th><th>材料</th><th>产出</th></tr>
+<tr><td>发酵罐</td><td><code>IGI / IFI / III</code></td><td>铁锭、玻璃、工业钢架</td><td>2</td></tr>
+<tr><td>发酵控制器</td><td><code>IRI / IAI / III</code></td><td>铁锭、红石粉、金锭</td><td>1</td></tr>
+<tr><td>搅拌片</td><td><code>□I□ / I□I / □I□</code></td><td>铁锭</td><td>2</td></tr>
+</table>
+
+<h2>五、实现与验证</h2>
+<ul>
+<li>连通规则、容量、投料平摊、启动条件与菌种映射全部写在纯 Java 类 <code>FermentationClusterRules</code>，CI 自检覆盖相邻判定、断罐、容量守恒、余数分配与规模放大。</li>
+<li>发酵罐液体分摊存储在各罐方块实体中，挖走一个罐只损失该罐那份液体，符合储罐直觉。</li>
+<li>GUI 通过自定义网络载荷把「开启/停止」按钮送到服务端，服务端复核距离、方块类型与启动条件，防止伪造启动。</li>
+<li class="ok">全部配方为有序合成，已通过 RecipeSelfCheck 的同构查重（共 22 个配方可闭合）。</li>
+</ul>
+</body>
+</html>
